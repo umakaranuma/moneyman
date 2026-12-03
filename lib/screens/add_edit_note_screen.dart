@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import '../features/subscriptions/presentation/widgets/subscription_widgets.dart'
+    show PillChip, PrimaryButton, subscriptionText;
 import '../models/note.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/constants.dart';
 import '../utils/helpers.dart';
+import '../utils/note_organizer.dart';
+import '../widgets/note_card.dart';
+
+enum _LeaveChoice { save, discard }
 
 class AddEditNoteScreen extends StatefulWidget {
   final Note? note;
@@ -18,500 +23,210 @@ class AddEditNoteScreen extends StatefulWidget {
 }
 
 class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
-  final _formKey = GlobalKey<FormState>();
-  late TextEditingController _titleController;
-  late TextEditingController _contentController;
-  String? _selectedColor;
-  DateTime _selectedDate = DateTime.now();
-  TimeOfDay _selectedTime = TimeOfDay.now();
+  late final TextEditingController _title;
+  late final TextEditingController _content;
+  late final String _originalTitle;
+  late final DateTime _originalDate;
+  late DateTime _date;
+  String? _color;
+  bool _saving = false;
+
+  bool get _isEditing => widget.note != null;
+
+  bool get _hasChanges {
+    final note = widget.note;
+    if (note == null) {
+      return _title.text.trim().isNotEmpty || _content.text.trim().isNotEmpty;
+    }
+    return _title.text != _originalTitle ||
+        _content.text != note.content ||
+        _color != note.color ||
+        _date != _originalDate;
+  }
 
   @override
   void initState() {
     super.initState();
-    if (widget.note != null) {
-      _titleController = TextEditingController(text: widget.note!.title);
-      _contentController = TextEditingController(text: widget.note!.content);
-      _selectedColor = widget.note!.color;
-      _selectedDate = widget.note!.createdAt;
-      _selectedTime = TimeOfDay.fromDateTime(widget.note!.createdAt);
-    } else {
-      _titleController = TextEditingController();
-      _contentController = TextEditingController();
-      _selectedColor = AppConstants.noteColors.first;
-    }
+    final note = widget.note;
+    // A title taken from the text stays blank here; saving derives it again.
+    _originalTitle = note == null || NoteOrganizer.hasDerivedTitle(note)
+        ? ''
+        : note.title;
+    _title = TextEditingController(text: _originalTitle);
+    _content = TextEditingController(text: note?.content);
+    _color = note == null ? AppConstants.noteColors.first : note.color;
+    _originalDate = note?.createdAt ?? DateTime.now();
+    _date = _originalDate;
+    // Keeps the unsaved-changes guard current while typing.
+    _title.addListener(_onTyped);
+    _content.addListener(_onTyped);
   }
+
+  void _onTyped() => setState(() {});
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _contentController.dispose();
+    _title.dispose();
+    _content.dispose();
     super.dispose();
   }
 
-  Color _getColorFromHex(String? hexColor) {
-    if (hexColor == null || hexColor.isEmpty) {
-      return AppColors.primary;
-    }
-    try {
-      return Color(int.parse(hexColor.replaceAll('#', '0xFF')));
-    } catch (e) {
-      return AppColors.primary;
-    }
-  }
+  Future<void> _pickDateTime() async {
+    FocusScope.of(context).unfocus();
+    var first = DateTime(2000);
+    var last = DateTime.now().add(const Duration(days: 3650));
+    if (_date.isBefore(first)) first = _date;
+    if (_date.isAfter(last)) last = _date;
 
-  Future<void> _selectDate() async {
-    final DateTime? picked = await showDatePicker(
+    final day = await showDatePicker(
       context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 3650)),
-      builder: (context, child) {
-        final activeColor = _getColorFromHex(_selectedColor);
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: activeColor,
-              onPrimary: Colors.white,
-              surface: AppColors.surface,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
-          child: child!,
-        );
-      },
+      initialDate: _date,
+      firstDate: first,
+      lastDate: last,
     );
-    if (picked != null && picked != _selectedDate) {
-      setState(() {
-        _selectedDate = DateTime(
-          picked.year,
-          picked.month,
-          picked.day,
-          _selectedTime.hour,
-          _selectedTime.minute,
-        );
-      });
-    }
-  }
-
-  Future<void> _selectTime() async {
-    final TimeOfDay? picked = await showTimePicker(
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(
       context: context,
-      initialTime: _selectedTime,
-      builder: (context, child) {
-        final activeColor = _getColorFromHex(_selectedColor);
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: activeColor,
-              onPrimary: Colors.white,
-              surface: AppColors.surface,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
-          child: child!,
-        );
-      },
+      initialTime: TimeOfDay.fromDateTime(_date),
     );
-    if (picked != null && picked != _selectedTime) {
-      setState(() {
-        _selectedTime = picked;
-        _selectedDate = DateTime(
-          _selectedDate.year,
-          _selectedDate.month,
-          _selectedDate.day,
-          picked.hour,
-          picked.minute,
+    if (!mounted) return;
+    final clock = time ?? TimeOfDay.fromDateTime(_date);
+    final picked = DateTime(
+      day.year,
+      day.month,
+      day.day,
+      clock.hour,
+      clock.minute,
+    );
+    final unchanged =
+        picked ==
+        DateTime(
+          _originalDate.year,
+          _originalDate.month,
+          _originalDate.day,
+          _originalDate.hour,
+          _originalDate.minute,
         );
-      });
-    }
+    setState(() => _date = unchanged ? _originalDate : picked);
   }
 
-  void _saveNote() {
-    if (_formKey.currentState!.validate()) {
-      final note = Note(
-        id: widget.note?.id ?? Helpers.generateId(),
-        title: _titleController.text.trim(),
-        content: _contentController.text.trim(),
-        createdAt: widget.note?.createdAt ?? _selectedDate,
-        updatedAt: DateTime.now(),
-        color: _selectedColor,
+  Future<void> _save() async {
+    if (_saving) return;
+    final title = _title.text.trim();
+    final content = _content.text.trim();
+    if (title.isEmpty && content.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Write something before saving')),
       );
+      return;
+    }
+    _saving = true;
+    final note = Note(
+      id: widget.note?.id ?? Helpers.generateId(),
+      title: NoteOrganizer.titleFrom(title, content),
+      content: content,
+      createdAt: _date,
+      updatedAt: DateTime.now(),
+      color: _color,
+    );
+    if (_isEditing) {
+      await StorageService.updateNote(note);
+    } else {
+      await StorageService.addNote(note);
+    }
+    if (mounted) context.pop(true);
+  }
 
-      if (widget.note != null) {
-        // When editing, keep original createdAt but update updatedAt
-        StorageService.updateNote(note);
-      } else {
-        // When creating new, use selected date
-        final newNote = Note(
-          id: note.id,
-          title: note.title,
-          content: note.content,
-          createdAt: _selectedDate,
-          updatedAt: DateTime.now(),
-          color: note.color,
-        );
-        StorageService.addNote(newNote);
-      }
+  Future<void> _delete() async {
+    final note = widget.note!;
+    final messenger = ScaffoldMessenger.of(context);
+    await StorageService.deleteNote(note.id);
+    if (mounted) context.pop(true);
+    showNoteDeleted(messenger, note);
+  }
 
-      context.pop(true); // Return true to indicate note was saved
+  Future<void> _confirmLeave() async {
+    final choice = await showDialog<_LeaveChoice>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(
+          'Save changes?',
+          style: subscriptionText(18, weight: FontWeight.w700),
+        ),
+        content: Text(
+          'This note has changes that are not saved yet.',
+          style: subscriptionText(14, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, _LeaveChoice.discard),
+            child: const Text('Discard'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, _LeaveChoice.save),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    // Tapping outside the dialog keeps editing.
+    if (!mounted || choice == null) return;
+    if (choice == _LeaveChoice.save) {
+      await _save();
+    } else {
+      context.pop();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = _getColorFromHex(_selectedColor);
+    final accent = noteColor(_color);
+    final background = Color.alphaBlend(
+      accent.withValues(alpha: 0.05),
+      AppColors.background,
+    );
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        leading: GestureDetector(
-          onTap: () => context.pop(),
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.textPrimary,
-            ),
+    return PopScope(
+      canPop: !_hasChanges,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmLeave();
+      },
+      child: Scaffold(
+        backgroundColor: background,
+        appBar: AppBar(
+          backgroundColor: background,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            tooltip: 'Back',
+            icon: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+            onPressed: () => Navigator.maybePop(context),
           ),
-        ),
-        title: Text(
-          widget.note != null ? 'Edit Note' : 'New Note',
-          style: GoogleFonts.inter(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+          title: Text(
+            _isEditing ? 'Edit note' : 'New note',
+            style: subscriptionText(20, weight: FontWeight.w700),
           ),
-        ),
-        actions: [
-          GestureDetector(
-            onTap: _saveNote,
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [activeColor, activeColor.withValues(alpha: 0.8)],
+          actions: [
+            if (_isEditing)
+              IconButton(
+                tooltip: 'Delete note',
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.textSecondary,
                 ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: activeColor.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                onPressed: _delete,
               ),
-              child: Row(
-                children: [
-                  const Icon(Icons.save_rounded, color: Colors.white, size: 18),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Save',
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
+            const SizedBox(width: 4),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Title Card
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: activeColor.withValues(alpha: 0.2),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 4,
-                      height: 60,
-                      margin: const EdgeInsets.only(left: 16),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            activeColor,
-                            activeColor.withValues(alpha: 0.5),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _titleController,
-                        style: GoogleFonts.inter(
-                          color: AppColors.textPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Note title',
-                          hintStyle: GoogleFonts.inter(
-                            color: AppColors.textMuted,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 20,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter a title';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Content Card
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.surfaceVariant, width: 1),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: activeColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              Icons.edit_note_rounded,
-                              color: activeColor,
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Content',
-                            style: GoogleFonts.inter(
-                              color: AppColors.textMuted,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: TextFormField(
-                        controller: _contentController,
-                        style: GoogleFonts.inter(
-                          color: AppColors.textPrimary,
-                          fontSize: 14,
-                          height: 1.6,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Write your note here...',
-                          hintStyle: GoogleFonts.inter(
-                            color: AppColors.textMuted,
-                            fontSize: 14,
-                          ),
-                          border: InputBorder.none,
-                        ),
-                        maxLines: 12,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter some content';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Date & Time Card
-              _buildDateCard(),
-
-              const SizedBox(height: 24),
-
-              // Color Selection
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.surface,
-                      AppColors.surfaceVariant.withValues(alpha: 0.5),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.surfaceVariant, width: 1),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                activeColor,
-                                activeColor.withValues(alpha: 0.7),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.palette_rounded,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          'Note Color',
-                          style: GoogleFonts.inter(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: AppConstants.noteColors.map((colorHex) {
-                        final isSelected = _selectedColor == colorHex;
-                        final color = _getColorFromHex(colorHex);
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _selectedColor = colorHex;
-                            });
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [color, color.withValues(alpha: 0.7)],
-                              ),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected
-                                    ? Colors.white
-                                    : Colors.transparent,
-                                width: 3,
-                              ),
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: color.withValues(alpha: 0.4),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: isSelected
-                                ? const Icon(
-                                    Icons.check_rounded,
-                                    color: Colors.white,
-                                    size: 22,
-                                  )
-                                : null,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 32),
-
-              // Save Button
-              GestureDetector(
-                onTap: _saveNote,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [activeColor, activeColor.withValues(alpha: 0.8)],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: activeColor.withValues(alpha: 0.3),
-                        blurRadius: 16,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.save_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        widget.note != null ? 'Update Note' : 'Save Note',
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Expanded(child: _editor(accent)),
+              _bottomBar(),
             ],
           ),
         ),
@@ -519,72 +234,101 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
     );
   }
 
-  Widget _buildDateCard() {
-    final dateStr = DateFormat('MMM dd, yyyy').format(_selectedDate);
-    final timeStr = DateFormat('h:mm a').format(_selectedDate);
-    final activeColor = _getColorFromHex(_selectedColor);
+  Widget _editor(Color accent) {
+    InputDecoration plain(String hint, TextStyle style) => InputDecoration(
+      hintText: hint,
+      hintStyle: style.copyWith(color: AppColors.textMuted),
+      filled: false,
+      isCollapsed: true,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+    );
+    final titleStyle = subscriptionText(24, weight: FontWeight.w700);
+    final bodyStyle = subscriptionText(15).copyWith(height: 1.6);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceVariant, width: 1),
-      ),
-      child: GestureDetector(
-        onTap: () async {
-          await _selectDate();
-          await _selectTime();
-        },
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: activeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.calendar_today_rounded,
-                  color: activeColor,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Date & Time',
-                      style: GoogleFonts.inter(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$dateStr  •  $timeStr',
-                      style: GoogleFonts.inter(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textMuted,
-                size: 20,
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PillChip(
+            label: DateFormat('EEE, d MMM yyyy · h:mm a').format(_date),
+            icon: Icons.event_rounded,
+            selected: false,
+            onTap: _pickDateTime,
           ),
-        ),
+          if (_isEditing)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text(
+                'Last edited '
+                '${DateFormat('d MMM yyyy').format(widget.note!.updatedAt)}',
+                style: subscriptionText(11, color: AppColors.textMuted),
+              ),
+            ),
+          const SizedBox(height: 18),
+          TextField(
+            controller: _title,
+            style: titleStyle,
+            cursorColor: accent,
+            minLines: 1,
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.next,
+            decoration: plain('Title', titleStyle),
+          ),
+          const SizedBox(height: 14),
+          Expanded(
+            child: TextField(
+              controller: _content,
+              style: bodyStyle,
+              cursorColor: accent,
+              autofocus: !_isEditing,
+              expands: true,
+              maxLines: null,
+              textAlignVertical: TextAlignVertical.top,
+              textCapitalization: TextCapitalization.sentences,
+              keyboardType: TextInputType.multiline,
+              decoration: plain('Start writing…', bodyStyle),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bottomBar() {
+    final colors = [
+      ...AppConstants.noteColors,
+      if (_color != null && !AppConstants.noteColors.contains(_color)) _color!,
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final hex in colors)
+                  NoteColorDot(
+                    color: noteColor(hex),
+                    selected: _color == hex,
+                    onTap: () => setState(() => _color = hex),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          PrimaryButton(
+            label: 'Save note',
+            icon: Icons.check_rounded,
+            onPressed: _save,
+          ),
+        ],
       ),
     );
   }

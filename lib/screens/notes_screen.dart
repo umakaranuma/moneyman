@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import '../core/router/app_router.dart';
+import '../features/subscriptions/presentation/widgets/subscription_widgets.dart'
+    show
+        PillChip,
+        PrimaryButton,
+        SectionLabel,
+        subscriptionInput,
+        subscriptionText;
 import '../models/note.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/constants.dart';
+import '../utils/note_organizer.dart';
 import '../widgets/note_card.dart';
-import '../core/router/app_router.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -15,373 +24,436 @@ class NotesScreen extends StatefulWidget {
   State<NotesScreen> createState() => _NotesScreenState();
 }
 
-class _NotesScreenState extends State<NotesScreen> with WidgetsBindingObserver {
-  DateTime _selectedMonth = DateTime.now();
-  int _refreshKey = 0; // Key to force refresh
+class _NotesScreenState extends State<NotesScreen> {
+  final _search = TextEditingController();
+  NoteSort _sort = NoteSort.newest;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
+  /// Null shows every month.
+  DateTime? _month;
+  String? _color;
+
+  /// Swiped-away notes stay hidden until storage has caught up.
+  final _removed = <String>{};
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    _search.dispose();
     super.dispose();
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      setState(() {
-        _refreshKey++;
-      });
+  void _clearFilters() {
+    setState(() {
+      _search.clear();
+      _month = null;
+      _color = null;
+    });
+  }
+
+  Future<void> _delete(Note note) async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _removed.add(note.id));
+    await StorageService.deleteNote(note.id);
+    showNoteDeleted(
+      messenger,
+      note,
+      onRestored: () {
+        if (mounted) setState(() => _removed.remove(note.id));
+      },
+    );
+  }
+
+  Future<void> _onAction(Note note, NoteAction action) async {
+    switch (action) {
+      case NoteAction.edit:
+        context.goToEditNote(note);
+      case NoteAction.copy:
+        final messenger = ScaffoldMessenger.of(context);
+        await Clipboard.setData(
+          ClipboardData(
+            text: [
+              note.title,
+              NoteOrganizer.bodyBelowTitle(note),
+            ].where((t) => t.isNotEmpty).join('\n\n'),
+          ),
+        );
+        messenger.showSnackBar(const SnackBar(content: Text('Note copied')));
+      case NoteAction.delete:
+        await _delete(note);
     }
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Refresh when screen becomes visible
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (mounted) {
-        setState(() {
-          _refreshKey++;
-        });
-      }
-    });
-  }
-
-  List<Note> _getFilteredNotes() {
-    final allNotes = StorageService.getAllNotes();
-    return allNotes.where((note) {
-      return note.createdAt.year == _selectedMonth.year &&
-          note.createdAt.month == _selectedMonth.month;
-    }).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-  }
-
-  void _previousMonth() {
-    setState(() {
-      _selectedMonth = DateTime(
-        _selectedMonth.year,
-        _selectedMonth.month - 1,
-      );
-    });
-  }
-
-  void _nextMonth() {
-    setState(() {
-      _selectedMonth = DateTime(
-        _selectedMonth.year,
-        _selectedMonth.month + 1,
-      );
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final notes = _getFilteredNotes();
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          key: ValueKey(_refreshKey), // Force refresh when key changes
-          children: [
-            // Header with Month Selector (matching home screen style)
-            _buildHeader(),
-            
-            // Notes List
-            Expanded(
-              child: notes.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 100),
-                      itemCount: notes.length,
-                      itemBuilder: (context, index) {
-                        final note = notes[index];
-                        return NoteCard(
-                          note: note,
-                          onTap: () async {
-                            final result = await context.goToEditNote(note);
-                            if (result == true) {
-                              setState(() {
-                                _refreshKey++;
-                              });
-                            }
-                          },
-                          onDelete: () {
-                            _showDeleteDialog(note);
-                          },
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: _buildFAB(),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.surfaceVariant, width: 1),
-              ),
-              child: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary, size: 20),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryLight],
-              ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.note_alt_rounded, color: Colors.white, size: 18),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            'Notes',
-            style: GoogleFonts.inter(
-              color: AppColors.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Spacer(),
-          // Date Filter (matching home screen style)
-          _buildCircleButton(
-            icon: Icons.chevron_left_rounded,
-            onTap: _previousMonth,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            DateFormat('MMMM yyyy').format(_selectedMonth),
-            style: GoogleFonts.inter(
-              color: AppColors.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(width: 8),
-          _buildCircleButton(
-            icon: Icons.chevron_right_rounded,
-            onTap: _nextMonth,
-          ),
-        ],
-      ),
-    );
-  }
-
-
-  Widget _buildCircleButton({
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.surfaceVariant, width: 1),
-        ),
-        child: Icon(icon, color: AppColors.textPrimary, size: 20),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppColors.primary.withValues(alpha: 0.25),
-                  AppColors.primaryLight.withValues(alpha: 0.2),
-                ],
-              ),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.6),
-                width: 2.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.3),
-                  blurRadius: 12,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.note_alt_outlined,
-              size: 56,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'No notes for ${DateFormat('MMMM yyyy').format(_selectedMonth)}',
-            style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Tap + to create your first note',
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              color: AppColors.textMuted,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFAB() {
-    return GestureDetector(
-      onTap: () async {
-        final result = await context.goToAddNote();
-        if (result == true) {
-          setState(() {
-            _refreshKey++;
-          });
+    return ValueListenableBuilder(
+      valueListenable: StorageService.notesListenable(),
+      builder: (context, box, _) {
+        final all = StorageService.getAllNotes()
+            .where((n) => !_removed.contains(n.id))
+            .toList();
+        final months = NoteOrganizer.months(all);
+        final colors = [
+          for (final c in AppConstants.noteColors)
+            if (all.any((n) => n.color == c)) c,
+        ];
+        // Drop a filter whose last note has gone.
+        if (_month != null && !months.any((m) => m.month == _month)) {
+          _month = null;
         }
-      },
-      child: Container(
-        width: 60,
-        height: 60,
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: const Icon(
-          Icons.add_rounded,
-          color: Colors.white,
-          size: 26,
-        ),
-      ),
-    );
-  }
+        if (_color != null && !colors.contains(_color)) _color = null;
 
-  void _showDeleteDialog(Note note) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.expense.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.expense.withValues(alpha: 0.6),
-                  width: 1.5,
-                ),
-              ),
-              child: Icon(Icons.delete_rounded, color: AppColors.expense, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'Delete Note',
-              style: GoogleFonts.inter(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          'Are you sure you want to delete "${note.title}"?',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              StorageService.deleteNote(note.id);
-              Navigator.pop(context);
-              setState(() {});
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Row(
+        final terms = NoteOrganizer.searchTerms(_search.text);
+        final visible = NoteOrganizer.filter(
+          all,
+          query: _search.text,
+          month: _month,
+          color: _color,
+        );
+        final sections = NoteOrganizer.sections(visible, _sort, DateTime.now());
+        final filtered = terms.isNotEmpty || _month != null || _color != null;
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: _appBar(all.length),
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: all.isEmpty
+                ? _emptyState()
+                : Column(
                     children: [
-                      Icon(Icons.check_circle_rounded, color: AppColors.income, size: 18),
-                      const SizedBox(width: 10),
-                      Text('Note deleted', style: GoogleFonts.inter()),
+                      _searchBar(colors),
+                      _monthBar(months, all.length),
+                      Expanded(
+                        child: visible.isEmpty
+                            ? _noResults()
+                            : _list(sections, terms, filtered, visible.length),
+                      ),
                     ],
                   ),
-                  backgroundColor: AppColors.surface,
+          ),
+          // One add button: the empty state has its own.
+          floatingActionButton: all.isEmpty
+              ? null
+              : FloatingActionButton.extended(
+                  onPressed: () => context.goToAddNote(),
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(
+                    'New note',
+                    style: subscriptionText(
+                      14,
+                      weight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-              );
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.expense.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.expense.withValues(alpha: 0.6),
-                  width: 1.5,
+        );
+      },
+    );
+  }
+
+  PreferredSizeWidget _appBar(int count) {
+    return AppBar(
+      backgroundColor: AppColors.background,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      iconTheme: IconThemeData(color: AppColors.textPrimary),
+      leading: IconButton(
+        tooltip: 'Back',
+        icon: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+        onPressed: () => context.pop(),
+      ),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Notes', style: subscriptionText(20, weight: FontWeight.w700)),
+          if (count > 0)
+            Text(
+              count == 1 ? '1 note' : '$count notes',
+              style: subscriptionText(12, color: AppColors.textMuted),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _searchBar(List<String> colors) {
+    final changed = _sort != NoteSort.newest || _color != null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              style: subscriptionText(14),
+              decoration:
+                  subscriptionInput(
+                    hint: 'Search all notes',
+                    icon: Icons.search_rounded,
+                  ).copyWith(
+                    suffixIcon: _search.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: AppColors.textMuted,
+                            ),
+                            onPressed: () => setState(_search.clear),
+                          ),
+                  ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Badge(
+            isLabelVisible: changed,
+            backgroundColor: AppColors.primary,
+            smallSize: 10,
+            child: IconButton.filledTonal(
+              tooltip: 'Sort and filter',
+              onPressed: () => _showSortSheet(colors),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.surface,
+                minimumSize: const Size(52, 52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              child: Text(
-                'Delete',
-                style: GoogleFonts.inter(
-                  color: AppColors.expense,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              icon: Icon(Icons.tune_rounded, color: AppColors.textPrimary),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Only months that contain notes are listed, so any old note is one tap away.
+  Widget _monthBar(List<NoteMonth> months, int total) {
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        children: [
+          PillChip(
+            label: 'All  $total',
+            selected: _month == null,
+            onTap: () => setState(() => _month = null),
+          ),
+          for (final m in months)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: PillChip(
+                label: '${DateFormat('MMM yyyy').format(m.month)}  ${m.count}',
+                selected: _month == m.month,
+                onTap: () =>
+                    setState(() => _month = _month == m.month ? null : m.month),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _list(
+    List<NoteSection> sections,
+    List<String> terms,
+    bool filtered,
+    int count,
+  ) {
+    final rows = <Widget>[
+      if (filtered)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 0, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  count == 1 ? '1 note found' : '$count notes found',
+                  style: subscriptionText(13, color: AppColors.textSecondary),
+                ),
+              ),
+              TextButton(
+                onPressed: _clearFilters,
+                child: const Text('Show all'),
+              ),
+            ],
+          ),
+        ),
+      for (final section in sections) ...[
+        if (section.title != null) SectionLabel(section.title!),
+        for (final note in section.notes) _row(note, terms),
+      ],
+    ];
+    return ListView.builder(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(
+        16,
+        6,
+        16,
+        96 + MediaQuery.paddingOf(context).bottom,
+      ),
+      itemCount: rows.length,
+      itemBuilder: (_, index) => rows[index],
+    );
+  }
+
+  Widget _row(Note note, List<String> terms) {
+    return Dismissible(
+      key: ValueKey(note.id),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => _delete(note),
+      background: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.only(right: 24),
+        alignment: Alignment.centerRight,
+        decoration: BoxDecoration(
+          color: const Color(0xFFEF4444),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+      ),
+      child: NoteCard(
+        note: note,
+        terms: terms,
+        onTap: () => context.goToEditNote(note),
+        onAction: (action) => _onAction(note, action),
+      ),
+    );
+  }
+
+  Future<void> _showSortSheet(List<String> colors) {
+    FocusScope.of(context).unfocus();
+    return showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          void update(VoidCallback change) {
+            setState(change);
+            setSheetState(() {});
+          }
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionLabel('Sort by'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final sort in NoteSort.values)
+                      PillChip(
+                        label: sort.label,
+                        selected: _sort == sort,
+                        onTap: () => update(() => _sort = sort),
+                      ),
+                  ],
+                ),
+                if (colors.length > 1) ...[
+                  const SizedBox(height: 12),
+                  const SectionLabel('Colour'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      PillChip(
+                        label: 'Any',
+                        selected: _color == null,
+                        onTap: () => update(() => _color = null),
+                      ),
+                      for (final hex in colors)
+                        NoteColorDot(
+                          color: noteColor(hex),
+                          selected: _color == hex,
+                          onTap: () => update(() => _color = hex),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _noResults() {
+    return _message(
+      icon: Icons.search_off_rounded,
+      title: 'No notes match',
+      text: 'Try another word, or look through all your notes.',
+      action: PrimaryButton(
+        label: 'Show all notes',
+        icon: Icons.list_rounded,
+        onPressed: _clearFilters,
+      ),
+    );
+  }
+
+  Widget _emptyState() {
+    return _message(
+      icon: Icons.sticky_note_2_rounded,
+      title: 'No notes yet',
+      text:
+          'Keep reminders, ideas and lists here. Everything you write stays in '
+          'one searchable list.',
+      action: PrimaryButton(
+        label: 'Write your first note',
+        icon: Icons.add_rounded,
+        onPressed: () => context.goToAddNote(),
+      ),
+    );
+  }
+
+  Widget _message({
+    required IconData icon,
+    required String title,
+    required String text,
+    required Widget action,
+  }) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          children: [
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(32),
+              ),
+              child: Icon(icon, size: 44, color: AppColors.primary),
+            ),
+            const SizedBox(height: 20),
+            Text(title, style: subscriptionText(20, weight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: subscriptionText(13, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 24),
+            action,
+          ],
+        ),
       ),
     );
   }

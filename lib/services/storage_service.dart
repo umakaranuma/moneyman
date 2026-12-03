@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/transaction.dart';
 import '../models/note.dart';
@@ -342,6 +343,10 @@ class StorageService {
   static Future<void> deleteNote(String id) async {
     await _noteBox.delete(id);
   }
+
+  /// Notifies whenever a note is added, changed or removed.
+  static ValueListenable<Box> notesListenable() =>
+      Hive.box(_noteBoxName).listenable();
 
   static List<Note> getAllNotes() {
     final notes = _noteBox.values
