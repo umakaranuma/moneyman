@@ -56,9 +56,20 @@ class NotificationNavigationHandler {
   static String routeRemindersWithHighlight(int notificationId) =>
       'reminders|$notificationId';
 
+  static const String subscriptionPrefix = 'subscription|';
+
+  /// The fire time keeps each payload unique, so the duplicate-launch check
+  /// does not swallow a later alert that reuses the same notification id.
+  static String subscriptionPayload(String subscriptionId, DateTime fireAt) =>
+      '$subscriptionPrefix$subscriptionId|${fireAt.millisecondsSinceEpoch}';
+
   /// Map notification id (and optional payload) to a navigation route.
   /// Used by both foreground and background tap handlers.
   static String? routeFromNotification(int id, String? payload) {
+    // Checked first: subscription ids are also above the reminder range.
+    if (payload != null && payload.startsWith(subscriptionPrefix)) {
+      return '$subscriptionPrefix${payload.split('|')[1]}';
+    }
     if (id == 2) return routeTodos; // todoListReminderId
     if (id == 1) return routeHome; // moneyManagerReminderId
     if (id >= 10000) return routeRemindersWithHighlight(id);

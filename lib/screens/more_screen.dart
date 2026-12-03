@@ -69,6 +69,12 @@ class MoreScreen extends StatelessWidget {
                     ),
                     _buildSettingsItem(
                       context,
+                      icon: Icons.autorenew_rounded,
+                      label: 'Subscriptions',
+                      onTap: () => context.goToSubscriptions(),
+                    ),
+                    _buildSettingsItem(
+                      context,
                       icon: Icons.note_alt_rounded,
                       label: 'Notes',
                       onTap: () => context.goToNotes(),

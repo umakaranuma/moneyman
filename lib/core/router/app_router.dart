@@ -29,9 +29,32 @@ import '../../models/note.dart';
 import '../../models/todo.dart';
 import '../../models/reminder.dart';
 import '../../models/category.dart';
+import '../../features/subscriptions/presentation/screens/subscriptions_screen.dart';
+import '../../features/subscriptions/presentation/screens/subscription_form_screen.dart';
+import '../../features/subscriptions/presentation/screens/subscription_detail_screen.dart';
+import '../../features/subscriptions/presentation/screens/subscription_settings_screen.dart';
 
 class AppRouter {
   static final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+  static CustomTransitionPage<void> _slidePage(
+    GoRouterState state,
+    Widget child,
+  ) {
+    return CustomTransitionPage(
+      key: state.pageKey,
+      child: child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        return SlideTransition(
+          position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+              .animate(
+                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+              ),
+          child: child,
+        );
+      },
+    );
+  }
 
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -271,6 +294,36 @@ class AppRouter {
             },
           );
         },
+      ),
+
+      // Subscription routes
+      GoRoute(
+        path: '/subscriptions',
+        name: 'subscriptions',
+        pageBuilder: (context, state) =>
+            _slidePage(state, const SubscriptionsScreen()),
+      ),
+      GoRoute(
+        path: '/subscriptions/form',
+        name: 'subscriptionForm',
+        pageBuilder: (context, state) => _slidePage(
+          state,
+          SubscriptionFormScreen(subscriptionId: state.extra as String?),
+        ),
+      ),
+      GoRoute(
+        path: '/subscriptions/detail',
+        name: 'subscriptionDetail',
+        pageBuilder: (context, state) => _slidePage(
+          state,
+          SubscriptionDetailScreen(subscriptionId: state.extra as String),
+        ),
+      ),
+      GoRoute(
+        path: '/subscriptions/settings',
+        name: 'subscriptionSettings',
+        pageBuilder: (context, state) =>
+            _slidePage(state, const SubscriptionSettingsScreen()),
       ),
 
       // Budget setting route
@@ -853,6 +906,22 @@ extension GoRouterExtension on BuildContext {
   Future<T?> goToEditReminder<T>(Reminder reminder) async {
     final result = await GoRouter.of(this).pushNamed('editReminder', extra: reminder);
     return result as T?;
+  }
+
+  void goToSubscriptions() {
+    GoRouter.of(this).pushNamed('subscriptions');
+  }
+
+  void goToSubscriptionForm({String? id}) {
+    GoRouter.of(this).pushNamed('subscriptionForm', extra: id);
+  }
+
+  void goToSubscriptionDetail(String id) {
+    GoRouter.of(this).pushNamed('subscriptionDetail', extra: id);
+  }
+
+  void goToSubscriptionSettings() {
+    GoRouter.of(this).pushNamed('subscriptionSettings');
   }
 
   void goToSettings() {

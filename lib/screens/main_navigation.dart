@@ -92,6 +92,12 @@ class _MainNavigationState extends State<MainNavigation>
         router.push('/todos');
       } else if (route == NotificationNavigationHandler.routeHome) {
         // Already on home
+      } else if (route.startsWith(
+        NotificationNavigationHandler.subscriptionPrefix,
+      )) {
+        // List first, so back from the detail screen returns to it.
+        router.push('/subscriptions');
+        router.push('/subscriptions/detail', extra: route.split('|')[1]);
       } else if (route.startsWith('reminders|')) {
         final parts = route.split('|');
         if (parts.length == 2) {

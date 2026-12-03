@@ -838,6 +838,86 @@ class NotificationService {
     }
   }
 
+  /// Ordinary (not full-screen) notification used for subscription alerts.
+  static const String subscriptionsChannelId = 'subscriptions';
+
+  static NotificationDetails _subscriptionDetails(String title, String body) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        subscriptionsChannelId,
+        'Subscription reminders',
+        channelDescription: 'Upcoming renewals and package expiry dates',
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        icon: 'ic_notification_white',
+        styleInformation: BigTextStyleInformation(body, contentTitle: title),
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+  }
+
+  /// Schedule a one-time subscription alert. Falls back to inexact delivery
+  /// when exact alarms are not allowed.
+  static Future<bool> scheduleSubscriptionNotification({
+    required int notificationId,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+    required String payload,
+  }) async {
+    try {
+      final tzScheduled = tz.TZDateTime.from(scheduledDate, tz.local);
+      if (tzScheduled.isBefore(tz.TZDateTime.now(tz.local))) return false;
+      for (final mode in [
+        AndroidScheduleMode.exactAllowWhileIdle,
+        AndroidScheduleMode.inexactAllowWhileIdle,
+      ]) {
+        try {
+          await _notifications.zonedSchedule(
+            notificationId,
+            title,
+            body,
+            tzScheduled,
+            _subscriptionDetails(title, body),
+            androidScheduleMode: mode,
+            uiLocalNotificationDateInterpretation:
+                UILocalNotificationDateInterpretation.absoluteTime,
+            payload: payload,
+          );
+          return true;
+        } catch (e) {
+          developer.log(
+            'Subscription schedule $mode failed: $e',
+            name: 'NotificationService',
+          );
+        }
+      }
+    } catch (e) {
+      developer.log(
+        'Error scheduling subscription alert: $e',
+        name: 'NotificationService',
+      );
+    }
+    return false;
+  }
+
+  /// Show a subscription alert immediately so the user can check delivery.
+  static Future<void> showSubscriptionTestNotification() async {
+    const title = 'Subscription reminder test';
+    const body = 'This is how your renewal reminders will appear.';
+    await _notifications.show(
+      998,
+      title,
+      body,
+      _subscriptionDetails(title, body),
+    );
+  }
+
   /// Cancel a scheduled reminder by its notification ID.
   static Future<void> cancelReminderNotification(int notificationId) async {
     await _notifications.cancel(notificationId);

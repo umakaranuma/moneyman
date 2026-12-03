@@ -51,6 +51,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       '• Transaction data (amounts, categories, dates)\n'
                       '• Account information\n'
                       '• Notes and todos\n'
+                      '• Subscription and package details (names, prices, dates, notes)\n'
                       '• Category preferences\n'
                       '• App settings and preferences\n\n'
                       'is stored exclusively on your device using local storage. We do not have any backend servers, and no data is transmitted to external servers. Your data remains completely private and under your control.',

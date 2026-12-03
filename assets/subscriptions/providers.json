@@ -1,0 +1,80 @@
+[
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "billingUrl": "https://chatgpt.com/#settings/Subscription",
+    "guidance": "Sign in, open Settings, then manage your plan and cancel auto-renewal. If you subscribed through an app store, cancel there instead.",
+    "lastVerified": null
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "billingUrl": "https://claude.ai/settings/billing",
+    "guidance": "Sign in, open Settings and then Billing to cancel your plan. If you subscribed through an app store, cancel there instead.",
+    "lastVerified": null
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "billingUrl": "https://cursor.com/dashboard",
+    "guidance": "Sign in to the dashboard and manage your subscription from the billing section.",
+    "lastVerified": null
+  },
+  {
+    "id": "midjourney",
+    "name": "Midjourney",
+    "billingUrl": "https://www.midjourney.com/account",
+    "guidance": "Sign in, open your account page and manage or cancel your plan.",
+    "lastVerified": null
+  },
+  {
+    "id": "suno",
+    "name": "Suno",
+    "billingUrl": "https://suno.com/account",
+    "guidance": "Sign in, open your account page and manage or cancel your subscription.",
+    "lastVerified": null
+  },
+  {
+    "id": "runway",
+    "name": "Runway",
+    "billingUrl": "https://app.runwayml.com/",
+    "guidance": "Sign in, open your account settings and manage your plan.",
+    "lastVerified": null
+  },
+  {
+    "id": "netflix",
+    "name": "Netflix",
+    "billingUrl": "https://www.netflix.com/account",
+    "guidance": "Sign in to your account page and choose to cancel membership.",
+    "lastVerified": null
+  },
+  {
+    "id": "spotify",
+    "name": "Spotify",
+    "billingUrl": "https://www.spotify.com/account/",
+    "guidance": "Sign in to your account page and manage your plan.",
+    "lastVerified": null
+  },
+  {
+    "id": "youtube_premium",
+    "name": "YouTube Premium",
+    "billingUrl": "https://www.youtube.com/paid_memberships",
+    "guidance": "Sign in, open your memberships and deactivate the one you no longer want.",
+    "lastVerified": null
+  },
+  {
+    "id": "google_play",
+    "name": "Google Play subscription",
+    "billingUrl": "https://play.google.com/store/account/subscriptions",
+    "guidance": "Choose the subscription in Google Play and cancel it there.",
+    "lastVerified": null
+  },
+  {
+    "id": "mobile_package",
+    "name": "Mobile / data package",
+    "billingUrl": null,
+    "guidance": "Check your mobile provider's app or hotline to renew or stop this package.",
+    "lastVerified": null,
+    "defaultCycle": "oneTime"
+  }
+]

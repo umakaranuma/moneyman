@@ -118,20 +118,55 @@ class _RemindersScreenState extends State<RemindersScreen> {
           ],
         ),
       ),
-      body: _reminders.isEmpty
-          ? _buildEmptyState()
-          : RefreshIndicator(
-              onRefresh: () async => _loadReminders(),
-              color: AppColors.primary,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                children: [
-                  _sectionHeader('Reminders', Icons.notifications_active_rounded),
-                  ..._reminders.map((r) => _buildReminderCard(r, _isHighlighted(r))),
-                ],
-              ),
-            ),
+      body: Column(
+        children: [
+          _buildSubscriptionsLink(),
+          Expanded(
+            child: _reminders.isEmpty
+                ? _buildEmptyState()
+                : RefreshIndicator(
+                    onRefresh: () async => _loadReminders(),
+                    color: AppColors.primary,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                      children: [
+                        _sectionHeader('Reminders', Icons.notifications_active_rounded),
+                        ..._reminders.map((r) => _buildReminderCard(r, _isHighlighted(r))),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
       floatingActionButton: _buildFAB(),
+    );
+  }
+
+  /// Package reminders now live under Subscriptions.
+  Widget _buildSubscriptionsLink() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        child: ListTile(
+          leading: const Icon(Icons.autorenew_rounded, color: AppColors.primary),
+          title: Text(
+            'Subscriptions & packages',
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          subtitle: Text(
+            'Track renewals and package expiry dates',
+            style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
+          ),
+          trailing: Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+          onTap: () => context.goToSubscriptions(),
+        ),
+      ),
     );
   }
 
@@ -178,7 +213,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Add loan due dates or package expiry reminders.\nYou\'ll get notified the day before and on the day.',
+              'Add daily, monthly or annual reminders.\nFor packages, use Subscriptions & packages above.',
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 14,

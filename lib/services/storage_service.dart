@@ -39,6 +39,9 @@ class StorageService {
   static const String pendingNotificationRouteKey = 'pending_notification_route';
   static const String settingsBoxName = 'settings';
 
+  /// Opened by SubscriptionRepository.
+  static const String subscriptionsBoxName = 'subscriptions';
+
   static Future<void> init() async {
     await Hive.initFlutter();
     
@@ -433,5 +436,8 @@ class StorageService {
     await _noteBox.clear();
     await _todoBox.clear();
     await _reminderBox.clear();
+    if (Hive.isBoxOpen(subscriptionsBoxName)) {
+      await Hive.box(subscriptionsBoxName).clear();
+    }
   }
 }

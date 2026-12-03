@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/passcode_lock_screen.dart';
@@ -11,6 +12,7 @@ import 'services/ad_service.dart';
 import 'services/theme_service.dart';
 import 'theme/app_theme.dart';
 import 'core/router/app_router.dart';
+import 'features/subscriptions/services/subscription_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +23,8 @@ void main() async {
   await AccountService.init();
   await SmsService.init();
   await NotificationService.init();
+  await SubscriptionService.init();
+  unawaited(SubscriptionService.refresh());
   await AdService.init();
 
   // Set preferred orientations
@@ -62,6 +66,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _syncPasscodeState(lockOnRequire: true);
+      // Tops up alerts and follows date or time zone changes.
+      unawaited(SubscriptionService.refresh());
     }
   }
 
