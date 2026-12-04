@@ -105,7 +105,6 @@ class HomeHeader extends StatelessWidget {
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
-                          tabular: false,
                         ),
                       ),
                     ),

@@ -122,6 +122,7 @@ class MonthlyBreakdownCard extends StatelessWidget {
       fontSize: 12,
       fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
       color: value == 0 ? AppColors.textMuted : color,
+      tabular: true,
     ),
   );
 }

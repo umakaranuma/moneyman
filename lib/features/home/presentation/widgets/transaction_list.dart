@@ -87,7 +87,6 @@ class _DateGroup extends StatelessWidget {
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
-                    tabular: false,
                   ),
                 ),
                 const SizedBox(width: 8),

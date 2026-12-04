@@ -266,15 +266,15 @@ class AppFonts {
     Color? color,
     double letterSpacing = 0,
     double? height,
-    bool tabular = true,
+    bool tabular = false,
   }) => GoogleFonts.inter(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,
     letterSpacing: letterSpacing,
     height: height,
-    // Equal-width digits keep columns of amounts aligned. A single large
-    // amount reads better without them, as a wide "1" leaves a visible gap.
+    // Equal-width digits are only for tables: elsewhere the padding around a
+    // "1" looks like a gap inside the number.
     fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
   );
 }
