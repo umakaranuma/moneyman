@@ -1,12 +1,17 @@
 package com.fynux.finzo
 
+import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
+import android.telephony.TelephonyManager
 import androidx.core.content.FileProvider
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -17,6 +22,7 @@ class MainActivity : FlutterActivity() {
     private val mediaChannel = "finzo/media_scan"
     private val fileOpenChannel = "finzo/file_open"
     private val downloadsChannel = "finzo/downloads"
+    private val smsImportChannel = "finzo/sms_import"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -152,6 +158,72 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        // Bank message import. Only the two SMS calls need a permission.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, smsImportChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "telephonyCountries" -> {
+                        val telephony =
+                            getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+                        result.success(
+                            mapOf(
+                                "sim" to telephony?.simCountryIso,
+                                "network" to telephony?.networkCountryIso,
+                            )
+                        )
+                    }
+
+                    "takeSharedTexts" -> result.success(SharedTexts.takeAll())
+
+                    "setShareTargetEnabled" -> {
+                        setShareTargetEnabled(call.arguments == true)
+                        result.success(null)
+                    }
+
+                    "smsSenders" -> {
+                        val since = call.argument<Number>("since")?.toLong() ?: 0L
+                        readingSms(result) { SmsInbox.senders(applicationContext, since) }
+                    }
+
+                    "readSms" -> {
+                        val since = call.argument<Number>("since")?.toLong() ?: 0L
+                        val senders = call.argument<List<String>>("senders").orEmpty()
+                        readingSms(result) { SmsInbox.read(applicationContext, senders, since) }
+                    }
+
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /** Runs [read] off the main thread, if the user has allowed SMS access. */
+    private fun readingSms(result: MethodChannel.Result, read: () -> Any) {
+        if (checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+            result.error("NO_PERMISSION", "SMS access is not allowed", null)
+            return
+        }
+        Thread {
+            val outcome = runCatching(read)
+            runOnUiThread {
+                outcome.fold(
+                    { result.success(it) },
+                    { result.error("READ_FAILED", it.message, null) },
+                )
+            }
+        }.start()
+    }
+
+    private fun setShareTargetEnabled(enabled: Boolean) {
+        val target = ComponentName(this, ShareReceiverActivity::class.java)
+        val state = if (enabled) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } else {
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        }
+        if (packageManager.getComponentEnabledSetting(target) != state) {
+            packageManager.setComponentEnabledSetting(target, state, PackageManager.DONT_KILL_APP)
+        }
     }
 
     private fun buildUniqueDownloadsName(

@@ -56,6 +56,15 @@ class StorageService {
 
   static Box get _settingsBox => Hive.box(_settingsBoxName);
 
+  /// Fires when the main currency changes.
+  static ValueListenable<Box> defaultCurrencyListenable() =>
+      _settingsBox.listenable(keys: [_keyDefaultCurrency]);
+
+  /// Fires when a transaction is added, changed or deleted. Each call returns a
+  /// new object, so keep it in order to remove a listener again.
+  static ValueListenable<Box> transactionsListenable() =>
+      _transactionBox.listenable();
+
   /// Default currency for new accounts (e.g. 'lkr', 'usd'). Returns null if not set.
   static String? getDefaultCurrencyCode() {
     return _settingsBox.get(_keyDefaultCurrency) as String?;

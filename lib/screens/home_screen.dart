@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../services/storage_service.dart';
-import '../services/sms_service.dart';
 import '../services/total_export_service.dart';
 import '../services/budget_service.dart';
 import '../models/transaction.dart';
@@ -56,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // App came back to foreground, refresh to get new SMS transactions
+      // App came back to foreground, refresh the list
       setState(() {
         _refreshKey++;
       });
@@ -90,34 +89,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<List<Transaction>> _getFilteredTransactions() async {
-    // Get manually added transactions
-    final manualTransactions = StorageService.getAllTransactions();
-
-    if (manualTransactions.isNotEmpty) {
-      manualTransactions.take(3).forEach((t) {});
-    }
-
-    // Get SMS transactions and convert them to Transaction objects
-    final smsTransactions = await _getSmsTransactionsAsTransactions();
-
-    // Remove duplicates (if any SMS transaction was already imported)
-    // Use transaction ID as the key to ensure edited transactions replace old ones
-    final uniqueTransactions = <String, Transaction>{};
-
-    // First, add all manual transactions (these are edited/imported, so they take precedence)
-    for (var t in manualTransactions) {
-      uniqueTransactions[t.id] = t;
-    }
-
-    // Then, add SMS transactions only if they don't already exist in manual storage
-    // This ensures that edited transactions replace the original SMS versions
-    for (var t in smsTransactions) {
-      if (!uniqueTransactions.containsKey(t.id)) {
-        uniqueTransactions[t.id] = t;
-      }
-    }
-
-    var combinedTransactions = uniqueTransactions.values.toList();
+    var combinedTransactions = StorageService.getAllTransactions();
 
     // Apply date filter based on tab
     switch (_tabController.index) {
@@ -162,286 +134,6 @@ class _HomeScreenState extends State<HomeScreen>
     }
 
     return combinedTransactions;
-  }
-
-  Future<List<Transaction>> _getSmsTransactionsAsTransactions() async {
-    try {
-      final hasPermission = await SmsService.hasSmsPermission();
-      if (!hasPermission) {
-        return [];
-      }
-
-      // Fetch SMS transactions
-      final smsTransactions = await SmsService.fetchAndParseSmsMessages(
-        fetchAll: false,
-      );
-
-      // Convert ParsedSmsTransaction to Transaction
-      return smsTransactions.map((smsT) {
-        // Detect if this is a transfer (ATM withdrawal, cash deposit, bank-to-bank transfer) vs actual expense/income
-        final isTransfer = _isSmsTransactionTransfer(smsT);
-
-        // Extract account information for transfers
-        String? fromAccount;
-        String? toAccount;
-
-        if (isTransfer) {
-          if (smsT.isCredit) {
-            // Money coming in (cash deposit to bank, or transfer received)
-            toAccount = smsT.accountNumber ?? 'Bank Account';
-            fromAccount = 'Cash'; // Default for cash deposits
-          } else {
-            // Money going out (ATM withdrawal, or transfer to another account)
-            fromAccount = smsT.accountNumber ?? 'Bank Account';
-            // Check if it's a bank-to-bank transfer (has "TO ACCOUNT" or similar)
-            final upperMessage = smsT.rawMessage.toUpperCase();
-            if (upperMessage.contains('TO ACCOUNT') ||
-                upperMessage.contains('TRANSFERRED TO') ||
-                upperMessage.contains('NEFT') ||
-                upperMessage.contains('RTGS') ||
-                upperMessage.contains('IMPS') ||
-                upperMessage.contains('UPI')) {
-              // Bank-to-bank transfer - try to extract recipient account
-              toAccount =
-                  _extractRecipientAccount(smsT.rawMessage) ?? 'Other Account';
-            } else {
-              // ATM withdrawal
-              toAccount = 'Cash';
-            }
-          }
-        }
-
-        return Transaction(
-          id: 'sms_${smsT.id}',
-          title: isTransfer
-              ? (smsT.isCredit
-                    ? '${smsT.bankName} Deposit'
-                    : (smsT.rawMessage.toUpperCase().contains('TO ACCOUNT') ||
-                              smsT.rawMessage.toUpperCase().contains(
-                                'TRANSFERRED TO',
-                              ) ||
-                              smsT.rawMessage.toUpperCase().contains('NEFT') ||
-                              smsT.rawMessage.toUpperCase().contains('RTGS') ||
-                              smsT.rawMessage.toUpperCase().contains('IMPS')
-                          ? '${smsT.bankName} Transfer'
-                          : '${smsT.bankName} Withdrawal'))
-              : '${smsT.bankName} ${smsT.isCredit ? "Credit" : "Debit"}',
-          amount: smsT.amount,
-          type: isTransfer
-              ? TransactionType.transfer
-              : (smsT.isCredit
-                    ? TransactionType.income
-                    : TransactionType.expense),
-          date: smsT.date,
-          category: isTransfer
-              ? 'Transfer'
-              : (smsT.isCredit ? 'Bank Transfer' : 'Bank Transaction'),
-          note:
-              'From SMS: ${smsT.rawMessage.substring(0, smsT.rawMessage.length > 50 ? 50 : smsT.rawMessage.length)}${smsT.rawMessage.length > 50 ? "..." : ""}',
-          accountType: AccountType.bank,
-          fromAccount: fromAccount,
-          toAccount: toAccount,
-        );
-      }).toList();
-    } catch (e) {
-      // If there's an error, just return empty list
-      return [];
-    }
-  }
-
-  /// Detect if SMS transaction is a transfer (ATM withdrawal/cash deposit) vs actual expense/income
-  ///
-  /// Rule: Not all debits are expenses!
-  /// - Debit = Transfer (ATM withdrawal) → NOT an expense (just moving money)
-  /// - Debit = Actual Expense (payment, purchase, bill) → IS an expense (money spent)
-  /// - Credit = Bank Deposit (money received) → IS income (not a transfer)
-  /// - Credit = Cash Deposit to Bank → IS transfer (moving money)
-  bool _isSmsTransactionTransfer(ParsedSmsTransaction smsT) {
-    final upperMessage = smsT.rawMessage.toUpperCase();
-
-    // If it's a credit (money coming in), check if it's a bank deposit (income) or cash deposit (transfer)
-    if (smsT.isCredit) {
-      // Bank deposit (money credited to account) = Income, NOT transfer
-      // Cash deposit (depositing cash to bank) = Transfer
-
-      // Check if it's a cash deposit (transfer from cash to bank)
-      final cashDepositKeywords = [
-        'CASH DEPOSIT',
-        'CASH DEPOSITED',
-        'DEPOSIT CASH',
-        'CASH DEPOSITED TO',
-      ];
-
-      final isCashDeposit = cashDepositKeywords.any(
-        (keyword) => upperMessage.contains(keyword),
-      );
-
-      // If it's a cash deposit, it's a transfer
-      // Otherwise, bank deposits are income (money received)
-      return isCashDeposit;
-    }
-
-    // For debits (money going out)
-    // First, check if it's clearly an actual expense/payment
-    final expenseKeywords = [
-      'PAYMENT',
-      'PAID',
-      'PURCHASE',
-      'PURCHASED',
-      'BILL',
-      'MERCHANT',
-      'POS',
-      'DEBIT CARD',
-      'CREDIT CARD',
-      'ONLINE',
-      'SHOPPING',
-      'RESTAURANT',
-      'FOOD',
-      'GROCERY',
-      'FUEL',
-      'PETROL',
-      'DIESEL',
-      'TAXI',
-      'UBER',
-      'OLA',
-      'RENT',
-      'SALARY',
-      'SERVICE',
-      'CHARGE',
-      'FEE',
-      'TAX',
-    ];
-
-    // FIRST: Check for transfers/withdrawals BEFORE checking for expenses
-    // This ensures withdrawals are correctly identified even if they contain expense keywords
-
-    // ATM withdrawals - must have both "ATM" AND "WITHDRAWAL/WITHDRAWN"
-    // Check this FIRST to catch messages like "HNB ATM Withdrawal e-Receipt"
-    if (upperMessage.contains('ATM') &&
-        (upperMessage.contains('WITHDRAWAL') ||
-            upperMessage.contains('WITHDRAWN'))) {
-      return true;
-    }
-
-    // Also check for "ATM WITHDRAWAL" or "ATM WITHDRAWN" as a phrase
-    if (RegExp(
-      r'ATM\s+WITHDRAW(?:AL|N)',
-      caseSensitive: false,
-    ).hasMatch(upperMessage)) {
-      return true;
-    }
-
-    // Cash withdrawals - must have "CASH WITHDRAWAL" or "CASH WITHDRAWN" (exact phrases)
-    if (upperMessage.contains('CASH WITHDRAWAL') ||
-        upperMessage.contains('CASH WITHDRAWN')) {
-      return true;
-    }
-
-    // Check for standalone "WITHDRAWAL" or "WITHDRAWN" with account patterns
-    // This catches messages like "Withdrawal Rs X From A/C No XXXX"
-    if ((upperMessage.contains('WITHDRAWAL') ||
-            upperMessage.contains('WITHDRAWN')) &&
-        (upperMessage.contains('FROM ACCOUNT') ||
-            upperMessage.contains('FROM A/C') ||
-            upperMessage.contains('FROM AC') ||
-            RegExp(
-              r'FROM\s+[A/C\s]*NO',
-              caseSensitive: false,
-            ).hasMatch(upperMessage) ||
-            upperMessage.contains('A/C NO') ||
-            upperMessage.contains('ACCOUNT NO') ||
-            upperMessage.contains('A/C:'))) {
-      return true;
-    }
-
-    // Bank-to-bank transfers - must have NEFT/RTGS/IMPS/UPI AND "TO ACCOUNT" or "DEBITED TO AC" pattern
-    if ((upperMessage.contains('NEFT') ||
-            upperMessage.contains('RTGS') ||
-            upperMessage.contains('IMPS') ||
-            upperMessage.contains('UPI')) &&
-        (upperMessage.contains('TO ACCOUNT') ||
-            upperMessage.contains('TO A/C') ||
-            upperMessage.contains('TO AC') ||
-            RegExp(
-              r'DEBITED\s+TO\s+(?:AC|ACCOUNT|A/C)',
-              caseSensitive: false,
-            ).hasMatch(upperMessage) ||
-            RegExp(
-              r'TO\s+(?:AC|ACCOUNT|A/C)\s+NO',
-              caseSensitive: false,
-            ).hasMatch(upperMessage))) {
-      return true;
-    }
-
-    // Check for "TRANSFER" with account number patterns (bank-to-bank transfers)
-    if (upperMessage.contains('TRANSFER') &&
-        (upperMessage.contains('TO ACCOUNT') ||
-            upperMessage.contains('TO A/C') ||
-            upperMessage.contains('TO AC') ||
-            upperMessage.contains('FROM ACCOUNT') ||
-            upperMessage.contains('FROM A/C') ||
-            upperMessage.contains('FROM AC') ||
-            RegExp(
-              r'TO\s+[A/C\s]*NO',
-              caseSensitive: false,
-            ).hasMatch(upperMessage) ||
-            RegExp(
-              r'FROM\s+[A/C\s]*NO',
-              caseSensitive: false,
-            ).hasMatch(upperMessage))) {
-      return true;
-    }
-
-    // NOW check for expenses - if it's clearly an expense, it's NOT a transfer
-    final isActualExpense = expenseKeywords.any(
-      (keyword) => upperMessage.contains(keyword),
-    );
-
-    // If it's clearly an expense, it's NOT a transfer
-    if (isActualExpense) {
-      return false;
-    }
-
-    // Default: If unclear, treat debit as expense (safer assumption)
-    // But user can manually change it later
-    return false;
-  }
-
-  /// Extract recipient account number from SMS message for bank-to-bank transfers
-  String? _extractRecipientAccount(String message) {
-    final upperMessage = message.toUpperCase();
-
-    // Patterns to find recipient account in transfer messages
-    final patterns = [
-      // "TO ACCOUNT XXXX" or "TO A/C XXXX"
-      RegExp(
-        r'TO\s+(?:ACCOUNT|A/C|ACCT)[:\s]*[X*]*([0-9]{4,})',
-        caseSensitive: false,
-      ),
-      // "TRANSFERRED TO XXXX"
-      RegExp(r'TRANSFERRED\s+TO[:\s]*[X*]*([0-9]{4,})', caseSensitive: false),
-      // "BENEFICIARY XXXX" or "BEN XXXX"
-      RegExp(r'BEN(?:EFICIARY)?[:\s]*[X*]*([0-9]{4,})', caseSensitive: false),
-      // UPI: "TO XXXX@bank"
-      RegExp(r'TO\s+([A-Z0-9]+@[A-Z]+)', caseSensitive: false),
-      // Account number after "TO" keyword
-      RegExp(r'TO[:\s]+[A-Z\s]*([0-9]{4,})', caseSensitive: false),
-    ];
-
-    for (final pattern in patterns) {
-      final match = pattern.firstMatch(upperMessage);
-      if (match != null && match.group(1) != null) {
-        final account = match.group(1)!;
-        // If it's a UPI ID, return as is, otherwise mask it
-        if (account.contains('@')) {
-          return account;
-        } else {
-          return '****${account.length > 4 ? account.substring(account.length - 4) : account}';
-        }
-      }
-    }
-
-    return null;
   }
 
   Map<DateTime, List<Transaction>> _groupTransactionsByDate(
@@ -648,12 +340,6 @@ class _HomeScreenState extends State<HomeScreen>
             onTap: _nextMonth,
           ),
           const Spacer(),
-          // _buildGlassButton(
-          //   icon: Icons.sms_outlined,
-          //   color: AppColors.income,
-          //   onTap: () => context.goToSmsTransactions(),
-          // ),
-          // const SizedBox(width: 8),
           _buildGlassButton(
             icon: Icons.bookmark_rounded,
             color: AppColors.income,

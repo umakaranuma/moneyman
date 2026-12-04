@@ -6,7 +6,6 @@ import '../models/transaction.dart';
 import '../utils/helpers.dart';
 import '../services/category_service.dart';
 import '../services/storage_service.dart';
-import '../services/sms_service.dart';
 
 class TransactionFilterScreen extends StatefulWidget {
   final DateTime selectedMonth;
@@ -72,55 +71,8 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
   }
 
   Future<Map<String, double>> _getSummary() async {
-    // Get manually added transactions
-    final manualTransactions = StorageService.getAllTransactions();
-
-    // Get SMS transactions
-    List<Transaction> smsTransactions = [];
-    try {
-      final hasPermission = await SmsService.hasSmsPermission();
-      if (hasPermission) {
-        final smsParsed = await SmsService.fetchAndParseSmsMessages(
-          fetchAll: false,
-        );
-        // Convert to Transaction objects (simplified version)
-        smsTransactions = smsParsed.map((smsT) {
-          final isTransfer = smsT.rawMessage.toUpperCase().contains('ATM') ||
-              smsT.rawMessage.toUpperCase().contains('WITHDRAWAL') ||
-              smsT.rawMessage.toUpperCase().contains('DEPOSIT');
-          
-          return Transaction(
-            id: 'sms_${smsT.id}',
-            title: '${smsT.bankName} ${smsT.isCredit ? "Credit" : "Debit"}',
-            amount: smsT.amount,
-            type: isTransfer
-                ? TransactionType.transfer
-                : (smsT.isCredit
-                    ? TransactionType.income
-                    : TransactionType.expense),
-            date: smsT.date,
-            category: 'Bank Transaction',
-            accountType: AccountType.bank,
-          );
-        }).toList();
-      }
-    } catch (e) {
-      // Ignore errors
-    }
-
-    // Combine transactions (manual take precedence)
-    final uniqueTransactions = <String, Transaction>{};
-    for (var t in manualTransactions) {
-      uniqueTransactions[t.id] = t;
-    }
-    for (var t in smsTransactions) {
-      if (!uniqueTransactions.containsKey(t.id)) {
-        uniqueTransactions[t.id] = t;
-      }
-    }
-
     // Filter by month
-    final transactions = uniqueTransactions.values
+    final transactions = StorageService.getAllTransactions()
         .where((t) {
           return t.date.year == _selectedMonth.year &&
               t.date.month == _selectedMonth.month;

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../theme/app_theme.dart';
 import '../services/theme_service.dart';
+import '../features/sms_import/services/shared_message_inbox.dart';
+import '../features/sms_import/services/sms_import_access.dart';
+import '../features/sms_import/services/sms_auto_read.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/stats/presentation/screens/stats_screen.dart';
 import '../services/notification_navigation_handler.dart';
@@ -56,9 +59,10 @@ class _MainNavigationState extends State<MainNavigation>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _pageController = PageController(initialPage: _currentIndex);
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _applyPendingNotificationRoute(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _applyPendingNotificationRoute();
+      _openSharedMessages().then((_) => _checkBankSms());
+    });
   }
 
   @override
@@ -66,7 +70,48 @@ class _MainNavigationState extends State<MainNavigation>
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
       _applyPendingNotificationRoute();
+      // The SIM, network or phone region may have changed.
+      SmsImportAccess.instance.refresh();
+      _openSharedMessages().then((_) => _checkBankSms());
     }
+  }
+
+  /// With automatic reading on, looks for new bank SMS and says if there are
+  /// any to review. Nothing is saved here.
+  Future<void> _checkBankSms() async {
+    final found = await SmsAutoRead.instance.check();
+    // A screen opened over this one (the import screen included) is left alone.
+    if (!mounted || found == 0 || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final router = GoRouter.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            found == 1
+                ? '1 new bank message to check'
+                : '$found new bank messages to check',
+          ),
+          action: SnackBarAction(
+            label: 'Review',
+            onPressed: () => router.push('/sms-import'),
+          ),
+          duration: const Duration(seconds: 8),
+          persist: false,
+        ),
+      );
+  }
+
+  /// Text shared to Finzo from a messaging app is reviewed on the import screen.
+  Future<void> _openSharedMessages() async {
+    if (!mounted) return;
+    final router = GoRouter.of(context);
+    final inbox = SharedMessageInbox.instance;
+    await inbox.collect();
+    // An import screen that is already open takes the messages itself.
+    if (mounted && inbox.claimOpen()) router.push('/sms-import');
   }
 
   /// When app was opened from a notification tap, navigate to the right screen.

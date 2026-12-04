@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../features/sms_import/services/sms_auto_read.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_utils.dart';
 import '../core/router/app_router.dart';
@@ -489,12 +490,15 @@ class _HelpScreenState extends State<HelpScreen> {
             '4. Confirm the deletion';
       
       case 'Can I import transactions?':
-        return 'Yes! You can import transactions:\n\n'
-            '1. Go to Settings > SMS Import\n'
-            '2. Grant SMS permission if prompted\n'
-            '3. The app will scan your SMS for transaction messages\n'
-            '4. Review and confirm the transactions\n'
-            '5. Tap "Import" to add them to your records';
+        return 'In Sri Lanka, you can add transactions from bank and mobile wallet messages:\n\n'
+            '1. In your messaging app, press and hold the bank message and tap Copy\n'
+            '2. In Finzo, go to More > Bank SMS\n'
+            '3. Tap "Paste from clipboard"\n'
+            '4. Tap an entry to check or change it\n'
+            '5. Tap "Add" to save the ticked entries\n\n'
+            'If your messaging app can share a message, you can choose "Finzo bank message" instead.\n\n'
+            '${kSmsReadingBuild ? 'To have Finzo find them for you, open Bank SMS, tap "Turn on" under "Read bank SMS automatically", and choose your banks.' : 'Finzo never reads your SMS inbox.'} Messages must be in English.\n\n'
+            'Do not see Bank SMS? Choose LKR under Main Currency in Configuration (select it even if it is already shown). Choosing another currency hides it. If you have never chosen a currency, it is offered when your SIM, mobile network or phone region is Sri Lanka.';
       
       case 'How do I create custom categories?':
         return 'To create custom categories:\n\n'

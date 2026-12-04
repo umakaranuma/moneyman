@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import '../services/storage_service.dart';
-import '../services/sms_service.dart';
 import '../services/account_service.dart';
 import '../models/transaction.dart';
 import '../models/account.dart';
@@ -26,17 +25,23 @@ class _AccountsScreenState extends State<AccountsScreen>
   int _refreshKey = 0; // Key to force rebuild
   Set<String> _hiddenAccountIds = {}; // Track hidden accounts
 
+  final _records = StorageService.transactionsListenable();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _records.addListener(_reload);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _records.removeListener(_reload);
     super.dispose();
   }
+
+  void _reload() => setState(() => _refreshKey++);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -58,7 +63,7 @@ class _AccountsScreenState extends State<AccountsScreen>
   @override
   Widget build(BuildContext context) {
     // Use refreshKey to force recalculation when transactions change
-    // This ensures balances update when SMS transactions are imported
+    // This ensures balances update when transactions are added
     final _ = _refreshKey; // Reference to trigger rebuild when key changes
 
     return Scaffold(
@@ -469,176 +474,8 @@ class _AccountsScreenState extends State<AccountsScreen>
     );
   }
 
-  Future<List<Transaction>> _getAllTransactions() async {
-    // Get manually added/imported transactions
-    final manualTransactions = StorageService.getAllTransactions();
-
-    // Get SMS transactions and convert them to Transaction objects
-    final smsTransactions = await _getSmsTransactionsAsTransactions();
-
-    // Combine both lists using the same logic as home screen
-    // Use transaction ID as the key to ensure edited transactions replace old ones
-    final uniqueTransactions = <String, Transaction>{};
-
-    // First, add all manual transactions (these are edited/imported, so they take precedence)
-    for (var t in manualTransactions) {
-      uniqueTransactions[t.id] = t;
-    }
-
-    // Then, add SMS transactions only if they don't already exist in manual storage
-    // This ensures that imported transactions replace the original SMS versions
-    for (var t in smsTransactions) {
-      if (!uniqueTransactions.containsKey(t.id)) {
-        uniqueTransactions[t.id] = t;
-      }
-    }
-
-    return uniqueTransactions.values.toList();
-  }
-
-  Future<List<Transaction>> _getSmsTransactionsAsTransactions() async {
-    try {
-      final hasPermission = await SmsService.hasSmsPermission();
-      if (!hasPermission) {
-        return [];
-      }
-
-      // Fetch SMS transactions
-      final smsTransactions = await SmsService.fetchAndParseSmsMessages(
-        fetchAll: false,
-      );
-
-      // Filter out already imported transactions to avoid double-counting
-      final unimportedSmsTransactions = smsTransactions.where((smsT) {
-        return !SmsService.isAlreadyImported(smsT.id);
-      }).toList();
-
-      // Convert ParsedSmsTransaction to Transaction
-      return unimportedSmsTransactions.map((smsT) {
-        // Detect if this is a transfer (ATM withdrawal, cash deposit, bank-to-bank transfer) vs actual expense/income
-        final isTransfer = _isSmsTransactionTransfer(smsT);
-
-        // Extract account information for transfers
-        String? fromAccount;
-        String? toAccount;
-
-        if (isTransfer) {
-          if (smsT.isCredit) {
-            // Money coming in (cash deposit to bank, or transfer received)
-            toAccount = smsT.accountNumber ?? 'Bank Account';
-            fromAccount = 'Cash'; // Default for cash deposits
-          } else {
-            // Money going out (ATM withdrawal, or transfer to another account)
-            fromAccount = smsT.accountNumber ?? 'Bank Account';
-            // Check if it's a bank-to-bank transfer (has "TO ACCOUNT" or similar)
-            final upperMessage = smsT.rawMessage.toUpperCase();
-            if (upperMessage.contains('TO ACCOUNT') ||
-                upperMessage.contains('TRANSFERRED TO') ||
-                upperMessage.contains('NEFT') ||
-                upperMessage.contains('RTGS') ||
-                upperMessage.contains('IMPS') ||
-                upperMessage.contains('UPI')) {
-              // Bank-to-bank transfer - try to extract recipient account
-              toAccount =
-                  _extractRecipientAccount(smsT.rawMessage) ?? 'Other Account';
-            } else {
-              // ATM withdrawal
-              toAccount = 'Cash';
-            }
-          }
-        }
-
-        return Transaction(
-          id: 'sms_${smsT.id}',
-          title: isTransfer
-              ? (smsT.isCredit
-                    ? '${smsT.bankName} Deposit'
-                    : (smsT.rawMessage.toUpperCase().contains('TO ACCOUNT') ||
-                              smsT.rawMessage.toUpperCase().contains(
-                                'TRANSFERRED TO',
-                              ) ||
-                              smsT.rawMessage.toUpperCase().contains('NEFT') ||
-                              smsT.rawMessage.toUpperCase().contains('RTGS') ||
-                              smsT.rawMessage.toUpperCase().contains('IMPS')
-                          ? '${smsT.bankName} Transfer'
-                          : '${smsT.bankName} Withdrawal'))
-              : '${smsT.bankName} ${smsT.isCredit ? "Credit" : "Debit"}',
-          amount: smsT.amount,
-          type: isTransfer
-              ? TransactionType.transfer
-              : (smsT.isCredit
-                    ? TransactionType.income
-                    : TransactionType.expense),
-          date: smsT.date,
-          category: isTransfer
-              ? 'Transfer'
-              : (smsT.isCredit ? 'Bank Transfer' : 'Bank Transaction'),
-          note:
-              'From SMS: ${smsT.rawMessage.substring(0, smsT.rawMessage.length > 50 ? 50 : smsT.rawMessage.length)}${smsT.rawMessage.length > 50 ? "..." : ""}',
-          accountType: AccountType.bank,
-          fromAccount: fromAccount,
-          toAccount: toAccount,
-        );
-      }).toList();
-    } catch (e) {
-      // If there's an error, just return empty list
-      return [];
-    }
-  }
-
-  /// Detect if SMS transaction is a transfer (ATM withdrawal/cash deposit) vs actual expense/income
-  bool _isSmsTransactionTransfer(ParsedSmsTransaction smsT) {
-    final upperMessage = smsT.rawMessage.toUpperCase();
-
-    if (smsT.isCredit) {
-      final cashDepositKeywords = [
-        'CASH DEPOSIT',
-        'CASH DEPOSITED',
-        'DEPOSITED CASH',
-        'CASH CREDITED',
-      ];
-      return cashDepositKeywords.any(
-        (keyword) => upperMessage.contains(keyword),
-      );
-    } else {
-      final atmKeywords = [
-        'ATM',
-        'WITHDRAWAL',
-        'WITHDRAWN',
-        'CASH WITHDRAWAL',
-        'CASH WITHDRAWN',
-      ];
-      return atmKeywords.any((keyword) => upperMessage.contains(keyword));
-    }
-  }
-
-  /// Extract recipient account number from SMS message
-  String? _extractRecipientAccount(String message) {
-    final upperMessage = message.toUpperCase();
-    final patterns = [
-      RegExp(
-        r'TO\s+(?:ACCOUNT|A/C|ACCT)[:\s]*[X*]*([0-9]{4,})',
-        caseSensitive: false,
-      ),
-      RegExp(r'TRANSFERRED\s+TO[:\s]*[X*]*([0-9]{4,})', caseSensitive: false),
-      RegExp(r'BEN(?:EFICIARY)?[:\s]*[X*]*([0-9]{4,})', caseSensitive: false),
-      RegExp(r'TO\s+([A-Z0-9]+@[A-Z]+)', caseSensitive: false),
-      RegExp(r'TO[:\s]+[A-Z\s]*([0-9]{4,})', caseSensitive: false),
-    ];
-
-    for (final pattern in patterns) {
-      final match = pattern.firstMatch(upperMessage);
-      if (match != null && match.group(1) != null) {
-        final account = match.group(1)!;
-        if (account.contains('@')) {
-          return account;
-        } else {
-          return '****${account.length > 4 ? account.substring(account.length - 4) : account}';
-        }
-      }
-    }
-    return null;
-  }
+  Future<List<Transaction>> _getAllTransactions() async =>
+      StorageService.getAllTransactions();
 
   Map<String, double> _calculateBalancesFromTransactions(
     List<Transaction> transactions,

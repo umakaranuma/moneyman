@@ -4,6 +4,7 @@ import '../widgets/ui_kit.dart';
 import '../core/router/app_router.dart';
 import '../services/theme_service.dart';
 import '../utils/app_utils.dart';
+import '../features/sms_import/services/sms_import_access.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -12,15 +13,18 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeService = ThemeService();
+    final smsImport = SmsImportAccess.instance;
     return ListenableBuilder(
-      listenable: themeService,
+      listenable: Listenable.merge([themeService, smsImport]),
       builder: (context, _) {
         final items = <_MoreItem>[
-          _MoreItem(
-            Icons.sms_outlined,
-            'SMS Import',
-            () => context.goToSmsTransactions(),
-          ),
+          // Offered to Sri Lankan users only for now.
+          if (smsImport.isAvailable)
+            _MoreItem(
+              Icons.sms_outlined,
+              'Bank SMS',
+              () => context.goToSmsImport(),
+            ),
           _MoreItem(
             Icons.autorenew_rounded,
             'Subscriptions',

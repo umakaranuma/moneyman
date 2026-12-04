@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The normal build does not read SMS. These lines also stop a plugin from
+         adding the permissions. -->
+    <uses-permission
+        android:name="android.permission.READ_SMS"
+        tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.RECEIVE_SMS"
+        tools:node="remove"/>
+</manifest>

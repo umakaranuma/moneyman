@@ -7,7 +7,7 @@ import '../../screens/notes_screen.dart';
 import '../../screens/add_edit_note_screen.dart';
 import '../../screens/categories_screen.dart';
 import '../../screens/subcategories_screen.dart';
-import '../../screens/sms_transactions_screen.dart';
+import '../../features/sms_import/presentation/screens/sms_import_screen.dart';
 import '../../screens/todos_screen.dart';
 import '../../screens/add_edit_todo_screen.dart';
 import '../../screens/settings_screen.dart';
@@ -411,14 +411,14 @@ class AppRouter {
         },
       ),
 
-      // SMS Transactions route
+      // Bank message import route
       GoRoute(
-        path: '/sms-transactions',
-        name: 'smsTransactions',
+        path: '/sms-import',
+        name: 'smsImport',
         pageBuilder: (context, state) {
           return CustomTransitionPage(
             key: state.pageKey,
-            child: const SmsTransactionsScreen(),
+            child: const SmsImportScreen(),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
                   return FadeTransition(
@@ -875,8 +875,8 @@ extension GoRouterExtension on BuildContext {
     );
   }
 
-  void goToSmsTransactions() {
-    GoRouter.of(this).pushNamed('smsTransactions');
+  void goToSmsImport() {
+    GoRouter.of(this).pushNamed('smsImport');
   }
 
   Future<T?> goToAddTodo<T>({DateTime? scheduledDate}) async {

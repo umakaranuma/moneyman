@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Added to debug builds, and to release builds made with FINZO_SMS=true
+         (see build.gradle.kts).
+         Google Play must approve the SMS permission declaration before a build
+         with this can be published. -->
+    <uses-permission android:name="android.permission.READ_SMS"/>
+    <!-- Keeps the app installable on devices without telephony. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false"/>
+</manifest>

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../models/transaction.dart';
 import '../../../../models/category.dart';
+import '../../../../services/storage_service.dart';
 import '../helpers/stats_calculator.dart';
 import '../helpers/stats_data_source.dart';
 import '../widgets/stats_header.dart';
@@ -26,6 +27,7 @@ class _StatsScreenState extends State<StatsScreen>
   DateTime _selectedMonth = DateTime.now();
   int _refreshKey = 0;
   List<Transaction> _cachedTransactions = [];
+  final _records = StorageService.transactionsListenable();
 
   @override
   void initState() {
@@ -34,21 +36,23 @@ class _StatsScreenState extends State<StatsScreen>
     _tabController.index = 1;
     _tabController.addListener(() => setState(() {}));
     WidgetsBinding.instance.addObserver(this);
+    _records.addListener(_reload);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _records.removeListener(_reload);
     _tabController.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      setState(() => _refreshKey++);
-    }
+    if (state == AppLifecycleState.resumed) _reload();
   }
+
+  void _reload() => setState(() => _refreshKey++);
 
   void _previousMonth() {
     setState(() {

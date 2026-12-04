@@ -1,9 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- SMS Permission for reading bank transaction messages -->
-    <!-- <uses-permission android:name="android.permission.READ_SMS"/>
-    <uses-permission android:name="android.permission.RECEIVE_SMS"/> -->
-    
+    <!-- SMS permissions are not declared here. build.gradle.kts adds
+         src/sms or src/nosms depending on the FINZO_SMS setting. -->
+
     <!-- Advertising ID, used by AdMob. Must match the Play Console declaration. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
 
@@ -58,6 +57,22 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Receives text shared from a messaging app. Disabled until the app
+             finds that the user is in Sri Lanka. -->
+        <activity
+            android:name=".ShareReceiverActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:label="Finzo bank message"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

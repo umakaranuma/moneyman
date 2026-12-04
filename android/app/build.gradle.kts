@@ -1,4 +1,5 @@
 import java.io.FileInputStream
+import java.util.Base64
 import java.util.Properties
 
 val keystoreProperties = Properties()
@@ -13,6 +14,28 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// One setting decides whether a build may read bank SMS. It switches on both the
+// Dart feature and the READ_SMS permission. Debug builds (flutter run) read SMS
+// unless told not to; release builds do only when asked:
+//   flutter build appbundle --dart-define=FINZO_SMS=true
+// The same default is in lib/features/sms_import/services/sms_auto_read.dart.
+val dartDefines = (project.findProperty("dart-defines") as String?).orEmpty()
+    .split(",")
+    .filter { it.isNotEmpty() }
+    .map { String(Base64.getDecoder().decode(it)) }
+val smsSetting = dartDefines
+    .lastOrNull { it.startsWith("FINZO_SMS=") }
+    ?.substringAfter("=")
+
+androidComponents {
+    onVariants { variant ->
+        val readsSms = smsSetting?.let { it == "true" } ?: (variant.buildType == "debug")
+        variant.sources.manifests.addStaticManifestFile(
+            if (readsSms) "src/sms/AndroidManifest.xml" else "src/nosms/AndroidManifest.xml"
+        )
+    }
 }
 
 android {

@@ -71,6 +71,11 @@ class TermsOfServiceScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 _buildSection(
+                  'Bank Message Import',
+                  'Bank message import reads the text you paste or share and suggests transaction details. Message formats differ and change, so a suggestion can be wrong or incomplete. Check every entry before adding it. Your bank statement remains the authoritative record. Finzo is not affiliated with or endorsed by any bank or wallet provider.',
+                ),
+                const SizedBox(height: 24),
+                _buildSection(
                   'Disclaimer',
                   'The materials on Finzo are provided on an "as is" basis. Finzo makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.',
                 ),
@@ -109,7 +114,7 @@ class TermsOfServiceScreen extends StatelessWidget {
                       width: 1,
                     ),),
                   child: Text(
-                    'Last updated: ${DateTime.now().toString().split(' ')[0]}',
+                    'Last updated: 4 December 2026',
                     style: GoogleFonts.inter(
                       color: AppColors.textMuted,
                       fontSize: 12,

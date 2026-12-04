@@ -52,8 +52,7 @@ dependencies:
   # Table calendar for calendar view
   table_calendar: ^3.0.9
   
-  # SMS reading for transaction import
-  flutter_sms_inbox: ^1.0.4
+  # Runtime permissions (notifications, reminders)
   permission_handler: ^11.3.1
   
   # Navigation
