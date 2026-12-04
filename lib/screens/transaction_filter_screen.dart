@@ -203,10 +203,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
             onTap: () => Navigator.pop(context),
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
               child: const Icon(Icons.arrow_back_rounded, size: 18),
             ),
           ),
@@ -214,7 +211,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           Expanded(
             child: Text(
               "Filters",
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -228,7 +225,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           const SizedBox(width: 8),
           Text(
             DateFormat('MMM yyyy').format(_selectedMonth),
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
@@ -247,23 +244,13 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          )
-        ],
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             "Monthly Overview",
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontWeight: FontWeight.w600,
               fontSize: 14,
               color: AppColors.textMuted,
@@ -272,7 +259,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           const SizedBox(height: 12),
           Text(
             Helpers.formatCurrency(summary['total']!),
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 26,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -306,7 +293,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
         children: [
           Text(
             label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 12,
               color: AppColors.textMuted,
             ),
@@ -314,7 +301,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           const SizedBox(height: 4),
           Text(
             Helpers.formatCurrency(value),
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: color,
@@ -329,10 +316,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
     return Container(
       margin: const EdgeInsets.all(20),
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
       child: Row(
         children: [
           _buildSegment("Income", 0),
@@ -359,10 +343,10 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontWeight: FontWeight.w600,
               color: isSelected
-                  ? Colors.white
+                  ? AppColors.onPrimary
                   : AppColors.textMuted,
             ),
           ),
@@ -392,7 +376,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: isSelected
                 ? AppColors.primary
                 : AppColors.textPrimary,
@@ -471,7 +455,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
         children: [
           Text(
             "Transfers",
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               color: AppColors.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -507,7 +491,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           const SizedBox(height: 24),
           Text(
             "Account types",
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               color: AppColors.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -622,7 +606,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
                 ),
                 child: Text(
                   'Clear',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     color: AppColors.textMuted,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -637,7 +621,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
               onPressed: _applyFilter,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -651,7 +635,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
                   const SizedBox(width: 8),
                   Text(
                     'Apply Filters',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),

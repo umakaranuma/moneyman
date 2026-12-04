@@ -87,7 +87,7 @@ class _PasscodeSetupScreenState extends State<PasscodeSetupScreen> {
             const SizedBox(height: 18),
             Text(
               _isConfirmStep ? 'Confirm passcode' : 'Set your passcode',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 color: AppColors.textPrimary,
                 fontSize: 30,
                 fontWeight: FontWeight.w600,
@@ -98,7 +98,7 @@ class _PasscodeSetupScreenState extends State<PasscodeSetupScreen> {
               _isConfirmStep
                   ? 'Re-enter the same 4-digit passcode'
                   : 'Enter a new 4-digit passcode',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 color: AppColors.textMuted,
                 fontSize: 13,
               ),
@@ -129,7 +129,7 @@ class _PasscodeSetupScreenState extends State<PasscodeSetupScreen> {
               height: 20,
               child: Text(
                 _errorText ?? '',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.expense,
                   fontSize: 12,
                 ),
@@ -185,7 +185,7 @@ class _PasscodeSetupScreenState extends State<PasscodeSetupScreen> {
         onPressed: onTap,
         style: TextButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
-          textStyle: GoogleFonts.inter(
+          textStyle: GoogleFonts.commissioner(
             fontSize: 36,
             fontWeight: FontWeight.w400,
           ),

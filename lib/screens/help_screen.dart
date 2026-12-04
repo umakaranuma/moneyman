@@ -71,10 +71,7 @@ class _HelpScreenState extends State<HelpScreen> {
           onTap: () => Navigator.pop(context),
           child: Container(
             margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
             child: Icon(
               Icons.arrow_back_rounded,
               color: AppColors.textPrimary,
@@ -83,7 +80,7 @@ class _HelpScreenState extends State<HelpScreen> {
         ),
         title: Text(
           'Help & Support',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -100,17 +97,10 @@ class _HelpScreenState extends State<HelpScreen> {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.secondary.withValues(alpha: 0.2),
-                        AppColors.secondaryLight.withValues(alpha: 0.2),
-                      ],
-                    ),
+                    color: AppColors.primary.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: AppColors.secondary.withValues(alpha: 0.3),
+                      color: AppColors.primary.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -119,21 +109,19 @@ class _HelpScreenState extends State<HelpScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.secondary, AppColors.secondaryLight],
-                          ),
+                          color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.help_rounded,
-                          color: Colors.white,
+                          color: AppColors.onPrimary,
                           size: 32,
                         ),
                       ),
                       const SizedBox(height: 16),
                       Text(
                         'How Can We Help?',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           color: AppColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
@@ -142,7 +130,7 @@ class _HelpScreenState extends State<HelpScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Find answers to common questions',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           color: AppColors.textMuted,
                           fontSize: 14,
                         ),
@@ -213,21 +201,10 @@ class _HelpScreenState extends State<HelpScreen> {
         _buildSectionHeader(item.title),
         const SizedBox(height: 12),
         Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.surface,
-                AppColors.surfaceVariant.withValues(alpha: 0.5),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
               color: AppColors.surfaceVariant,
               width: 1,
-            ),
-          ),
+            ),),
           child: Column(
             children: [
               ...item.questions.asMap().entries.map((entry) {
@@ -267,18 +244,16 @@ class _HelpScreenState extends State<HelpScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.secondary, AppColors.secondaryLight],
-                ),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: Colors.white, size: 20),
+              child: Icon(icon, color: AppColors.onPrimary, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 question,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -312,12 +287,10 @@ class _HelpScreenState extends State<HelpScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.secondary, AppColors.secondaryLight],
-                ),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: Colors.white, size: 20),
+              child: Icon(icon, color: AppColors.onPrimary, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -326,7 +299,7 @@ class _HelpScreenState extends State<HelpScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
@@ -335,7 +308,7 @@ class _HelpScreenState extends State<HelpScreen> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -369,18 +342,16 @@ class _HelpScreenState extends State<HelpScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.secondary, AppColors.secondaryLight],
-                ),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: Colors.white, size: 20),
+              child: Icon(icon, color: AppColors.onPrimary, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 title,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -401,7 +372,7 @@ class _HelpScreenState extends State<HelpScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.commissioner(
         color: AppColors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -412,21 +383,10 @@ class _HelpScreenState extends State<HelpScreen> {
 
   Widget _buildSettingsCard({required List<Widget> children}) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
           color: AppColors.surfaceVariant,
           width: 1,
-        ),
-      ),
+        ),),
       child: Column(children: children),
     );
   }
@@ -452,7 +412,7 @@ class _HelpScreenState extends State<HelpScreen> {
         ),
         title: Text(
           question,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -461,7 +421,7 @@ class _HelpScreenState extends State<HelpScreen> {
         content: SingleChildScrollView(
           child: Text(
             answer,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               color: AppColors.textSecondary,
               fontSize: 14,
               height: 1.6,
@@ -473,7 +433,7 @@ class _HelpScreenState extends State<HelpScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Got it',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w600,
               ),

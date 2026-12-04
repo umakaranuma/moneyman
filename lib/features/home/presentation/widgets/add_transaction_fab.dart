@@ -1,11 +1,6 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
-
-/// Extra lift so FAB stays above bottom ads + nav container.
-const double _kBottomOverlayClearance = 72 + 16 + 60 + 12 + 28;
 
 class AddTransactionFAB extends StatelessWidget {
   final VoidCallback? onSaved;
@@ -14,34 +9,19 @@ class AddTransactionFAB extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Scaffold FAB location already adds MediaQuery.padding.bottom; we only add
-    // the height of the bottom nav bar (72 + 16 margin + 12 gap) so FAB sits above it.
-    return Container(
-      margin: const EdgeInsets.only(bottom: _kBottomOverlayClearance),
-      child: GestureDetector(
-        onTap: () async {
-          final result = await context.goToAddTransaction<bool>();
-          if (result == true && onSaved != null) {
-            onSaved!();
-          }
-        },
-        child: Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.3),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
-        ),
-      ),
+    return FloatingActionButton(
+      heroTag: 'add_transaction_fab',
+      tooltip: 'Add transaction',
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.onPrimary,
+      shape: const CircleBorder(),
+      onPressed: () async {
+        final result = await context.goToAddTransaction<bool>();
+        if (result == true && onSaved != null) {
+          onSaved!();
+        }
+      },
+      child: const Icon(Icons.add_rounded, size: 28),
     );
   }
 }

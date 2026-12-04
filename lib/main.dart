@@ -99,7 +99,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness:
             brightness == Brightness.dark ? Brightness.light : Brightness.dark,
-        systemNavigationBarColor: AppColors.getBackground(brightness),
+        systemNavigationBarColor: AppColors.getSurface(brightness),
         systemNavigationBarIconBrightness:
             brightness == Brightness.dark ? Brightness.light : Brightness.dark,
       ),

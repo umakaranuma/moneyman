@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import '../../../../utils/helpers.dart';
 import '../../../../models/transaction.dart';
@@ -8,6 +6,7 @@ import '../../../../services/storage_service.dart';
 import '../../../../services/total_export_service.dart';
 import '../../../../services/ad_service.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 import '../../../../core/router/app_router.dart';
 
 
@@ -87,7 +86,7 @@ class TotalView extends StatelessWidget {
         '${selectedMonth.month}.1 ~ ${selectedMonth.month}.${lastDay.day}';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
       children: [
         _BudgetCard(
           budgetCount: budgets.length,
@@ -96,7 +95,7 @@ class TotalView extends StatelessWidget {
             await context.goToBudgetSetting(initialMonth: selectedMonth);
           },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         _SectionCard(
           title: 'Accounts',
           dateRange: dateRangeStr,
@@ -104,29 +103,28 @@ class TotalView extends StatelessWidget {
             _StatRow(
               'Compared (last month)',
               '$comparisonPercent%',
-              isPercent: true,
             ),
-            const SizedBox(height: 12),
             _StatRow(
               'Expenses (Cash, Accounts)',
               Helpers.formatCurrency(cashExpenses),
             ),
-            const SizedBox(height: 12),
             _StatRow(
               'Expenses (Card)',
               Helpers.formatCurrency(cardExpenses),
             ),
-            const SizedBox(height: 12),
             _StatRow(
               'Transfers',
               Helpers.formatCurrency(transfers),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Material(
-          color: AppColors.income.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            side: BorderSide(color: AppColors.outline),
+          ),
           child: InkWell(
             onTap: () {
               showModalBottomSheet<void>(
@@ -235,24 +233,24 @@ class TotalView extends StatelessWidget {
                 ),
               );
             },
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(15),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    Icons.table_chart_rounded,
-                    color: AppColors.income,
-                    size: 22,
+                    Icons.file_download_outlined,
+                    color: AppColors.primary,
+                    size: 20,
                   ),
                   const SizedBox(width: 10),
                   Text(
                     'Export data',
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppColors.income,
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -311,76 +309,60 @@ class _BudgetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.pie_chart_rounded,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Budget',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  if (budgetCount > 0)
-                    Text(
-                      overCount > 0
-                          ? '$budgetCount set · $overCount over'
-                          : '$budgetCount set for this month',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                ],
-              ),
-            ],
+          AppIconTile(
+            color: AppColors.fill,
+            child: Icon(
+              Icons.pie_chart_outline_rounded,
+              color: AppColors.primary,
+              size: 20,
+            ),
           ),
-          TextButton(
-            onPressed: onTap,
-            child: const Row(
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Budget Setting',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w500,
+                  'Budget',
+                  style: AppFonts.body(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
+                if (budgetCount > 0)
+                  Text(
+                    overCount > 0
+                        ? '$budgetCount set · $overCount over'
+                        : '$budgetCount set for this month',
+                    style: AppFonts.body(
+                      fontSize: 11.5,
+                      color: overCount > 0
+                          ? AppColors.expense
+                          : AppColors.textMuted,
+                    ),
+                  ),
               ],
             ),
+          ),
+          Text(
+            'Budget Setting',
+            style: AppFonts.body(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.textMuted,
+            size: 20,
           ),
         ],
       ),
@@ -401,65 +383,60 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return AppCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.account_balance_wallet_rounded,
-                      color: AppColors.textPrimary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  dateRange,
-                  style: TextStyle(
-                    fontSize: 11,
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                AppIconTile(
+                  color: AppColors.fill,
+                  child: Icon(
+                    Icons.account_balance_wallet_outlined,
                     color: AppColors.primary,
-                    fontWeight: FontWeight.w500,
+                    size: 20,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppFonts.body(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.fill,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    dateRange,
+                    style: AppFonts.body(
+                      fontSize: 11,
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
-          ...children,
+          for (final child in children) ...[
+            Divider(height: 1, color: AppColors.outline),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              child: child,
+            ),
+          ],
         ],
       ),
     );
@@ -469,35 +446,23 @@ class _SectionCard extends StatelessWidget {
 class _StatRow extends StatelessWidget {
   final String label;
   final String value;
-  final bool isPercent;
 
-  const _StatRow(this.label, this.value, {this.isPercent = false});
+  const _StatRow(this.label, this.value);
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: isPercent
-                ? AppColors.primary.withOpacity(0.1)
-                : AppColors.surfaceVariant,
-            borderRadius: BorderRadius.circular(8),
-          ),
+        Expanded(
           child: Text(
-            value,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: isPercent ? AppColors.primary : AppColors.textPrimary,
-            ),
+            label,
+            style: AppFonts.body(fontSize: 13, color: AppColors.textSecondary),
           ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          value,
+          style: AppFonts.money(fontSize: 13, color: AppColors.textPrimary),
         ),
       ],
     );

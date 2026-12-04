@@ -1,10 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import '../../../../utils/helpers.dart';
 import '../../../../models/transaction.dart';
 import '../../../../services/storage_service.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
+import '../widgets/transaction_item.dart';
 import '../../../../core/router/app_router.dart';
 
 class HomeSearchScreen extends StatefulWidget {
@@ -66,8 +67,6 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
         title: TextField(
           controller: _controller,
           autofocus: true,
@@ -75,7 +74,10 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
           decoration: InputDecoration(
             hintText: 'Search by title, category, note...',
             hintStyle: TextStyle(color: AppColors.textMuted),
+            filled: false,
             border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
             suffixIcon: _controller.text.isNotEmpty
                 ? IconButton(
                     icon: Icon(
@@ -98,59 +100,19 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
               ),
             )
           : ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.all(16),
               itemCount: _filtered.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 6),
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, i) {
                 final t = _filtered[i];
-                final color = t.type == TransactionType.income
-                    ? AppColors.income
-                    : t.type == TransactionType.expense
-                    ? AppColors.expense
-                    : AppColors.transfer;
-                return ListTile(
-                  onTap: () async {
-                    final result = await context.goToEditTransaction<bool>(t);
-                    if (result == true) _load();
-                  },
-                  leading: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      t.type == TransactionType.income
-                          ? Icons.arrow_downward_rounded
-                          : t.type == TransactionType.expense
-                          ? Icons.arrow_upward_rounded
-                          : Icons.swap_horiz_rounded,
-                      color: color,
-                    ),
-                  ),
-                  title: Text(
-                    t.title,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  subtitle: Text(
-                    t.category ?? 'Other',
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 11,
-                    ),
-                  ),
-                  trailing: Text(
-                    Helpers.formatCurrency(t.amount),
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
+                return AppCard(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: TransactionItem(
+                    transaction: t,
+                    onTap: () async {
+                      final result = await context.goToEditTransaction<bool>(t);
+                      if (result == true) _load();
+                    },
                   ),
                 );
               },

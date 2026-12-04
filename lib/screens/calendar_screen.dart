@@ -88,7 +88,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ),
         title: Text(
           'Calendar',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -140,9 +140,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 return transactionsByDate[date] ?? [];
               },
               calendarStyle: CalendarStyle(
-                defaultTextStyle: GoogleFonts.inter(color: AppColors.textPrimary),
-                weekendTextStyle: GoogleFonts.inter(color: AppColors.textPrimary),
-                outsideTextStyle: GoogleFonts.inter(color: AppColors.textMuted),
+                defaultTextStyle: GoogleFonts.commissioner(color: AppColors.textPrimary),
+                weekendTextStyle: GoogleFonts.commissioner(color: AppColors.textPrimary),
+                outsideTextStyle: GoogleFonts.commissioner(color: AppColors.textMuted),
                 todayDecoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
@@ -158,7 +158,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ],
                 ),
-                markerDecoration: const BoxDecoration(
+                markerDecoration: BoxDecoration(
                   color: AppColors.secondary,
                   shape: BoxShape.circle,
                 ),
@@ -168,7 +168,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 formatButtonVisible: true,
                 titleCentered: true,
                 formatButtonShowsNext: false,
-                titleTextStyle: GoogleFonts.inter(
+                titleTextStyle: GoogleFonts.commissioner(
                   color: AppColors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -177,7 +177,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     Icon(Icons.chevron_left_rounded, color: AppColors.textPrimary),
                 rightChevronIcon:
                     Icon(Icons.chevron_right_rounded, color: AppColors.textPrimary),
-                formatButtonTextStyle: GoogleFonts.inter(
+                formatButtonTextStyle: GoogleFonts.commissioner(
                   color: AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -189,11 +189,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ),
               daysOfWeekStyle: DaysOfWeekStyle(
-                weekdayStyle: GoogleFonts.inter(
+                weekdayStyle: GoogleFonts.commissioner(
                   color: AppColors.textMuted,
                   fontWeight: FontWeight.w500,
                 ),
-                weekendStyle: GoogleFonts.inter(
+                weekendStyle: GoogleFonts.commissioner(
                   color: AppColors.secondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -257,7 +257,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         color: AppColors.primary.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.calendar_today_rounded,
                         color: AppColors.primary,
                         size: 18,
@@ -266,7 +266,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     const SizedBox(width: 12),
                     Text(
                       DateFormat('MMMM dd, yyyy').format(_selectedDay),
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         color: AppColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -296,7 +296,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   child: Text(
                     Helpers.formatCurrency(_getDayTotal(_selectedDay).abs()),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -331,7 +331,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         const SizedBox(height: 16),
                         Text(
                           'No transactions',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             color: AppColors.textMuted,
                             fontSize: 14,
                           ),
@@ -448,7 +448,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 children: [
                   Text(
                     transaction.title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 14,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w500,
@@ -456,7 +456,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   Text(
                     transaction.category ?? 'Other',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 11,
                       color: AppColors.textMuted,
                     ),
@@ -468,7 +468,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             // Amount
             Text(
               Helpers.formatCurrency(transaction.amount),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: color,

@@ -175,7 +175,7 @@ class _AddEditSubcategoryScreenState extends State<AddEditSubcategoryScreen> {
     if (_formKey.currentState!.validate()) {
       if (_selectedCategory == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Please select a category'),
             backgroundColor: AppColors.error,
           ),
@@ -266,7 +266,7 @@ class _AddEditSubcategoryScreenState extends State<AddEditSubcategoryScreen> {
     final subcategoryName = _subcategoryController.text.trim();
     if (subcategoryName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Please enter a subcategory name first'),
           backgroundColor: AppColors.error,
         ),
@@ -377,10 +377,7 @@ class _AddEditSubcategoryScreenState extends State<AddEditSubcategoryScreen> {
           onTap: () => Navigator.pop(context),
           child: Container(
             margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
             child: Icon(
               Icons.arrow_back_rounded,
               color: AppColors.textPrimary,
@@ -513,7 +510,7 @@ class _AddEditSubcategoryScreenState extends State<AddEditSubcategoryScreen> {
                     onPressed: _saveSubcategory,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.fab,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),

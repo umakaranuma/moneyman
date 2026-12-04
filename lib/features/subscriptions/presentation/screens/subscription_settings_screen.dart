@@ -106,7 +106,7 @@ class _SubscriptionSettingsScreenState extends State<SubscriptionSettingsScreen>
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.access_time_rounded,
                             color: AppColors.primary,
                           ),
@@ -175,7 +175,7 @@ class _SubscriptionSettingsScreenState extends State<SubscriptionSettingsScreen>
     Future<void> Function() request,
   ) {
     final color = allowed == true
-        ? const Color(0xFF22C55E)
+        ? AppColors.income
         : AppColors.warning;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),

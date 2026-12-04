@@ -1,10 +1,9 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import '../../../../utils/helpers.dart';
 import '../../../../models/transaction.dart';
 import '../../../../models/category.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
 class TransactionItem extends StatelessWidget {
   final Transaction transaction;
@@ -18,8 +17,6 @@ class TransactionItem extends StatelessWidget {
     this.onLongPress,
   });
 
-
-
   @override
   Widget build(BuildContext context) {
     final isIncome = transaction.type == TransactionType.income;
@@ -29,54 +26,63 @@ class TransactionItem extends StatelessWidget {
         : isExpense
         ? AppColors.expense
         : AppColors.transfer;
+    final container = isIncome
+        ? AppColors.incomeContainer
+        : isExpense
+        ? AppColors.expenseContainer
+        : AppColors.transfer.withValues(alpha: 0.14);
+    final sign = isIncome
+        ? '+ '
+        : isExpense
+        ? '- '
+        : '';
+    final category = transaction.category ?? '';
 
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         child: Row(
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Center(child: _buildIcon(isIncome, isExpense)),
+            AppIconTile(
+              color: container,
+              child: _buildIcon(isIncome, isExpense, color),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     transaction.title,
-                    style: TextStyle(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.body(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    transaction.category ?? '',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textMuted,
+                  if (category.isNotEmpty) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.body(
+                        fontSize: 11.5,
+                        color: AppColors.textMuted,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
+            const SizedBox(width: 10),
             Text(
-            Helpers.formatCurrency(transaction.amount),
-            style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-                color: color,
-              ),
+              '$sign${Helpers.formatCurrency(transaction.amount)}',
+              style: AppFonts.money(fontSize: 13, color: color),
             ),
           ],
         ),
@@ -84,25 +90,21 @@ class TransactionItem extends StatelessWidget {
     );
   }
 
-  Widget _buildIcon(bool isIncome, bool isExpense) {
+  Widget _buildIcon(bool isIncome, bool isExpense, Color color) {
     final emoji = DefaultCategories.getCategoryEmoji(
       transaction.category,
       isIncome: isIncome,
     );
     if (emoji.isNotEmpty) {
-      return Text(emoji, style: const TextStyle(fontSize: 18));
+      return Text(emoji, style: const TextStyle(fontSize: 17));
     }
     return Icon(
       isIncome
-          ? Icons.arrow_downward_rounded
+          ? Icons.south_west_rounded
           : isExpense
-          ? Icons.arrow_upward_rounded
+          ? Icons.north_east_rounded
           : Icons.swap_horiz_rounded,
-      color: isIncome
-          ? AppColors.income
-          : isExpense
-          ? AppColors.expense
-          : AppColors.transfer,
+      color: color,
       size: 18,
     );
   }

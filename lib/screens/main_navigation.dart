@@ -1,7 +1,5 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import '../services/theme_service.dart';
 import '../features/home/presentation/screens/home_screen.dart';
@@ -19,9 +17,8 @@ class MainNavigation extends StatefulWidget {
 }
 
 class _MainNavigationState extends State<MainNavigation>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+    with WidgetsBindingObserver {
   int _currentIndex = 0;
-  late AnimationController _fabAnimationController;
   late final PageController _pageController;
 
   final List<Widget> _screens = [
@@ -38,8 +35,8 @@ class _MainNavigationState extends State<MainNavigation>
       label: 'Transactions',
     ),
     _NavItem(
-      icon: Icons.pie_chart_outline_rounded,
-      activeIcon: Icons.pie_chart_rounded,
+      icon: Icons.bar_chart_rounded,
+      activeIcon: Icons.bar_chart_rounded,
       label: 'Analytics',
     ),
     _NavItem(
@@ -58,10 +55,6 @@ class _MainNavigationState extends State<MainNavigation>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _fabAnimationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
     _pageController = PageController(initialPage: _currentIndex);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _applyPendingNotificationRoute(),
@@ -120,7 +113,6 @@ class _MainNavigationState extends State<MainNavigation>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _fabAnimationController.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -142,33 +134,23 @@ class _MainNavigationState extends State<MainNavigation>
         listenable: ThemeService(),
         builder: (context, _) {
           return Scaffold(
-            body: Stack(
-              children: [
-                PageView(
-                  controller: _pageController,
-                  physics:
-                      const NeverScrollableScrollPhysics(), // Disable swipe to prevent loading screens
-                  onPageChanged: (index) {
-                    setState(() {
-                      _currentIndex = index;
-                    });
-                  },
-                  children: _screens,
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  // Keep banner behind the bottom nav layer (not visibly separate).
-                  bottom: 0,
-                  child: const IgnorePointer(
-                    ignoring: false,
-                    child: AdaptiveBannerAdSlot(),
-                  ),
-                ),
-              ],
+            body: PageView(
+              controller: _pageController,
+              physics:
+                  const NeverScrollableScrollPhysics(), // Disable swipe to prevent loading screens
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              children: _screens,
             ),
-            extendBody: true,
-            bottomNavigationBar: _buildBottomNavBar(),
+            // The banner sits above the navigation bar so screens never
+            // draw underneath either of them.
+            bottomNavigationBar: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [const AdaptiveBannerAdSlot(), _buildBottomNavBar()],
+            ),
           );
         },
       ),
@@ -176,50 +158,17 @@ class _MainNavigationState extends State<MainNavigation>
   }
 
   Widget _buildBottomNavBar() {
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              height: 72,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.surface.withValues(alpha: 0.95),
-                    AppColors.surfaceVariant.withValues(alpha: 0.85),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    blurRadius: 30,
-                    offset: const Offset(0, 10),
-                  ),
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(
-                  _navItems.length,
-                  (index) => _buildNavItem(index),
-                ),
-              ),
+    return Material(
+      color: AppColors.surface,
+      shape: Border(top: BorderSide(color: AppColors.outline)),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 62,
+          child: Row(
+            children: List.generate(
+              _navItems.length,
+              (index) => Expanded(child: _buildNavItem(index)),
             ),
           ),
         ),
@@ -230,53 +179,39 @@ class _MainNavigationState extends State<MainNavigation>
   Widget _buildNavItem(int index) {
     final isSelected = _currentIndex == index;
     final item = _navItems[index];
+    final color = isSelected ? AppColors.primary : AppColors.navUnselected;
 
-    return GestureDetector(
-      onTap: () {
-        if (_currentIndex == index) {
-          return;
-        }
-        setState(() {
-          _currentIndex = index;
-        });
-        _pageController.jumpToPage(index);
-      },
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        padding: EdgeInsets.symmetric(
-          horizontal: isSelected ? 16 : 12,
-          vertical: 10,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withValues(alpha: 0.15) : null,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      child: InkWell(
+        onTap: () {
+          if (_currentIndex == index) {
+            return;
+          }
+          setState(() {
+            _currentIndex = index;
+          });
+          _pageController.jumpToPage(index);
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               isSelected ? item.activeIcon : item.icon,
-              color: isSelected ? AppColors.primary : AppColors.navUnselected,
-              size: 24,
+              color: color,
+              size: 23,
             ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              child: isSelected
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text(
-                        item.label,
-                        style: GoogleFonts.inter(
-                          color: AppColors.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+            const SizedBox(height: 3),
+            Text(
+              item.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppFonts.body(
+                color: color,
+                fontSize: 10.5,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ],
         ),

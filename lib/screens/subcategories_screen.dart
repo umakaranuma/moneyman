@@ -250,10 +250,7 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
           onTap: () => Navigator.pop(context),
           child: Container(
             margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
             child: Icon(
               Icons.arrow_back_rounded,
               color: AppColors.textPrimary,
@@ -335,10 +332,7 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
                     horizontal: 12,
                     vertical: 4,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -356,7 +350,7 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
                           color: AppColors.expense.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.remove,
                           color: AppColors.expense,
                           size: 16,

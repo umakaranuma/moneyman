@@ -106,7 +106,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
               ? null
               : FloatingActionButton.extended(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onPrimary,
                   onPressed: () => context.goToSubscriptionForm(),
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Add new'),
@@ -208,7 +208,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
         .where((s) => s.status == SubscriptionStatus.active)
         .length;
     final exposure = SubscriptionSummary.upcomingExposure(all, now);
-    const white = Colors.white;
+    final white = AppColors.onPrimary;
     final faded = white.withValues(alpha: 0.82);
 
     return Container(
@@ -216,19 +216,8 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.primaryLight, AppColors.primaryDark],
-        ),
+        color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.28),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,7 +266,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
+        color: AppColors.onPrimary.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -288,10 +277,10 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
             style: subscriptionText(
               18,
               weight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColors.onPrimary,
             ),
           ),
-          Text(label, style: subscriptionText(11, color: Colors.white)),
+          Text(label, style: subscriptionText(11, color: AppColors.onPrimary)),
         ],
       ),
     ),
@@ -357,17 +346,13 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
               width: 96,
               height: 96,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.primaryLight, AppColors.primaryDark],
-                ),
+                color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(32),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.autorenew_rounded,
                 size: 48,
-                color: Colors.white,
+                color: AppColors.onPrimary,
               ),
             ),
             const SizedBox(height: 20),

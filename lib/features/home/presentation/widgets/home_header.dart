@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
 class HomeHeader extends StatelessWidget {
   final DateTime selectedMonth;
@@ -35,58 +36,91 @@ class HomeHeader extends StatelessWidget {
     final headerText = showYearOnly
         ? '${selectedMonth.year}'
         : DateFormat('MMMM yyyy').format(selectedMonth);
+    final showClear =
+        (hasSearchQuery || hasActiveFilters) && onClearFilters != null;
+    final size = showClear ? 30.0 : 32.0;
+
+    final actions = <Widget>[
+      if (onBookmark != null)
+        AppIconButton(
+          icon: Icons.bookmark_border_rounded,
+          tooltip: 'Bookmarked',
+          size: size,
+          onTap: onBookmark!,
+        ),
+      if (onNotes != null)
+        AppIconButton(
+          icon: Icons.description_outlined,
+          tooltip: 'Notes',
+          size: size,
+          onTap: onNotes!,
+        ),
+      if (onSearch != null)
+        AppIconButton(
+          icon: Icons.search_rounded,
+          tooltip: 'Search',
+          size: size,
+          highlight: hasSearchQuery,
+          onTap: onSearch!,
+        ),
+      if (onFilter != null)
+        AppIconButton(
+          icon: Icons.tune_rounded,
+          tooltip: 'Filter',
+          size: size,
+          highlight: hasActiveFilters,
+          onTap: onFilter!,
+        ),
+      if (showClear)
+        AppIconButton(
+          icon: Icons.filter_alt_off_rounded,
+          tooltip: 'Clear filters',
+          size: size,
+          highlight: true,
+          color: AppColors.error,
+          onTap: onClearFilters!,
+        ),
+    ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(
         children: [
-          _ActionIcon(
-            icon: Icons.chevron_left_rounded,
-            onTap: onPrevious,
-          ),
-          const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              headerText,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
+            child: Row(
+              children: [
+                _ArrowButton(
+                  icon: Icons.chevron_left_rounded,
+                  tooltip: 'Previous',
+                  onTap: onPrevious,
+                ),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        headerText,
+                        style: AppFonts.display(
+                          fontSize: 17,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                _ArrowButton(
+                  icon: Icons.chevron_right_rounded,
+                  tooltip: 'Next',
+                  onTap: onNext,
+                ),
+              ],
             ),
-          ),
-          _ActionIcon(
-            icon: Icons.chevron_right_rounded,
-            onTap: onNext,
           ),
           const SizedBox(width: 6),
-          if (onBookmark != null)
-            _ActionIcon(icon: Icons.bookmark_rounded, onTap: onBookmark!),
-          if (onBookmark != null) const SizedBox(width: 6),
-          if (onNotes != null)
-            _ActionIcon(icon: Icons.sticky_note_2_rounded, onTap: onNotes!),
-          if (onNotes != null) const SizedBox(width: 6),
-          if (onSearch != null)
-            _ActionIcon(
-              icon: Icons.search_rounded,
-              onTap: onSearch!,
-              highlight: hasSearchQuery,
-            ),
-          if (onSearch != null) const SizedBox(width: 6),
-          if (onFilter != null)
-            _ActionIcon(
-              icon: Icons.tune_rounded,
-              onTap: onFilter!,
-              highlight: hasActiveFilters,
-            ),
-          if ((hasSearchQuery || hasActiveFilters) && onClearFilters != null) ...[
-            const SizedBox(width: 6),
-            _ActionIcon(
-              icon: Icons.clear_all_rounded,
-              onTap: onClearFilters!,
-              highlightColor: AppColors.error,
-            ),
+          for (var i = 0; i < actions.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            actions[i],
           ],
         ],
       ),
@@ -94,33 +128,26 @@ class HomeHeader extends StatelessWidget {
   }
 }
 
-class _ActionIcon extends StatelessWidget {
+class _ArrowButton extends StatelessWidget {
   final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
-  final bool highlight;
-  final Color? highlightColor;
 
-  const _ActionIcon({
+  const _ArrowButton({
     required this.icon,
+    required this.tooltip,
     required this.onTap,
-    this.highlight = false,
-    this.highlightColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = highlight ? (highlightColor ?? AppColors.primary) : AppColors.textSecondary;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, size: 20, color: color),
-      ),
+    return IconButton(
+      onPressed: onTap,
+      tooltip: tooltip,
+      icon: Icon(icon, size: 22, color: AppColors.textPrimary),
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 30, height: 34),
     );
   }
 }

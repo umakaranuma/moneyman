@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../domain/transaction.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
-/// Premium amount block: LKR, large bold typography, soft shadow. No gradients.
+/// Amount entry: currency chip, large figure and calculator shortcut.
 class AmountSection extends StatelessWidget {
   final TextEditingController controller;
   final Color color;
@@ -26,64 +26,55 @@ class AmountSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+      decoration: appCardDecoration(),
       child: Column(
         children: [
-          Text(
-            'Amount',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: AppColors.textMuted,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'LKR ',
-                style: GoogleFonts.inter(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.fill,
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                ),
+                child: Text(
+                  'LKR',
+                  style: AppFonts.body(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
+              const SizedBox(width: 12),
               Expanded(
                 child: TextFormField(
                   controller: controller,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  textAlign: TextAlign.center,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-                  ],
-                  style: GoogleFonts.inter(
-                    fontSize: 42,
-                    fontWeight: FontWeight.w700,
-                    color: color,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d+\.?\d{0,2}'),
+                    ),
+                  ],
+                  cursorColor: color,
+                  style: AppFonts.money(fontSize: 30, color: color),
                   decoration: InputDecoration(
+                    filled: false,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
                     hintText: '0.00',
-                    hintStyle: GoogleFonts.inter(
-                      fontSize: 42,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textMuted.withValues(alpha: 0.5),
+                    hintStyle: AppFonts.money(
+                      fontSize: 30,
+                      color: AppColors.textMuted.withValues(alpha: 0.6),
                     ),
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
@@ -100,36 +91,31 @@ class AmountSection extends StatelessWidget {
                   },
                 ),
               ),
-              if (onCalculatorTap != null)
-                IconButton(
-                  onPressed: onCalculatorTap,
-                  icon: Icon(
-                    Icons.calculate_outlined,
-                    color: AppColors.textMuted,
-                    size: 22,
-                  ),
+              if (onCalculatorTap != null) ...[
+                const SizedBox(width: 8),
+                AppIconButton(
+                  icon: Icons.calculate_outlined,
+                  tooltip: 'Calculator',
+                  size: 38,
+                  onTap: onCalculatorTap!,
                 ),
+              ],
             ],
           ),
           if (budgetWarning != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Material(
-              color: Colors.transparent,
+              color: AppColors.expenseContainer,
+              borderRadius: BorderRadius.circular(AppRadius.input),
               child: InkWell(
                 onTap: onBudgetWarningTap,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.error.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.error.withValues(alpha: 0.2),
-                      width: 1,
-                    ),
+                borderRadius: BorderRadius.circular(AppRadius.input),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
                   ),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.warning_amber_rounded,
@@ -137,10 +123,10 @@ class AmountSection extends StatelessWidget {
                         size: 16,
                       ),
                       const SizedBox(width: 8),
-                      Flexible(
+                      Expanded(
                         child: Text(
                           budgetWarning!,
-                          style: GoogleFonts.inter(
+                          style: AppFonts.body(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppColors.error,

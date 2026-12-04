@@ -1,97 +1,108 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
-/// Description (title) and Note. Single card, soft shadow.
+/// Description (title) and note fields, with an optional footer block that
+/// shares the same card (used for attachments).
 class DescriptionSection extends StatelessWidget {
   final TextEditingController titleController;
   final TextEditingController noteController;
   final Color color;
+  final Widget? footer;
 
   const DescriptionSection({
     super.key,
     required this.titleController,
     required this.noteController,
     required this.color,
+    this.footer,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Description *',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: AppColors.textMuted,
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _FieldLabel('Description', isRequired: true),
+                TextFormField(
+                  controller: titleController,
+                  cursorColor: color,
+                  style: AppFonts.body(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                  decoration: _decoration('What was this for?'),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Description is required'
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                const _FieldLabel('Note'),
+                TextFormField(
+                  controller: noteController,
+                  cursorColor: color,
+                  style: AppFonts.body(
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                  decoration: _decoration('Add a note'),
+                  maxLines: 3,
+                  minLines: 1,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: titleController,
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textPrimary,
-            ),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: 'What was this for?',
-              hintStyle: GoogleFonts.inter(
-                fontSize: 16,
-                color: AppColors.textMuted,
-              ),
-              isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            ),
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'Description is required' : null,
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Note',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: AppColors.textMuted,
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: noteController,
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              color: AppColors.textPrimary,
-            ),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: 'Add a note',
-              hintStyle: GoogleFonts.inter(
-                fontSize: 16,
-                color: AppColors.textMuted,
-              ),
-              isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            ),
-            maxLines: 3,
-            minLines: 1,
-          ),
+          if (footer != null) ...[
+            Divider(height: 1, color: AppColors.outline),
+            footer!,
+          ],
         ],
+      ),
+    );
+  }
+
+  InputDecoration _decoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String text;
+  final bool isRequired;
+
+  const _FieldLabel(this.text, {this.isRequired = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text.rich(
+        TextSpan(
+          text: text,
+          children: [
+            if (isRequired)
+              TextSpan(
+                text: ' *',
+                style: TextStyle(color: AppColors.error),
+              ),
+          ],
+        ),
+        style: AppFonts.body(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
       ),
     );
   }

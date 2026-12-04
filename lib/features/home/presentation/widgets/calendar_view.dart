@@ -1,9 +1,9 @@
-// ignore_for_file: curly_braces_in_flow_control_structures, deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../models/transaction.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../utils/helpers.dart';
+import '../../../../widgets/ui_kit.dart';
 import '../bottom_sheets/day_transactions_sheet.dart';
 
 class CalendarView extends StatelessWidget {
@@ -31,135 +31,129 @@ class CalendarView extends StatelessWidget {
     return map;
   }
 
-  Map<String, double> _getDayTotals(DateTime day) {
-    final byDate = _getTransactionsByDate();
-    final date = DateTime(day.year, day.month, day.day);
-    final list = byDate[date] ?? [];
-    double income = 0, expense = 0, transfer = 0;
-    for (var t in list) {
-      if (t.type == TransactionType.income) {
-        income += t.amount;
-      } else if (t.type == TransactionType.expense)
-        expense += t.amount;
-      else
-        transfer += t.amount;
-    }
-    return {'income': income, 'expense': expense, 'transfer': transfer};
-  }
-
-  List<Transaction> _getTransactionsForDay(DateTime day) {
-    final byDate = _getTransactionsByDate();
-    final date = DateTime(day.year, day.month, day.day);
-    return byDate[date] ?? [];
-  }
-
   @override
   Widget build(BuildContext context) {
     final firstDay = DateTime(selectedMonth.year, selectedMonth.month, 1);
     final lastDay = DateTime(selectedMonth.year, selectedMonth.month + 1, 0);
     final daysInMonth = lastDay.day;
     final firstWeekday = firstDay.weekday % 7;
+    final cellCount = ((firstWeekday + daysInMonth) / 7).ceil() * 7;
     const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    final byDate = _getTransactionsByDate();
+    final selectedInMonth =
+        selectedDay.year == selectedMonth.year &&
+        selectedDay.month == selectedMonth.month;
+    final selectedTransactions = selectedInMonth
+        ? byDate[DateTime(
+                selectedDay.year,
+                selectedDay.month,
+                selectedDay.day,
+              )] ??
+              <Transaction>[]
+        : <Transaction>[];
 
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-          child: Row(
-            children: weekDays.map((day) {
-              final isWeekend = day == 'Sun' || day == 'Sat';
-              return Expanded(
-                child: Center(
-                  child: Text(
-                    day,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isWeekend
-                          ? AppColors.secondary
-                          : AppColors.textMuted,
-                      fontWeight: FontWeight.w600,
+        Container(
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
+          decoration: appCardDecoration(),
+          child: Column(
+            children: [
+              Row(
+                children: weekDays.map((day) {
+                  final isWeekend = day == 'Sun' || day == 'Sat';
+                  return Expanded(
+                    child: Center(
+                      child: Text(
+                        day,
+                        style: AppFonts.body(
+                          fontSize: 11,
+                          color: isWeekend
+                              ? AppColors.expense
+                              : AppColors.textMuted,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 10),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 7,
+                  mainAxisExtent: 46,
+                  crossAxisSpacing: 4,
+                  mainAxisSpacing: 4,
                 ),
-              );
-            }).toList(),
-          ),
-        ),
-        Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              childAspectRatio: 0.75,
-              crossAxisSpacing: 4,
-              mainAxisSpacing: 4,
-            ),
-            itemCount: 42,
-            itemBuilder: (context, index) {
-              final dayOffset = index - firstWeekday;
-              final isCurrentMonth = dayOffset >= 0 && dayOffset < daysInMonth;
-              late DateTime cellDate;
-              if (dayOffset < 0) {
-                final prev = DateTime(
-                  selectedMonth.year,
-                  selectedMonth.month,
-                  0,
-                );
-                cellDate = DateTime(
-                  prev.year,
-                  prev.month,
-                  prev.day + dayOffset + 1,
-                );
-              } else if (dayOffset >= daysInMonth) {
-                cellDate = DateTime(
-                  selectedMonth.year,
-                  selectedMonth.month + 1,
-                  dayOffset - daysInMonth + 1,
-                );
-              } else {
-                cellDate = DateTime(
-                  selectedMonth.year,
-                  selectedMonth.month,
-                  dayOffset + 1,
-                );
-              }
-              final totals = _getDayTotals(cellDate);
-              final dayTransactions = _getTransactionsForDay(cellDate);
-              final isToday = _isToday(cellDate);
-              final isSelected = _isSameDay(cellDate, selectedDay);
+                itemCount: cellCount,
+                itemBuilder: (context, index) {
+                  // DateTime normalises out-of-range days into adjacent months.
+                  final cellDate = DateTime(
+                    selectedMonth.year,
+                    selectedMonth.month,
+                    index - firstWeekday + 1,
+                  );
+                  final isCurrentMonth = cellDate.month == selectedMonth.month;
+                  final dayTransactions = byDate[cellDate] ?? <Transaction>[];
 
-              return _CalendarDayCell(
-                day: cellDate.day,
-                isCurrentMonth: isCurrentMonth,
-                isToday: isToday,
-                isSelected: isSelected,
-                income: totals['income']!,
-                expense: totals['expense']!,
-                transfer: totals['transfer']!,
-                hasTransactions: dayTransactions.isNotEmpty,
-                onTap: () {
-                  if (dayTransactions.isNotEmpty) {
-                    showDayTransactionsSheet(
-                      context,
-                      date: cellDate,
-                      transactions: dayTransactions,
-                      onTransactionTap: onTransactionTap,
-                    );
-                  } else {
-                    onDaySelected(cellDate);
-                  }
+                  return _CalendarDayCell(
+                    date: cellDate,
+                    isCurrentMonth: isCurrentMonth,
+                    isToday: _isSameDay(cellDate, DateTime.now()),
+                    isSelected: _isSameDay(cellDate, selectedDay),
+                    transactions: isCurrentMonth
+                        ? dayTransactions
+                        : const <Transaction>[],
+                    onTap: () {
+                      onDaySelected(cellDate);
+                      if (dayTransactions.isNotEmpty) {
+                        _openDay(context, cellDate, dayTransactions);
+                      }
+                    },
+                  );
                 },
-              );
-            },
+              ),
+              const SizedBox(height: 8),
+              Divider(height: 1, color: AppColors.outline),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _Legend('Income', AppColors.income),
+                  const SizedBox(width: 14),
+                  _Legend('Expense', AppColors.expense),
+                  const SizedBox(width: 14),
+                  _Legend('Transfer', AppColors.transfer),
+                ],
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 12),
+        if (selectedInMonth)
+          _SelectedDayCard(
+            date: selectedDay,
+            transactions: selectedTransactions,
+            onTap: selectedTransactions.isEmpty
+                ? null
+                : () => _openDay(context, selectedDay, selectedTransactions),
+          ),
       ],
     );
   }
 
-  bool _isToday(DateTime d) {
-    final n = DateTime.now();
-    return d.year == n.year && d.month == n.month && d.day == n.day;
+  void _openDay(BuildContext context, DateTime date, List<Transaction> items) {
+    showDayTransactionsSheet(
+      context,
+      date: date,
+      transactions: items,
+      onTransactionTap: onTransactionTap,
+    );
   }
 
   bool _isSameDay(DateTime a, DateTime b) {
@@ -167,116 +161,207 @@ class CalendarView extends StatelessWidget {
   }
 }
 
+double _sumOf(List<Transaction> list, TransactionType type) => list
+    .where((t) => t.type == type)
+    .fold(0.0, (sum, t) => sum + t.amount);
+
 class _CalendarDayCell extends StatelessWidget {
-  final int day;
+  final DateTime date;
   final bool isCurrentMonth;
   final bool isToday;
   final bool isSelected;
-  final double income;
-  final double expense;
-  final double transfer;
-  final bool hasTransactions;
+  final List<Transaction> transactions;
   final VoidCallback onTap;
 
   const _CalendarDayCell({
-    required this.day,
+    required this.date,
     required this.isCurrentMonth,
     required this.isToday,
     required this.isSelected,
-    required this.income,
-    required this.expense,
-    required this.transfer,
-    required this.hasTransactions,
+    required this.transactions,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final formatter = NumberFormat('#,##0', 'en_US');
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary
-              : isToday
-              ? AppColors.primary.withOpacity(0.15)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : isToday
-                ? AppColors.primary.withOpacity(0.4)
-                : hasTransactions
-                ? AppColors.surfaceVariant.withOpacity(0.5)
-                : AppColors.surfaceVariant.withOpacity(0.2),
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+    final isWeekend =
+        date.weekday == DateTime.saturday || date.weekday == DateTime.sunday;
+    final dots = <Color>[
+      if (_sumOf(transactions, TransactionType.income) > 0) AppColors.income,
+      if (_sumOf(transactions, TransactionType.expense) > 0) AppColors.expense,
+      if (_sumOf(transactions, TransactionType.transfer) > 0)
+        AppColors.transfer,
+    ];
+    final textColor = !isCurrentMonth
+        ? AppColors.textMuted.withValues(alpha: 0.45)
+        : isWeekend
+        ? AppColors.expense
+        : AppColors.textPrimary;
+    final radius = BorderRadius.circular(10);
+
+    return Material(
+      color: isSelected
+          ? AppColors.brandSoft
+          : isToday
+          ? AppColors.fill
+          : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: isSelected
+            ? BorderSide(color: AppColors.primary, width: 1.5)
+            : isToday
+            ? BorderSide(color: AppColors.primary.withValues(alpha: 0.4))
+            : BorderSide.none,
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              '$day',
-              style: TextStyle(
-                fontSize: 12,
+              '${date.day}',
+              style: AppFonts.body(
+                fontSize: 13,
                 fontWeight: isToday || isSelected
                     ? FontWeight.w700
-                    : FontWeight.w600,
-                color: isSelected
-                    ? Colors.white
-                    : !isCurrentMonth
-                    ? AppColors.textMuted.withOpacity(0.3)
-                    : AppColors.textPrimary,
+                    : FontWeight.w500,
+                color: isSelected ? AppColors.onBrandSoft : textColor,
               ),
             ),
-            const Spacer(),
-            if (isCurrentMonth && hasTransactions) ...[
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 5,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [for (final color in dots) _Dot(color)],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  final Color color;
+
+  const _Dot(this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 5,
+      height: 5,
+      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const _Legend(this.label, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Dot(color),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: AppFonts.body(fontSize: 11, color: AppColors.textMuted),
+        ),
+      ],
+    );
+  }
+}
+
+class _SelectedDayCard extends StatelessWidget {
+  final DateTime date;
+  final List<Transaction> transactions;
+  final VoidCallback? onTap;
+
+  const _SelectedDayCard({
+    required this.date,
+    required this.transactions,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final income = _sumOf(transactions, TransactionType.income);
+    final expense = _sumOf(transactions, TransactionType.expense);
+    final transfer = _sumOf(transactions, TransactionType.transfer);
+    final count = transactions.length;
+
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  DateFormat('EEE, MMM d, yyyy').format(date),
+                  style: AppFonts.body(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  count == 0
+                      ? 'No transactions'
+                      : '$count transaction${count == 1 ? '' : 's'}',
+                  style: AppFonts.body(
+                    fontSize: 11.5,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
               if (income > 0)
                 Text(
-                  formatter.format(income),
-                  style: TextStyle(
-                    fontSize: 7.5,
-                    fontWeight: FontWeight.w500,
-                    color: isSelected
-                        ? Colors.white.withOpacity(0.95)
-                        : AppColors.income,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  '+ ${Helpers.formatCurrency(income)}',
+                  style: AppFonts.money(fontSize: 12, color: AppColors.income),
                 ),
               if (expense > 0)
                 Text(
-                  formatter.format(expense),
-                  style: TextStyle(
-                    fontSize: 7.5,
-                    fontWeight: FontWeight.w500,
-                    color: isSelected
-                        ? Colors.white.withOpacity(0.9)
-                        : AppColors.expense,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  '- ${Helpers.formatCurrency(expense)}',
+                  style: AppFonts.money(fontSize: 12, color: AppColors.expense),
                 ),
               if (transfer > 0)
                 Text(
-                  formatter.format(transfer),
-                  style: TextStyle(
-                    fontSize: 7.5,
-                    fontWeight: FontWeight.w500,
-                    color: isSelected
-                        ? Colors.white.withOpacity(0.85)
-                        : AppColors.transfer,
+                  Helpers.formatCurrency(transfer),
+                  style: AppFonts.money(
+                    fontSize: 12,
+                    color: AppColors.transfer,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
             ],
+          ),
+          if (onTap != null) ...[
+            const SizedBox(width: 6),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: AppColors.textMuted,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

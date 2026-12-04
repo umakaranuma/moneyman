@@ -413,11 +413,7 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
         Container(
           height: 60,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(kControlRadius),
-            border: Border.all(color: AppColors.surfaceVariant),
-          ),
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(kControlRadius), border: Border.all(color: AppColors.surfaceVariant),),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<CurrencyType>(
               value: _currency,

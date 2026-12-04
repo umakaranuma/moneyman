@@ -39,7 +39,7 @@ class _BackupScreenState extends State<BackupScreen> {
         ),
         title: Text(
           'Backup',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -89,7 +89,7 @@ class _BackupScreenState extends State<BackupScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'Data Backup',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           color: AppColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
@@ -98,7 +98,7 @@ class _BackupScreenState extends State<BackupScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Protect your data with regular backups',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           color: AppColors.textMuted,
                           fontSize: 14,
                         ),
@@ -230,7 +230,7 @@ class _BackupScreenState extends State<BackupScreen> {
         const SizedBox(height: 8),
         Text(
           value,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -239,7 +239,7 @@ class _BackupScreenState extends State<BackupScreen> {
         const SizedBox(height: 4),
         Text(
           label,
-          style: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 11),
+          style: GoogleFonts.commissioner(color: AppColors.textMuted, fontSize: 11),
         ),
       ],
     );
@@ -248,7 +248,7 @@ class _BackupScreenState extends State<BackupScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.commissioner(
         color: AppColors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -306,7 +306,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
@@ -316,7 +316,7 @@ class _BackupScreenState extends State<BackupScreen> {
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         color: AppColors.textMuted,
                         fontSize: 12,
                       ),
@@ -379,7 +379,7 @@ class _BackupScreenState extends State<BackupScreen> {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     color: AppColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
@@ -400,7 +400,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     color: AppColors.textMuted,
                     fontSize: 11,
                   ),
@@ -429,7 +429,7 @@ class _BackupScreenState extends State<BackupScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           'Backup Frequency',
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
+          style: GoogleFonts.commissioner(color: AppColors.textPrimary),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -446,7 +446,7 @@ class _BackupScreenState extends State<BackupScreen> {
                         : days == 30
                         ? 'Monthly'
                         : 'Every $days days',
-                    style: GoogleFonts.inter(color: AppColors.textPrimary),
+                    style: GoogleFonts.commissioner(color: AppColors.textPrimary),
                   ),
                   value: days,
                   groupValue: _backupFrequency,
@@ -477,7 +477,7 @@ class _BackupScreenState extends State<BackupScreen> {
             const SizedBox(height: 16),
             Text(
               'Creating backup...',
-              style: GoogleFonts.inter(color: AppColors.textPrimary),
+              style: GoogleFonts.commissioner(color: AppColors.textPrimary),
             ),
           ],
         ),
@@ -494,7 +494,7 @@ class _BackupScreenState extends State<BackupScreen> {
         SnackBar(
           content: Text(
             'Backup created successfully',
-            style: GoogleFonts.inter(),
+            style: GoogleFonts.commissioner(),
           ),
         ),
       );
@@ -508,18 +508,18 @@ class _BackupScreenState extends State<BackupScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           'Restore Backup',
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
+          style: GoogleFonts.commissioner(color: AppColors.textPrimary),
         ),
         content: Text(
           'This will replace your current data with the backup. Are you sure?',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
+          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+              style: GoogleFonts.commissioner(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -529,7 +529,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 SnackBar(
                   content: Text(
                     'Data restored successfully',
-                    style: GoogleFonts.inter(),
+                    style: GoogleFonts.commissioner(),
                   ),
                 ),
               );
@@ -548,18 +548,18 @@ class _BackupScreenState extends State<BackupScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           'Manage Backups',
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
+          style: GoogleFonts.commissioner(color: AppColors.textPrimary),
         ),
         content: Text(
           'No backups available',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
+          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Close',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+              style: GoogleFonts.commissioner(color: AppColors.textMuted),
             ),
           ),
         ],

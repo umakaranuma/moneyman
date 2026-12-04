@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
 /// Clean stats header: back (optional), title, month nav. No heavy borders.
 class StatsHeader extends StatelessWidget {
@@ -21,43 +22,56 @@ class StatsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 10),
+    return Container(
+      height: 56,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(left: showBackButton ? 4 : 16, right: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.outline)),
+      ),
       child: Row(
         children: [
           if (showBackButton)
             IconButton(
               onPressed: () => Navigator.pop(context),
+              tooltip: 'Back',
               icon: const Icon(Icons.arrow_back_rounded),
               color: AppColors.textPrimary,
             ),
-          if (showBackButton) const SizedBox(width: 8),
-          Text(
-            title,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppFonts.display(
+                color: AppColors.textPrimary,
+                fontSize: 18,
+              ),
             ),
           ),
-          const Spacer(),
-          IconButton(
-            onPressed: onPrevious,
-            icon: const Icon(Icons.chevron_left_rounded),
-            color: AppColors.textPrimary,
+          AppIconButton(
+            icon: Icons.chevron_left_rounded,
+            tooltip: 'Previous month',
+            size: 30,
+            onTap: onPrevious,
           ),
-          Text(
-            DateFormat('MMM yyyy').format(month),
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
-              fontSize: 16,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              DateFormat('MMM yyyy').format(month),
+              style: AppFonts.body(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
             ),
           ),
-          IconButton(
-            onPressed: onNext,
-            icon: const Icon(Icons.chevron_right_rounded),
-            color: AppColors.textPrimary,
+          AppIconButton(
+            icon: Icons.chevron_right_rounded,
+            tooltip: 'Next month',
+            size: 30,
+            onTap: onNext,
           ),
         ],
       ),

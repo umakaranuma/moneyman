@@ -151,13 +151,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: AppColors.surfaceVariant.withValues(alpha: 0.6),
-          ),
-        ),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
+            color: AppColors.outline,
+          ),),
         child: Row(
           children: [
             GestureDetector(
@@ -226,13 +222,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 1),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: AppColors.surfaceVariant.withValues(alpha: 0.55),
-          ),
-        ),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
+            color: AppColors.outline,
+          ),),
         child: TextField(
           controller: _searchController,
           style: TextStyle(color: AppColors.textPrimary),
@@ -240,7 +232,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             icon: Icon(Icons.search_rounded, color: AppColors.textMuted),
             hintText: "Search categories...",
             hintStyle: TextStyle(color: AppColors.textMuted),
+            filled: false,
             border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
           ),
         ),
       ),
@@ -287,13 +282,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: AppColors.surfaceVariant.withValues(alpha: 0.55),
-            ),
-          ),
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
+              color: AppColors.outline,
+            ),),
           child: Row(
             children: [
               Container(
@@ -361,13 +352,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Widget _buildAddButton() {
     return FloatingActionButton.extended(
-      backgroundColor: _isExpense ? AppColors.expense : AppColors.income,
+      backgroundColor: AppColors.primary,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      icon: const Icon(Icons.add_circle_outline_rounded, color: Colors.white),
-      label: const Text(
+      icon: Icon(Icons.add_circle_outline_rounded, color: AppColors.onPrimary),
+      label: Text(
         "Add Category",
-        style: TextStyle(fontWeight: FontWeight.w600, color: Colors.white),
+        style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.onPrimary),
       ),
       onPressed: _showAddCategoryDialog,
     );
@@ -459,7 +450,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               }
               if (context.mounted) Navigator.pop(context, true);
             },
-            child: const Text(
+            child: Text(
               'Delete',
               style: TextStyle(color: AppColors.expense),
             ),

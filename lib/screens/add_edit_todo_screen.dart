@@ -57,9 +57,9 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
               primary: AppColors.primary,
-              onPrimary: Colors.white,
+              onPrimary: AppColors.onPrimary,
               surface: AppColors.surface,
               onSurface: AppColors.textPrimary,
             ),
@@ -111,16 +111,13 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
           onTap: () => context.pop(),
           child: Container(
             margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
             child: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           ),
         ),
         title: Text(
           widget.todo != null ? 'Edit Task' : 'New Task',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -133,26 +130,17 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
               margin: const EdgeInsets.all(8),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryLight],
-                ),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.save_rounded, color: Colors.white, size: 18),
+                  Icon(Icons.save_rounded, color: AppColors.onPrimary, size: 18),
                   const SizedBox(width: 6),
                   Text(
                     'Save',
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
+                    style: GoogleFonts.commissioner(
+                      color: AppColors.onPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -171,26 +159,18 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
             children: [
             // Title Card
             Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
                   color: AppColors.primary.withValues(alpha: 0.2),
                   width: 1,
-                ),
-              ),
+                ),),
               child: Row(
                 children: [
                   Container(
                     width: 4,
                     height: 60,
                     margin: const EdgeInsets.only(left: 16),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [AppColors.primary, AppColors.primaryLight],
-                      ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(2),
                         bottomLeft: Radius.circular(2),
@@ -201,19 +181,22 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _titleController,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         color: AppColors.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Task title',
-                        hintStyle: GoogleFonts.inter(
+                        hintStyle: GoogleFonts.commissioner(
                           color: AppColors.textMuted,
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
                         ),
+                        filled: false,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(vertical: 20),
                       ),
                       validator: (value) {
@@ -232,14 +215,10 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
 
             // Description Card
             Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
                   color: AppColors.surfaceVariant,
                   width: 1,
-                ),
-              ),
+                ),),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -253,7 +232,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                             color: AppColors.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.description_rounded,
                             color: AppColors.primary,
                             size: 18,
@@ -262,7 +241,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Description (Optional)',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             color: AppColors.textMuted,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -275,18 +254,21 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: TextFormField(
                       controller: _descriptionController,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         color: AppColors.textPrimary,
                         fontSize: 14,
                         height: 1.6,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Add details about this task...',
-                        hintStyle: GoogleFonts.inter(
+                        hintStyle: GoogleFonts.commissioner(
                           color: AppColors.textMuted,
                           fontSize: 14,
                         ),
+                        filled: false,
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                       ),
                       maxLines: 4,
                     ),
@@ -302,34 +284,21 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
               onTap: () => _selectDate(context),
               child: Container(
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.surface,
-                      AppColors.surfaceVariant.withValues(alpha: 0.5),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
+                decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
                     color: AppColors.primary.withValues(alpha: 0.3),
                     width: 1,
-                  ),
-                ),
+                  ),),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primaryLight],
-                        ),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.calendar_today_rounded,
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         size: 20,
                       ),
                     ),
@@ -340,7 +309,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                         children: [
                           Text(
                             'Scheduled Date',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: AppColors.textMuted,
@@ -349,7 +318,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                           const SizedBox(height: 4),
                           Text(
                             DateFormat('EEEE, MMMM dd, yyyy').format(_selectedDate),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
@@ -376,27 +345,18 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryLight],
-                  ),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.3),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.save_rounded, color: Colors.white, size: 20),
+                    Icon(Icons.save_rounded, color: AppColors.onPrimary, size: 20),
                     const SizedBox(width: 10),
                     Text(
                       widget.todo != null ? 'Update Task' : 'Save Task',
-                      style: GoogleFonts.inter(
-                        color: Colors.white,
+                      style: GoogleFonts.commissioner(
+                        color: AppColors.onPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),

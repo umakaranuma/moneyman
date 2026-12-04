@@ -87,9 +87,9 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
               primary: AppColors.primary,
-              onPrimary: Colors.white,
+              onPrimary: AppColors.onPrimary,
               surface: AppColors.surface,
               onSurface: AppColors.textPrimary,
             ),
@@ -188,14 +188,10 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
   Widget _buildTimePeriodSelector() {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.3),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(
+          color: AppColors.outline,
           width: 1,
-        ),
-      ),
+        ),),
       child: Row(
         children: [
           _buildPeriodButton('Daily', TimePeriod.daily),
@@ -244,19 +240,19 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
             children: [
               Text(
                 label,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                  color: isSelected ? AppColors.onPrimary : AppColors.textSecondary,
                 ),
               ),
               if (isCustom)
                 Text(
                   '${DateFormat('MMM dd').format(_customStartDate!)} - ${DateFormat('MMM dd').format(_customEndDate!)}',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 9,
                     color: isSelected
-                        ? Colors.white.withValues(alpha: 0.8)
+                        ? AppColors.onPrimary.withValues(alpha: 0.8)
                         : AppColors.textMuted,
                   ),
                 ),
@@ -283,7 +279,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           child: _buildSummaryCard(
             'Total Debits',
             stats['totalDebits'] as double,
-            AppColors.primary,
+            AppColors.expense,
             Icons.trending_down_rounded,
           ),
         ),
@@ -292,7 +288,9 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           child: _buildSummaryCard(
             'Net Balance',
             stats['netBalance'] as double,
-            AppColors.secondary,
+            (stats['netBalance'] as double) < 0
+                ? AppColors.expense
+                : AppColors.income,
             Icons.account_balance_rounded,
           ),
         ),
@@ -308,21 +306,10 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
   ) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(
           color: color.withValues(alpha: 0.2),
           width: 1,
-        ),
-      ),
+        ),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -337,7 +324,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           const SizedBox(height: 12),
           Text(
             title,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 11,
               fontWeight: FontWeight.w500,
               color: AppColors.textMuted,
@@ -348,7 +335,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
             fit: BoxFit.scaleDown,
             child: Text(
               _formatCurrency(amount),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -368,12 +355,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           Container(
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary.withValues(alpha: 0.15),
-                  AppColors.primary.withValues(alpha: 0.05),
-                ],
-              ),
+              color: AppColors.primary.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -385,7 +367,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           const SizedBox(height: 24),
           Text(
             'No transaction data',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -394,7 +376,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           const SizedBox(height: 8),
           Text(
             'Import SMS transactions to see analytics',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 14,
               color: AppColors.textMuted,
             ),

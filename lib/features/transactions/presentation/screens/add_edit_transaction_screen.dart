@@ -69,9 +69,9 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
       case TransactionType.income:
         return AppColors.income;
       case TransactionType.expense:
-        return AppColors.primary;
+        return AppColors.expense;
       case TransactionType.transfer:
-        return AppColors.secondary;
+        return AppColors.transfer;
     }
   }
 
@@ -241,7 +241,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.camera_alt_rounded),
-              title: Text('Take photo', style: GoogleFonts.inter()),
+              title: Text('Take photo', style: GoogleFonts.commissioner()),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.camera);
@@ -249,7 +249,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: Text('Choose from gallery', style: GoogleFonts.inter()),
+              title: Text('Choose from gallery', style: GoogleFonts.commissioner()),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.gallery);
@@ -430,7 +430,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
     if (StorageService.getTransaction(t.id) == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to save'), backgroundColor: AppColors.error),
+          SnackBar(content: Text('Failed to save'), backgroundColor: AppColors.error),
         );
       }
       return;
@@ -441,7 +441,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
         SnackBar(
           content: Text(
             widget.transaction != null ? 'Updated' : 'Saved',
-            style: GoogleFonts.inter(),
+            style: GoogleFonts.commissioner(),
           ),
           backgroundColor: AppColors.surface,
         ),
@@ -461,19 +461,12 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
         leading: IconButton(
           onPressed: () => context.pop(),
           icon: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
         ),
         title: Text(
           widget.transaction != null ? 'Edit Transaction' : 'New Transaction',
-          style: GoogleFonts.inter(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
         ),
       ),
       body: SafeArea(
@@ -487,7 +480,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Column(
                     children: [
                       AmountSection(
@@ -509,7 +502,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                                 _checkBudget();
                               },
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
                       TransactionDetailsSection(
                         type: _type,
                         activeColor: _activeColor,
@@ -525,7 +518,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                         getAccountLabel: _getAccountLabel,
                       ),
                       if (_type == TransactionType.transfer) ...[
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 12),
                         TransferSection(
                           fromAccount: _fromAccount,
                           toAccount: _toAccount,
@@ -533,24 +526,23 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                           onToChanged: (v) => setState(() => _toAccount = v),
                         ),
                       ],
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
                       DescriptionSection(
                         titleController: _titleController,
                         noteController: _noteController,
                         color: _activeColor,
+                        footer: AttachmentSection(
+                          imagePaths: _imagePaths,
+                          onAddTap: _showImageSourceSheet,
+                          onRemove: (i) =>
+                              setState(() => _imagePaths.removeAt(i)),
+                        ),
                       ),
-                      const SizedBox(height: 20),
-                      AttachmentSection(
-                        imagePaths: _imagePaths,
-                        onAddTap: _showImageSourceSheet,
-                        onRemove: (i) => setState(() => _imagePaths.removeAt(i)),
-                      ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       SaveTransactionButton(
-                        color: _activeColor,
+                        color: AppColors.primary,
                         onTap: _saveTransaction,
                       ),
-                      const SizedBox(height: 24),
                     ],
                   ),
                 ),

@@ -82,7 +82,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen> {
             const SizedBox(height: 18),
             Text(
               widget.title,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 color: AppColors.textPrimary,
                 fontSize: 30,
                 fontWeight: FontWeight.w600,
@@ -92,7 +92,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen> {
               const SizedBox(height: 8),
               Text(
                 widget.subtitle!,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.textMuted,
                   fontSize: 13,
                 ),
@@ -124,7 +124,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen> {
               height: 20,
               child: Text(
                 _errorText ?? '',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.expense,
                   fontSize: 12,
                 ),
@@ -180,7 +180,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen> {
         onPressed: onTap,
         style: TextButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
-          textStyle: GoogleFonts.inter(
+          textStyle: GoogleFonts.commissioner(
             fontSize: 36,
             fontWeight: FontWeight.w400,
           ),

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../models/category.dart';
 import '../../../../services/category_service.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
 class CategoryPickerSheet extends StatelessWidget {
   final bool isIncome;
@@ -31,95 +32,74 @@ class CategoryPickerSheet extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
       ),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 12),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            const AppSheetHandle(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: accent.withValues(alpha: 0.3),
+              padding: const EdgeInsets.fromLTRB(16, 8, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Select Category',
+                          style: AppFonts.display(
+                            color: AppColors.textPrimary,
+                            fontSize: 17,
+                          ),
+                        ),
+                        Text(
+                          isIncome
+                              ? 'Choose your income source'
+                              : 'Choose your expense category',
+                          style: AppFonts.body(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        isIncome ? Icons.savings_rounded : Icons.receipt_long_rounded,
-                        color: accent,
-                        size: 20,
-                      ),
+                  Text(
+                    '${categories.length} categories',
+                    style: AppFonts.body(
+                      color: AppColors.textMuted,
+                      fontSize: 11.5,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Select Category',
-                            style: GoogleFonts.inter(
-                              color: AppColors.textPrimary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            isIncome ? 'Choose your income source' : 'Choose your expense category',
-                            style: GoogleFonts.inter(
-                              color: AppColors.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
+                  ),
+                  if (onManageCategories != null) ...[
+                    const SizedBox(width: 8),
+                    AppIconButton(
+                      icon: Icons.tune_rounded,
+                      tooltip: 'Manage categories',
+                      onTap: () {
+                        Navigator.pop(context);
+                        onManageCategories?.call();
+                      },
                     ),
-                    if (onManageCategories != null)
-                      IconButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          onManageCategories?.call();
-                        },
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.surface.withValues(alpha: 0.7),
-                        ),
-                        icon: Icon(
-                          Icons.tune_rounded,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
                   ],
-                ),
+                ],
               ),
             ),
             Flexible(
-              child: ListView.builder(
+              child: GridView.builder(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisExtent: 62,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                ),
                 itemCount: categories.length,
                 itemBuilder: (context, index) {
                   final category = categories[index];
@@ -182,70 +162,73 @@ class _CategoryTile extends StatelessWidget {
     final categoryIcon = _CategoryIconResolver.resolve(category.name);
     final isSubcategorySelected = isSelected && selectedSubcategory != null;
     final hasEmoji = category.emoji.trim().isNotEmpty;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: isSelected ? accent.withValues(alpha: 0.1) : AppColors.background,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isSelected
-              ? accent.withValues(alpha: 0.45)
-              : AppColors.surfaceVariant.withValues(alpha: 0.45),
-        ),
+    final count = category.subcategories.length;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: BorderSide(
+        color: isSelected ? accent : AppColors.outline,
+        width: isSelected ? 1.5 : 1,
       ),
-      child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: isSelected ? accent.withValues(alpha: 0.2) : AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: hasEmoji
-              ? Center(
-                  child: Text(
-                    category.emoji,
-                    style: const TextStyle(fontSize: 20),
-                  ),
-                )
-              : Icon(
-                  categoryIcon,
-                  color: isSelected ? accent : AppColors.textSecondary,
-                  size: 21,
-                ),
-        ),
-        minVerticalPadding: 8,
-        horizontalTitleGap: 10,
-        minLeadingWidth: 0,
-        dense: false,
-        visualDensity: const VisualDensity(vertical: -1),
+    );
+
+    return Material(
+      color: isSelected ? accent.withValues(alpha: 0.08) : AppColors.surface,
+      shape: shape,
+      child: InkWell(
         onTap: onTap,
-        trailing: isSelected
-            ? Icon(Icons.check_circle_rounded, color: accent, size: 22)
-            : Icon(
-                category.subcategories.isNotEmpty
-                    ? Icons.arrow_forward_ios_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                color: AppColors.textMuted,
-                size: category.subcategories.isNotEmpty ? 16 : 20,
+        customBorder: shape,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: [
+              AppIconTile(
+                color: isSelected
+                    ? accent.withValues(alpha: 0.16)
+                    : AppColors.fill,
+                size: 36,
+                child: hasEmoji
+                    ? Text(category.emoji, style: const TextStyle(fontSize: 17))
+                    : Icon(
+                        categoryIcon,
+                        color: isSelected ? accent : AppColors.textSecondary,
+                        size: 19,
+                      ),
               ),
-        subtitle: Text(
-          isSubcategorySelected
-              ? selectedSubcategory!
-              : category.subcategories.isNotEmpty
-              ? '${category.subcategories.length} subcategories'
-              : 'No subcategories',
-          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
-        ),
-        title: Text(
-          category.name,
-          style: GoogleFonts.inter(
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      category.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.body(
+                        color: AppColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      isSubcategorySelected
+                          ? selectedSubcategory!
+                          : count == 0
+                          ? 'No items'
+                          : '$count item${count == 1 ? '' : 's'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.body(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (isSelected)
+                Icon(Icons.check_circle_rounded, color: accent, size: 18),
+            ],
           ),
         ),
       ),
@@ -273,7 +256,7 @@ class _SubcategorySheet extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       child: SafeArea(
         top: false,
@@ -297,7 +280,7 @@ class _SubcategorySheet extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.12),
+                      color: AppColors.fill,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
@@ -319,7 +302,7 @@ class _SubcategorySheet extends StatelessWidget {
                         Expanded(
                           child: Text(
                             category.name,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               color: AppColors.textPrimary,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -386,12 +369,12 @@ class _SubcategoryTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: isSelected ? accent.withValues(alpha: 0.12) : AppColors.background,
+        color: isSelected ? accent.withValues(alpha: 0.08) : AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isSelected
               ? accent.withValues(alpha: 0.35)
-              : AppColors.surfaceVariant.withValues(alpha: 0.45),
+              : AppColors.outline,
         ),
       ),
       child: ListTile(
@@ -400,7 +383,7 @@ class _SubcategoryTile extends StatelessWidget {
           color: isSelected ? accent : AppColors.textSecondary,
           size: 20,
         ),
-        title: Text(title, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+        title: Text(title, style: GoogleFonts.commissioner(fontWeight: FontWeight.w600)),
         trailing: isSelected
             ? Icon(Icons.check_circle_rounded, color: accent, size: 21)
             : null,

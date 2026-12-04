@@ -15,10 +15,7 @@ class TermsOfServiceScreen extends StatelessWidget {
           onTap: () => Navigator.pop(context),
           child: Container(
             margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
             child: Icon(
               Icons.arrow_back_rounded,
               color: AppColors.textPrimary,
@@ -27,7 +24,7 @@ class TermsOfServiceScreen extends StatelessWidget {
         ),
         title: Text(
           'Terms of Service',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -107,17 +104,13 @@ class TermsOfServiceScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(
                       color: AppColors.surfaceVariant,
                       width: 1,
-                    ),
-                  ),
+                    ),),
                   child: Text(
                     'Last updated: ${DateTime.now().toString().split(' ')[0]}',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textMuted,
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
@@ -136,24 +129,13 @@ class TermsOfServiceScreen extends StatelessWidget {
   Widget _buildSection(String title, String content) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceVariant, width: 1),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.surfaceVariant, width: 1),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -162,7 +144,7 @@ class TermsOfServiceScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             content,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               color: AppColors.textSecondary,
               fontSize: 14,
               height: 1.6,

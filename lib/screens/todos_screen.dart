@@ -62,10 +62,7 @@ class _TodosScreenState extends State<TodosScreen> {
           onTap: () => context.pop(),
           child: Container(
             margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
             child: Icon(
               Icons.arrow_back_rounded,
               color: AppColors.textPrimary,
@@ -77,21 +74,19 @@ class _TodosScreenState extends State<TodosScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryLight],
-                ),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.checklist_rounded,
-                color: Colors.white,
+                color: AppColors.onPrimary,
                 size: 18,
               ),
             ),
             const SizedBox(width: 10),
             Text(
               'Todos',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 color: AppColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -163,14 +158,7 @@ class _TodosScreenState extends State<TodosScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: 0.15),
-            color.withValues(alpha: 0.05),
-          ],
-        ),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
       ),
@@ -190,7 +178,7 @@ class _TodosScreenState extends State<TodosScreen> {
               const Spacer(),
               Text(
                 '$count',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: color,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -201,7 +189,7 @@ class _TodosScreenState extends State<TodosScreen> {
           const SizedBox(height: 8),
           Text(
             title,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -216,11 +204,7 @@ class _TodosScreenState extends State<TodosScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.surfaceVariant, width: 1),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.surfaceVariant, width: 1),),
       child: Row(
         children: [
           GestureDetector(
@@ -228,12 +212,7 @@ class _TodosScreenState extends State<TodosScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primary.withValues(alpha: 0.15),
-                    AppColors.primaryLight.withValues(alpha: 0.1),
-                  ],
-                ),
+                color: AppColors.primary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: AppColors.primary.withValues(alpha: 0.3),
@@ -243,7 +222,7 @@ class _TodosScreenState extends State<TodosScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.calendar_today_rounded,
                     color: AppColors.primary,
                     size: 18,
@@ -251,7 +230,7 @@ class _TodosScreenState extends State<TodosScreen> {
                   const SizedBox(width: 8),
                   Text(
                     DateFormat('MMM dd, yyyy').format(_selectedDate),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.primary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -292,7 +271,7 @@ class _TodosScreenState extends State<TodosScreen> {
                   ),
                   child: Text(
                     'Today',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.primary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -343,9 +322,9 @@ class _TodosScreenState extends State<TodosScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
               primary: AppColors.primary,
-              onPrimary: Colors.white,
+              onPrimary: AppColors.onPrimary,
               surface: AppColors.surface,
               onSurface: AppColors.textPrimary,
             ),
@@ -368,18 +347,14 @@ class _TodosScreenState extends State<TodosScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(
           color: todo.isDone
               ? AppColors.income.withValues(alpha: 0.3)
               : (isPast
                     ? AppColors.expense.withValues(alpha: 0.3)
                     : AppColors.surfaceVariant),
           width: 1,
-        ),
-      ),
+        ),),
       child: Row(
         children: [
           // Checkbox
@@ -404,9 +379,9 @@ class _TodosScreenState extends State<TodosScreen> {
                 ),
               ),
               child: todo.isDone
-                  ? const Icon(
+                  ? Icon(
                       Icons.check_rounded,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       size: 16,
                     )
                   : null,
@@ -420,7 +395,7 @@ class _TodosScreenState extends State<TodosScreen> {
               children: [
                 Text(
                   todo.title,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     color: todo.isDone
                         ? AppColors.textMuted
                         : AppColors.textPrimary,
@@ -434,7 +409,7 @@ class _TodosScreenState extends State<TodosScreen> {
                   const SizedBox(height: 4),
                   Text(
                     todo.description!,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -454,7 +429,7 @@ class _TodosScreenState extends State<TodosScreen> {
                       const SizedBox(width: 4),
                       Text(
                         'Rescheduled from ${DateFormat('MMM dd').format(todo.originalScheduledDate!)}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           color: AppColors.expense,
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -500,7 +475,7 @@ class _TodosScreenState extends State<TodosScreen> {
                       const SizedBox(width: 12),
                       Text(
                         'Reschedule',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           color: AppColors.textPrimary,
                           fontSize: 14,
                         ),
@@ -514,13 +489,13 @@ class _TodosScreenState extends State<TodosScreen> {
                   children: [
                     Icon(
                       Icons.edit_rounded,
-                      color: AppColors.secondary,
+                      color: AppColors.primary,
                       size: 18,
                     ),
                     const SizedBox(width: 12),
                     Text(
                       'Edit',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         color: AppColors.textPrimary,
                         fontSize: 14,
                       ),
@@ -540,7 +515,7 @@ class _TodosScreenState extends State<TodosScreen> {
                     const SizedBox(width: 12),
                     Text(
                       'Delete',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         color: AppColors.expense,
                         fontSize: 14,
                       ),
@@ -569,7 +544,7 @@ class _TodosScreenState extends State<TodosScreen> {
                 color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.schedule_rounded,
                 color: AppColors.primary,
                 size: 20,
@@ -578,7 +553,7 @@ class _TodosScreenState extends State<TodosScreen> {
             const SizedBox(width: 12),
             Text(
               'Reschedule Task',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
@@ -587,14 +562,14 @@ class _TodosScreenState extends State<TodosScreen> {
         ),
         content: Text(
           'Select a new date for "${todo.title}"',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
+          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+              style: GoogleFonts.commissioner(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -607,9 +582,9 @@ class _TodosScreenState extends State<TodosScreen> {
                 builder: (context, child) {
                   return Theme(
                     data: Theme.of(context).copyWith(
-                      colorScheme: ColorScheme.dark(
+                      colorScheme: Theme.of(context).colorScheme.copyWith(
                         primary: AppColors.primary,
-                        onPrimary: Colors.white,
+                        onPrimary: AppColors.onPrimary,
                         surface: AppColors.surface,
                         onSurface: AppColors.textPrimary,
                       ),
@@ -632,7 +607,7 @@ class _TodosScreenState extends State<TodosScreen> {
                   SnackBar(
                     content: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.check_circle_rounded,
                           color: AppColors.income,
                           size: 18,
@@ -640,7 +615,7 @@ class _TodosScreenState extends State<TodosScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Task rescheduled to ${DateFormat('MMM dd, yyyy').format(picked)}',
-                          style: GoogleFonts.inter(),
+                          style: GoogleFonts.commissioner(),
                         ),
                       ],
                     ),
@@ -651,7 +626,7 @@ class _TodosScreenState extends State<TodosScreen> {
             },
             child: Text(
               'Select Date',
-              style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+              style: GoogleFonts.commissioner(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -673,7 +648,7 @@ class _TodosScreenState extends State<TodosScreen> {
                 color: AppColors.expense.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.delete_rounded,
                 color: AppColors.expense,
                 size: 20,
@@ -682,7 +657,7 @@ class _TodosScreenState extends State<TodosScreen> {
             const SizedBox(width: 12),
             Text(
               'Delete Task',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
@@ -691,14 +666,14 @@ class _TodosScreenState extends State<TodosScreen> {
         ),
         content: Text(
           'Are you sure you want to delete "${todo.title}"?',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
+          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+              style: GoogleFonts.commissioner(color: AppColors.textMuted),
             ),
           ),
           GestureDetector(
@@ -710,13 +685,13 @@ class _TodosScreenState extends State<TodosScreen> {
                 SnackBar(
                   content: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_rounded,
                         color: AppColors.income,
                         size: 18,
                       ),
                       const SizedBox(width: 10),
-                      Text('Task deleted', style: GoogleFonts.inter()),
+                      Text('Task deleted', style: GoogleFonts.commissioner()),
                     ],
                   ),
                   backgroundColor: AppColors.surface,
@@ -731,7 +706,7 @@ class _TodosScreenState extends State<TodosScreen> {
               ),
               child: Text(
                 'Delete',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.expense,
                   fontWeight: FontWeight.w600,
                 ),
@@ -754,7 +729,7 @@ class _TodosScreenState extends State<TodosScreen> {
               color: AppColors.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.checklist_outlined,
               size: 56,
               color: AppColors.primary,
@@ -763,7 +738,7 @@ class _TodosScreenState extends State<TodosScreen> {
           const SizedBox(height: 24),
           Text(
             'No tasks for this date',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -772,7 +747,7 @@ class _TodosScreenState extends State<TodosScreen> {
           const SizedBox(height: 8),
           Text(
             'Tap + to add a new task',
-            style: GoogleFonts.inter(fontSize: 14, color: AppColors.textMuted),
+            style: GoogleFonts.commissioner(fontSize: 14, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -791,19 +766,10 @@ class _TodosScreenState extends State<TodosScreen> {
         width: 60,
         height: 60,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.primary, AppColors.primaryLight],
-          ),
+          color: AppColors.primary,
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
-        child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
+        child: Icon(Icons.add_rounded, color: AppColors.onPrimary, size: 26),
       ),
     );
   }

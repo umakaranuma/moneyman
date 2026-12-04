@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
-/// Transfer-specific: From Account & To Account. Clean card, no gradients.
+/// Transfer-specific: From Account & To Account.
 class TransferSection extends StatelessWidget {
   final String? fromAccount;
   final String? toAccount;
@@ -20,76 +20,53 @@ class TransferSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(14),
+      decoration: appCardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          ..._field(
             'From Account',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: AppColors.textMuted,
-            ),
+            'Enter from account',
+            fromAccount,
+            onFromChanged,
           ),
-          const SizedBox(height: 8),
-          TextFormField(
-            initialValue: fromAccount,
-            onChanged: onFromChanged,
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              color: AppColors.textPrimary,
-            ),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: 'Enter from account',
-              hintStyle: GoogleFonts.inter(
-                fontSize: 16,
-                color: AppColors.textMuted,
-              ),
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'To Account',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: AppColors.textMuted,
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextFormField(
-            initialValue: toAccount,
-            onChanged: onToChanged,
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              color: AppColors.textPrimary,
-            ),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: 'Enter to account',
-              hintStyle: GoogleFonts.inter(
-                fontSize: 16,
-                color: AppColors.textMuted,
-              ),
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
+          const SizedBox(height: 14),
+          ..._field('To Account', 'Enter to account', toAccount, onToChanged),
         ],
       ),
     );
+  }
+
+  List<Widget> _field(
+    String label,
+    String hint,
+    String? value,
+    ValueChanged<String> onChanged,
+  ) {
+    return [
+      Text(
+        label,
+        style: AppFonts.body(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      const SizedBox(height: 6),
+      TextFormField(
+        initialValue: value,
+        onChanged: onChanged,
+        style: AppFonts.body(fontSize: 14, color: AppColors.textPrimary),
+        decoration: InputDecoration(
+          hintText: hint,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
+        ),
+      ),
+    ];
   }
 }

@@ -636,7 +636,7 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(width: 8),
           Text(
             headerText,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -684,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
@@ -805,7 +805,7 @@ class _HomeScreenState extends State<HomeScreen>
                         color: AppColors.income.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.bookmark_rounded,
                         color: AppColors.income,
                         size: 24,
@@ -818,7 +818,7 @@ class _HomeScreenState extends State<HomeScreen>
                         children: [
                           Text(
                             'Bookmarked Transactions',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
@@ -827,7 +827,7 @@ class _HomeScreenState extends State<HomeScreen>
                           const SizedBox(height: 4),
                           Text(
                             '${bookmarkedTransactions.length} ${bookmarkedTransactions.length == 1 ? 'transaction' : 'transactions'}',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               fontSize: 13,
                               color: AppColors.textMuted,
                             ),
@@ -875,7 +875,7 @@ class _HomeScreenState extends State<HomeScreen>
                         const SizedBox(height: 16),
                         Text(
                           'No bookmarked transactions',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textMuted,
@@ -884,7 +884,7 @@ class _HomeScreenState extends State<HomeScreen>
                         const SizedBox(height: 8),
                         Text(
                           'Tap the bookmark icon on any transaction to save it',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 13,
                             color: AppColors.textMuted,
                           ),
@@ -958,11 +958,11 @@ class _HomeScreenState extends State<HomeScreen>
         dividerColor: Colors.transparent,
         labelColor: Colors.white,
         unselectedLabelColor: AppColors.textMuted,
-        labelStyle: GoogleFonts.inter(
+        labelStyle: GoogleFonts.commissioner(
           fontWeight: FontWeight.w600,
           fontSize: 12,
         ),
-        unselectedLabelStyle: GoogleFonts.inter(
+        unselectedLabelStyle: GoogleFonts.commissioner(
           fontWeight: FontWeight.w400,
           fontSize: 10,
         ),
@@ -1197,7 +1197,7 @@ class _HomeScreenState extends State<HomeScreen>
             width: 120,
             child: Text(
               '$startStr  ~  $endStr',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 13,
                 color: isHighlighted
                     ? AppColors.primary
@@ -1209,7 +1209,7 @@ class _HomeScreenState extends State<HomeScreen>
           Expanded(
             child: Text(
               Helpers.formatCurrency(week['income']),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 13,
                 color: AppColors.income,
                 fontWeight: FontWeight.w500,
@@ -1223,7 +1223,7 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Text(
                   Helpers.formatCurrency(week['expense']),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 13,
                     color: AppColors.expense,
                     fontWeight: FontWeight.w500,
@@ -1231,7 +1231,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 Text(
                   Helpers.formatCurrency(week['total']),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 10,
                     color: week['total'] >= 0
                         ? AppColors.textSecondary
@@ -1304,7 +1304,7 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -1313,7 +1313,7 @@ class _HomeScreenState extends State<HomeScreen>
                 if (dateRange.isNotEmpty)
                   Text(
                     dateRange,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 10,
                       color: AppColors.textMuted,
                     ),
@@ -1324,7 +1324,7 @@ class _HomeScreenState extends State<HomeScreen>
           Expanded(
             child: Text(
               Helpers.formatCurrency(income),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 13,
                 color: AppColors.income,
                 fontWeight: FontWeight.w500,
@@ -1338,7 +1338,7 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Text(
                   Helpers.formatCurrency(expense),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 13,
                     color: AppColors.expense,
                     fontWeight: FontWeight.w500,
@@ -1346,7 +1346,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 Text(
                   Helpers.formatCurrency(total),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 10,
                     color: total >= 0
                         ? AppColors.textSecondary
@@ -1448,7 +1448,7 @@ class _HomeScreenState extends State<HomeScreen>
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: [
                                 AppColors.primary,
                                 AppColors.primaryLight,
@@ -1465,7 +1465,7 @@ class _HomeScreenState extends State<HomeScreen>
                         const SizedBox(width: 12),
                         Text(
                           'Accounts',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
@@ -1484,7 +1484,7 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       child: Text(
                         dateRangeStr,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           fontSize: 11,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w500,
@@ -1576,7 +1576,7 @@ class _HomeScreenState extends State<HomeScreen>
                           const SizedBox(height: 12),
                           Text(
                             'Export data as',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
@@ -1654,7 +1654,7 @@ class _HomeScreenState extends State<HomeScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.table_chart_rounded,
                     color: AppColors.income,
                     size: 22,
@@ -1662,7 +1662,7 @@ class _HomeScreenState extends State<HomeScreen>
                   const SizedBox(width: 10),
                   Text(
                     'Export data',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 14,
                       color: AppColors.income,
                       fontWeight: FontWeight.w600,
@@ -1714,7 +1714,7 @@ class _HomeScreenState extends State<HomeScreen>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [AppColors.primary, AppColors.secondary],
                   ),
                   borderRadius: BorderRadius.circular(12),
@@ -1732,7 +1732,7 @@ class _HomeScreenState extends State<HomeScreen>
                 children: [
                   Text(
                     'Budget',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -1743,7 +1743,7 @@ class _HomeScreenState extends State<HomeScreen>
                       overCount > 0
                           ? '${budgetsForMonth.length} set · $overCount over'
                           : '${budgetsForMonth.length} set for this month',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 11,
                         color: AppColors.textMuted,
                       ),
@@ -1761,13 +1761,13 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Text(
                   'Budget Setting',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 13,
                     color: AppColors.primary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.primary,
                   size: 20,
@@ -1793,7 +1793,7 @@ class _HomeScreenState extends State<HomeScreen>
           children: [
             Text(
               label,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 14,
                 color: AppColors.textPrimary,
               ),
@@ -1801,7 +1801,7 @@ class _HomeScreenState extends State<HomeScreen>
             const SizedBox(width: 4),
             Text(
               sublabel,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 11,
                 color: AppColors.textMuted,
               ),
@@ -1818,7 +1818,7 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           child: Text(
             value,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: isPercentage ? AppColors.primary : AppColors.textPrimary,
@@ -1849,7 +1849,7 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: 24),
           Text(
             'No transactions yet',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -1858,7 +1858,7 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: 8),
           Text(
             'Tap + to add your first transaction',
-            style: GoogleFonts.inter(fontSize: 14, color: AppColors.textMuted),
+            style: GoogleFonts.commissioner(fontSize: 14, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -1957,7 +1957,7 @@ class _HomeScreenState extends State<HomeScreen>
                 child: Center(
                   child: Text(
                     day,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 13,
                       color: isWeekend
                           ? AppColors.secondary
@@ -2129,7 +2129,7 @@ class _HomeScreenState extends State<HomeScreen>
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [AppColors.primary, AppColors.primaryLight],
                         ),
                         borderRadius: BorderRadius.circular(12),
@@ -2147,7 +2147,7 @@ class _HomeScreenState extends State<HomeScreen>
                         children: [
                           Text(
                             DateFormat('EEEE, MMMM dd, yyyy').format(date),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
@@ -2165,7 +2165,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     Container(
                                       width: 8,
                                       height: 8,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         color: AppColors.income,
                                         shape: BoxShape.circle,
                                       ),
@@ -2173,7 +2173,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     const SizedBox(width: 4),
                                     Text(
                                       Helpers.formatCurrency(dayIncome),
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.commissioner(
                                         fontSize: 11,
                                         color: AppColors.income,
                                         fontWeight: FontWeight.w500,
@@ -2188,7 +2188,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     Container(
                                       width: 8,
                                       height: 8,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         color: AppColors.expense,
                                         shape: BoxShape.circle,
                                       ),
@@ -2196,7 +2196,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     const SizedBox(width: 4),
                                     Text(
                                       Helpers.formatCurrency(dayExpense),
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.commissioner(
                                         fontSize: 11,
                                         color: AppColors.expense,
                                         fontWeight: FontWeight.w500,
@@ -2211,7 +2211,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     Container(
                                       width: 8,
                                       height: 8,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         color: AppColors.transfer,
                                         shape: BoxShape.circle,
                                       ),
@@ -2219,7 +2219,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     const SizedBox(width: 4),
                                     Text(
                                       Helpers.formatCurrency(dayTransfer),
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.commissioner(
                                         fontSize: 11,
                                         color: AppColors.transfer,
                                         fontWeight: FontWeight.w500,
@@ -2289,7 +2289,7 @@ class _HomeScreenState extends State<HomeScreen>
       child: Container(
         decoration: BoxDecoration(
           gradient: isSelected
-              ? const LinearGradient(
+              ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [AppColors.primary, AppColors.primaryLight],
@@ -2333,7 +2333,7 @@ class _HomeScreenState extends State<HomeScreen>
               // Day number
               Text(
                 '$day',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 12,
                   fontWeight: isToday || isSelected
                       ? FontWeight.w700
@@ -2355,7 +2355,7 @@ class _HomeScreenState extends State<HomeScreen>
                     padding: const EdgeInsets.only(bottom: 1),
                     child: Text(
                       formatter.format(income),
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 7.5,
                         fontWeight: FontWeight.w500,
                         color: isSelected
@@ -2372,7 +2372,7 @@ class _HomeScreenState extends State<HomeScreen>
                     padding: const EdgeInsets.only(bottom: 1),
                     child: Text(
                       formatter.format(expense),
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 7.5,
                         fontWeight: FontWeight.w500,
                         color: isSelected
@@ -2387,7 +2387,7 @@ class _HomeScreenState extends State<HomeScreen>
                 if (transfer > 0)
                   Text(
                     formatter.format(transfer),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 7.5,
                       fontWeight: FontWeight.w500,
                       color: isSelected
@@ -2453,7 +2453,7 @@ class _HomeScreenState extends State<HomeScreen>
                   children: [
                     Text(
                       '$dayNumber $dayName $dateStr',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -2469,7 +2469,7 @@ class _HomeScreenState extends State<HomeScreen>
                       : dayIncome > 0
                       ? Helpers.formatCurrency(dayIncome)
                       : Helpers.formatCurrency(0),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: dayExpense > 0
@@ -2568,7 +2568,7 @@ class _HomeScreenState extends State<HomeScreen>
                   // Category name (e.g., "Food snacks", "Vehicle Fuel")
                   Text(
                     transaction.category ?? 'Other',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 12,
                       color: AppColors.textMuted,
                       fontWeight: FontWeight.w500,
@@ -2578,7 +2578,7 @@ class _HomeScreenState extends State<HomeScreen>
                   // Description (title)
                   Text(
                     transaction.title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 13,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w400,
@@ -2588,7 +2588,7 @@ class _HomeScreenState extends State<HomeScreen>
                   // Account type
                   Text(
                     accountLabel,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 11,
                       color: AppColors.textMuted,
                     ),
@@ -2600,7 +2600,7 @@ class _HomeScreenState extends State<HomeScreen>
             // Amount
             Text(
               Helpers.formatCurrency(transaction.amount),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: transaction.type == TransactionType.income
@@ -2680,7 +2680,7 @@ class _HomeScreenState extends State<HomeScreen>
                 children: [
                   Text(
                     transaction.title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 14,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w500,
@@ -2691,7 +2691,7 @@ class _HomeScreenState extends State<HomeScreen>
                     children: [
                       Text(
                         transaction.category ?? 'Other',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           fontSize: 11,
                           color: AppColors.textMuted,
                         ),
@@ -2699,7 +2699,7 @@ class _HomeScreenState extends State<HomeScreen>
                       if (subcategory.isNotEmpty) ...[
                         Text(
                           ' • $subcategory',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 11,
                             color: AppColors.textMuted,
                           ),
@@ -2712,7 +2712,7 @@ class _HomeScreenState extends State<HomeScreen>
             ),
             Text(
               Helpers.formatCurrency(transaction.amount),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: transaction.type == TransactionType.income
@@ -2853,10 +2853,10 @@ class _SearchScreenState extends State<_SearchScreen> {
           controller: _controller,
           autofocus: true,
           textInputAction: TextInputAction.search,
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
+          style: GoogleFonts.commissioner(color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'Search by title, category, or note...',
-            hintStyle: GoogleFonts.inter(color: AppColors.textMuted),
+            hintStyle: GoogleFonts.commissioner(color: AppColors.textMuted),
             prefixIcon: Icon(Icons.search_rounded, color: AppColors.textMuted),
             suffixIcon: _controller.text.isNotEmpty
                 ? IconButton(
@@ -2898,7 +2898,7 @@ class _SearchScreenState extends State<_SearchScreen> {
                 _query.isEmpty
                     ? 'No transactions available'
                     : 'No results found',
-                style: GoogleFonts.inter(color: AppColors.textMuted),
+                style: GoogleFonts.commissioner(color: AppColors.textMuted),
               ),
             )
           : ListView.separated(
@@ -2931,7 +2931,7 @@ class _SearchScreenState extends State<_SearchScreen> {
                   ),
                   title: Text(
                     transaction.title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
@@ -2939,14 +2939,14 @@ class _SearchScreenState extends State<_SearchScreen> {
                   ),
                   subtitle: Text(
                     transaction.category ?? 'Other',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textMuted,
                       fontSize: 11,
                     ),
                   ),
                   trailing: Text(
                     Helpers.formatCurrency(transaction.amount),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: typeColor,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,

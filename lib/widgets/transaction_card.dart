@@ -117,7 +117,7 @@ class TransactionCard extends StatelessWidget {
                 children: [
                   Text(
                     transaction.title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 14,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
@@ -134,7 +134,7 @@ class TransactionCard extends StatelessWidget {
                         ),
                         child: Text(
                           transaction.category ?? 'Other',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 10,
                             color: _typeColor,
                             fontWeight: FontWeight.w500,
@@ -146,7 +146,7 @@ class TransactionCard extends StatelessWidget {
                         transaction.type == TransactionType.transfer
                             ? '${transaction.fromAccount} → ${transaction.toAccount}'
                             : _getAccountTypeLabel(transaction.accountType),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           fontSize: 11,
                           color: AppColors.textMuted,
                         ),
@@ -167,7 +167,7 @@ class TransactionCard extends StatelessWidget {
                     color: AppColors.expense.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.delete_outline_rounded,
                     color: AppColors.expense,
                     size: 18,
@@ -183,7 +183,7 @@ class TransactionCard extends StatelessWidget {
               children: [
                 Text(
                   '$prefix${Helpers.formatCurrency(transaction.amount, symbol: "")}',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: _typeColor,
@@ -191,7 +191,7 @@ class TransactionCard extends StatelessWidget {
                 ),
                 Text(
                   DateFormat('MMM dd').format(transaction.date),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 10,
                     color: AppColors.textMuted,
                   ),

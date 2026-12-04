@@ -51,7 +51,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         title: Text(
           'Settings',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             fontSize: 26,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
@@ -205,7 +205,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.only(left: 8, bottom: 6),
       child: Text(
         title.toUpperCase(),
-        style: GoogleFonts.inter(
+        style: GoogleFonts.commissioner(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: AppColors.textMuted,
@@ -243,7 +243,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
@@ -253,7 +253,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 12,
                         color: AppColors.textMuted,
                       ),
@@ -309,7 +309,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 (lang) => ListTile(
                   title: Text(
                     lang,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontWeight:
                           _language == lang ? FontWeight.w600 : FontWeight.w400,
                       color: AppColors.textPrimary,
@@ -366,7 +366,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     (currency) => ListTile(
                       title: Text(
                         currency.displayLabel,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           fontWeight: _defaultCurrency == currency
                               ? FontWeight.w600
                               : FontWeight.w400,

@@ -133,7 +133,7 @@ class _GraphsView extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).padding.bottom + 88,
+                  bottom: MediaQuery.of(context).padding.bottom + 24,
                 ),
                 child: Column(
                   children: [
@@ -254,13 +254,13 @@ class _AnalyticsTabContent extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).padding.bottom + 88,
+        bottom: MediaQuery.of(context).padding.bottom + 24,
       ),
       child: Column(
         children: [
-          const SizedBox(height: 20),
+          const SizedBox(height: 8),
           PieChartCard(total: total, sections: sections, isIncome: isIncome),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
           _buildCategoryBreakdownHeader(),
           const SizedBox(height: 12),
           ...sortedEntries.asMap().entries.map((e) {
@@ -289,7 +289,7 @@ class _AnalyticsTabContent extends StatelessWidget {
 
   Widget _buildCategoryBreakdownHeader() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           Icon(

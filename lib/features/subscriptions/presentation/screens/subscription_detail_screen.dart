@@ -197,8 +197,8 @@ class SubscriptionDetailScreen extends StatelessWidget {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  foregroundColor: const Color(0xFFEF4444),
-                  side: const BorderSide(color: Color(0xFFEF4444)),
+                  foregroundColor: AppColors.expense,
+                  side: BorderSide(color: AppColors.expense),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(kControlRadius),
                   ),

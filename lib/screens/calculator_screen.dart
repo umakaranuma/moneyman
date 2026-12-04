@@ -126,17 +126,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     },
                     child: Container(
                       padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.2),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
+                      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
                       child: Icon(
                         Icons.arrow_back_rounded,
                         color: AppColors.textPrimary,
@@ -147,7 +137,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   const SizedBox(width: 16),
                   Text(
                     'Calculator',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textPrimary,
                       fontSize: 24,
                       fontWeight: FontWeight.w500,
@@ -165,33 +155,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 width: double.infinity,
                 margin: const EdgeInsets.all(20),
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.surface,
-                      AppColors.surfaceVariant.withValues(alpha: 0.6),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      blurRadius: 30,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                  border: Border.all(
-                    color: AppColors.surfaceVariant.withValues(alpha: 0.3),
+                decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
+                    color: AppColors.outline,
                     width: 1,
-                  ),
-                ),
+                  ),),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -208,7 +175,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           ),
                           child: Text(
                             '$_result $_operation',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               color: AppColors.primary,
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
@@ -222,7 +189,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       alignment: Alignment.centerRight,
                       child: Text(
                        Helpers.formatCurrency(double.tryParse(_display) ?? 0),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                           color: AppColors.textPrimary,
                           fontSize: 64,
                           fontWeight: FontWeight.w400,
@@ -249,13 +216,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(32),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: 20,
-                      offset: const Offset(0, -4),
-                    ),
-                  ],
                 ),
                 child: Column(
                   children: [
@@ -387,84 +347,31 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         // ignore: deprecated_member_use
         transform: Matrix4.identity()..scale(isPressed ? 0.95 : 1.0),
         decoration: BoxDecoration(
-          gradient: isEquals
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.primary,
-                    AppColors.primaryLight,
-                  ],
-                )
-              : isOperator && !isEquals
-                  ? LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.surfaceVariant,
-                        AppColors.surfaceVariant.withValues(alpha: 0.8),
-                      ],
-                    )
-                  : null,
-          color: isEquals || isOperator
-              ? null
-              : AppColors.surfaceVariant.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(20),
-          border: isEquals
-              ? null
-              : Border.all(
-                  color: isOperator
-                      ? AppColors.primary.withValues(alpha: 0.2)
-                      : AppColors.surfaceVariant.withValues(alpha: 0.3),
-                  width: 1.5,
-                ),
-          boxShadow: isEquals
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.4),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                    spreadRadius: 0,
-                  ),
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : isPressed
-                  ? [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ]
-                  : [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                      if (isOperator)
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          blurRadius: 12,
-                          offset: const Offset(0, 0),
-                        ),
-                    ],
+          color: isEquals
+              ? AppColors.primary
+              : isOperator
+              ? AppColors.fill
+              : AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isEquals
+                ? AppColors.primary
+                : isPressed
+                ? AppColors.primary.withValues(alpha: 0.5)
+                : AppColors.outline,
+          ),
         ),
         child: Center(
           child: Text(
             text,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               color: isEquals
-                  ? Colors.white
+                  ? AppColors.onPrimary
                   : isOperator
                       ? AppColors.primary
                       : textColor,
               fontSize: 28,
-              fontWeight: isEquals ? FontWeight.w500 : FontWeight.w400,
+              fontWeight: isEquals ? FontWeight.w700 : FontWeight.w500,
               letterSpacing: -0.5,
             ),
           ),

@@ -53,7 +53,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         ),
         title: Text(
           'Security',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -89,7 +89,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: [AppColors.secondary, AppColors.primary],
                           ),
                           borderRadius: BorderRadius.circular(12),
@@ -107,7 +107,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                           children: [
                             Text(
                               'Protect Your Data',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.commissioner(
                                 color: AppColors.textPrimary,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
@@ -116,7 +116,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                             const SizedBox(height: 4),
                             Text(
                               'Secure your financial information',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.commissioner(
                                 color: AppColors.textMuted,
                                 fontSize: 12,
                               ),
@@ -267,7 +267,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.commissioner(
         color: AppColors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -331,7 +331,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: titleColor ?? AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
@@ -341,7 +341,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         color: AppColors.textMuted,
                         fontSize: 12,
                       ),
@@ -379,18 +379,18 @@ class _SecurityScreenState extends State<SecurityScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           'Set PIN',
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
+          style: GoogleFonts.commissioner(color: AppColors.textPrimary),
         ),
         content: Text(
           'Enter a 4-digit PIN to secure your app',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
+          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+              style: GoogleFonts.commissioner(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -407,7 +407,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 SnackBar(
                   content: Text(
                     'PIN set successfully',
-                    style: GoogleFonts.inter(),
+                    style: GoogleFonts.commissioner(),
                   ),
                 ),
               );
@@ -426,7 +426,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           'Auto Lock Timeout',
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
+          style: GoogleFonts.commissioner(color: AppColors.textPrimary),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -435,7 +435,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 (minutes) => RadioListTile<int>(
                   title: Text(
                     '$minutes ${minutes == 1 ? 'minute' : 'minutes'}',
-                    style: GoogleFonts.inter(color: AppColors.textPrimary),
+                    style: GoogleFonts.commissioner(color: AppColors.textPrimary),
                   ),
                   value: minutes,
                   groupValue: _autoLockMinutes,
@@ -461,18 +461,18 @@ class _SecurityScreenState extends State<SecurityScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           'Clear All Data',
-          style: GoogleFonts.inter(color: AppColors.error),
+          style: GoogleFonts.commissioner(color: AppColors.error),
         ),
         content: Text(
           'This will permanently delete all your transactions, categories, and settings. This action cannot be undone.',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
+          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+              style: GoogleFonts.commissioner(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -480,7 +480,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('All data cleared', style: GoogleFonts.inter()),
+                  content: Text('All data cleared', style: GoogleFonts.commissioner()),
                   backgroundColor: AppColors.error,
                 ),
               );

@@ -45,7 +45,7 @@ class _AddEditCategoryScreenState extends State<AddEditCategoryScreen> {
       _showConvertToSubcategoryDialog(categoryName);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Please enter a category name first'),
           backgroundColor: AppColors.error,
         ),
@@ -316,7 +316,7 @@ class _AddEditCategoryScreenState extends State<AddEditCategoryScreen> {
                     onPressed: _saveCategory,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.fab,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),

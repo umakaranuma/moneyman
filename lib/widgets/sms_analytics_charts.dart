@@ -40,21 +40,10 @@ class BankBreakdownPieChart extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.3),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(
+          color: AppColors.outline,
           width: 1,
-        ),
-      ),
+        ),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -63,21 +52,19 @@ class BankBreakdownPieChart extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryLight],
-                  ),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.pie_chart_rounded,
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                   size: 18,
                 ),
               ),
               const SizedBox(width: 12),
               Text(
                 'Bank Breakdown',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -111,7 +98,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                         title: '${percentage.toStringAsFixed(1)}%',
                         color: color,
                         radius: 60,
-                        titleStyle: GoogleFonts.inter(
+                        titleStyle: GoogleFonts.commissioner(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -125,7 +112,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                   children: [
                     Text(
                       'Total',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 12,
                         color: AppColors.textMuted,
                       ),
@@ -133,7 +120,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       _formatCurrency(total),
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -170,7 +157,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                   Expanded(
                     child: Text(
                       bankName,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
@@ -179,7 +166,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                   ),
                   Text(
                     _formatCurrency(bankTotal),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -232,21 +219,10 @@ class CreditDebitTrendsChart extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.3),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(
+          color: AppColors.outline,
           width: 1,
-        ),
-      ),
+        ),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -255,24 +231,19 @@ class CreditDebitTrendsChart extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.income,
-                      AppColors.income.withValues(alpha: 0.7),
-                    ],
-                  ),
+                  color: AppColors.income,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.trending_up_rounded,
-                  color: Colors.white,
+                  color: AppColors.onAccent,
                   size: 18,
                 ),
               ),
               const SizedBox(width: 12),
               Text(
                 'Credit vs Debit Trends',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -331,7 +302,7 @@ class CreditDebitTrendsChart extends StatelessWidget {
                       getTitlesWidget: (value, meta) {
                         return Text(
                           _formatShortCurrency(value),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 10,
                             color: AppColors.textMuted,
                           ),
@@ -404,7 +375,7 @@ class CreditDebitTrendsChart extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
+          style: GoogleFonts.commissioner(fontSize: 12, color: AppColors.textMuted),
         ),
       ],
     );
@@ -431,7 +402,7 @@ class CreditDebitTrendsChart extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         label,
-        style: GoogleFonts.inter(fontSize: 10, color: AppColors.textMuted),
+        style: GoogleFonts.commissioner(fontSize: 10, color: AppColors.textMuted),
       ),
     );
   }
@@ -484,21 +455,10 @@ class BalanceOverTimeChart extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.3),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(
+          color: AppColors.outline,
           width: 1,
-        ),
-      ),
+        ),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -507,24 +467,19 @@ class BalanceOverTimeChart extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.secondary,
-                      AppColors.secondary.withValues(alpha: 0.7),
-                    ],
-                  ),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.account_balance_wallet_rounded,
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                   size: 18,
                 ),
               ),
               const SizedBox(width: 12),
               Text(
                 'Balance Over Time',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -581,7 +536,7 @@ class BalanceOverTimeChart extends StatelessWidget {
                       getTitlesWidget: (value, meta) {
                         return Text(
                           _formatShortCurrency(value),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 10,
                             color: AppColors.textMuted,
                           ),
@@ -600,14 +555,14 @@ class BalanceOverTimeChart extends StatelessWidget {
                       );
                     }).toList(),
                     isCurved: true,
-                    color: AppColors.secondary,
+                    color: AppColors.primary,
                     barWidth: 3,
                     dotData: FlDotData(
                       show: true,
                       getDotPainter: (spot, percent, barData, index) {
                         return FlDotCirclePainter(
                           radius: 4,
-                          color: AppColors.secondary,
+                          color: AppColors.primary,
                           strokeWidth: 2,
                           strokeColor: AppColors.surface,
                         );
@@ -615,7 +570,7 @@ class BalanceOverTimeChart extends StatelessWidget {
                     ),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: AppColors.secondary.withValues(alpha: 0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                     ),
                   ),
                 ],
@@ -656,7 +611,7 @@ class BalanceOverTimeChart extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         label,
-        style: GoogleFonts.inter(fontSize: 10, color: AppColors.textMuted),
+        style: GoogleFonts.commissioner(fontSize: 10, color: AppColors.textMuted),
       ),
     );
   }
@@ -698,21 +653,10 @@ class TransactionVolumeChart extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.3),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(
+          color: AppColors.outline,
           width: 1,
-        ),
-      ),
+        ),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -721,24 +665,19 @@ class TransactionVolumeChart extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.expense,
-                      AppColors.expense.withValues(alpha: 0.7),
-                    ],
-                  ),
+                  color: AppColors.expense,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.bar_chart_rounded,
-                  color: Colors.white,
+                  color: AppColors.onAccent,
                   size: 18,
                 ),
               ),
               const SizedBox(width: 12),
               Text(
                 'Transaction Volume',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -793,7 +732,7 @@ class TransactionVolumeChart extends StatelessWidget {
                       getTitlesWidget: (value, meta) {
                         return Text(
                           value.toInt().toString(),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 10,
                             color: AppColors.textMuted,
                           ),
@@ -863,7 +802,7 @@ class TransactionVolumeChart extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
+          style: GoogleFonts.commissioner(fontSize: 12, color: AppColors.textMuted),
         ),
       ],
     );
@@ -890,7 +829,7 @@ class TransactionVolumeChart extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         label,
-        style: GoogleFonts.inter(fontSize: 10, color: AppColors.textMuted),
+        style: GoogleFonts.commissioner(fontSize: 10, color: AppColors.textMuted),
       ),
     );
   }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../domain/transaction.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
-/// iOS-style detail rows: Category, Account, Date & Time. Clean, minimal.
+/// Detail rows: Category, Account, Date & Time.
 class TransactionDetailsSection extends StatelessWidget {
   final TransactionType type;
   final Color activeColor;
@@ -36,29 +36,23 @@ class TransactionDetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    return AppCard(
       child: Column(
         children: [
           if (type != TransactionType.transfer) ...[
             _DetailRow(
-              title: 'Category *',
+              title: 'Category',
+              isRequired: true,
               value: selectedCategory != null
                   ? (selectedSubcategory != null
-                      ? '$selectedCategory • $selectedSubcategory'
-                      : selectedCategory!)
+                        ? '$selectedCategory • $selectedSubcategory'
+                        : selectedCategory!)
                   : 'Select category',
-              valueColor: categoryError ? AppColors.error : null,
+              valueColor: categoryError
+                  ? AppColors.error
+                  : selectedCategory == null
+                  ? AppColors.primary
+                  : null,
               onTap: onCategoryTap,
             ),
             const _Divider(),
@@ -82,12 +76,14 @@ class TransactionDetailsSection extends StatelessWidget {
 
 class _DetailRow extends StatelessWidget {
   final String title;
+  final bool isRequired;
   final String value;
   final Color? valueColor;
   final VoidCallback onTap;
 
   const _DetailRow({
     required this.title,
+    this.isRequired = false,
     required this.value,
     this.valueColor,
     required this.onTap,
@@ -98,32 +94,42 @@ class _DetailRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
         child: Row(
           children: [
-            Text(
-              title,
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
+            Text.rich(
+              TextSpan(
+                text: title,
+                children: [
+                  if (isRequired)
+                    TextSpan(
+                      text: ' *',
+                      style: TextStyle(color: AppColors.error),
+                    ),
+                ],
+              ),
+              style: AppFonts.body(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
               ),
             ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 value,
-                style: GoogleFonts.inter(
-                  fontSize: 15,
+                style: AppFonts.body(
+                  fontSize: 13,
                   color: valueColor ?? AppColors.textSecondary,
                 ),
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
             Icon(
               Icons.chevron_right_rounded,
-              size: 20,
+              size: 18,
               color: AppColors.textMuted,
             ),
           ],
@@ -140,10 +146,9 @@ class _Divider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Divider(
       height: 1,
-      thickness: 0.5,
-      color: AppColors.surfaceVariant.withValues(alpha: 0.6),
-      indent: 20,
-      endIndent: 20,
+      color: AppColors.outline,
+      indent: 14,
+      endIndent: 14,
     );
   }
 }

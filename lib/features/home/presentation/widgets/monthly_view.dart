@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../utils/helpers.dart';
 import '../../../../models/transaction.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 
 class MonthlyView extends StatelessWidget {
   final DateTime selectedMonth;
@@ -58,14 +59,23 @@ class MonthlyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final yearly = _getYearlyData();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
       children: [
-        ...yearly.map(
-          (data) => _MonthRow(
-            data: data,
-            onWeekSelected: onWeekSelected,
+        if (yearly.isNotEmpty)
+          AppCard(
+            child: Column(
+              children: [
+                for (var i = 0; i < yearly.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: AppColors.outline),
+                  _MonthRow(
+                    key: ValueKey('${yearly[i].year}-${yearly[i].month}'),
+                    data: yearly[i],
+                    onWeekSelected: onWeekSelected,
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
       ],
     );
   }
@@ -91,14 +101,24 @@ class _MonthData {
   });
 }
 
-class _MonthRow extends StatelessWidget {
+class _MonthRow extends StatefulWidget {
   final _MonthData data;
   final void Function(DateTime weekDate) onWeekSelected;
 
   const _MonthRow({
+    super.key,
     required this.data,
     required this.onWeekSelected,
   });
+
+  @override
+  State<_MonthRow> createState() => _MonthRowState();
+}
+
+class _MonthRowState extends State<_MonthRow> {
+  bool _expanded = false;
+
+  _MonthData get data => widget.data;
 
   List<_WeekData> _getWeeklyData() {
     if (data.transactions.isEmpty) return [];
@@ -139,150 +159,149 @@ class _MonthRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final weeks = _getWeeklyData();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          dividerColor: Colors.transparent,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        tilePadding: const EdgeInsets.fromLTRB(14, 2, 10, 2),
+        onExpansionChanged: (value) => setState(() => _expanded = value),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              data.monthName,
+              style: AppFonts.body(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Bal: ${Helpers.formatCurrency(data.total)}',
+              style: AppFonts.body(fontSize: 11.5, color: AppColors.textMuted),
+            ),
+          ],
         ),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          collapsedIconColor: AppColors.textMuted,
-          iconColor: AppColors.textMuted,
-          title: Row(
-            children: [
-              SizedBox(
-                width: 80,
-                child: Text(
-                  data.monthName,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _Flow(income: data.income, expense: data.expense, fontSize: 12),
+            const SizedBox(width: 6),
+            AnimatedRotation(
+              turns: _expanded ? 0.25 : 0,
+              duration: const Duration(milliseconds: 180),
+              child: Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.textMuted,
               ),
-              Expanded(
-                child: Text(
-                  Helpers.formatCurrency(data.income),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.income,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      Helpers.formatCurrency(data.expense),
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.expense,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    Text(
-                      Helpers.formatCurrency(data.total),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: data.total >= 0
-                            ? AppColors.textSecondary
-                            : AppColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          childrenPadding:
-              const EdgeInsets.only(left: 16, right: 16, bottom: 12),
-          children: weeks.isEmpty
-              ? [
-                  Align(
+            ),
+          ],
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        children: weeks.isEmpty
+            ? [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'No transactions for this month',
-                      style: TextStyle(
+                      style: AppFonts.body(
                         fontSize: 12,
                         color: AppColors.textMuted,
                       ),
                     ),
                   ),
-                ]
-              : weeks
+                ),
+              ]
+            : weeks
                   .map(
                     (week) => Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onWeekSelected(week.weekDate),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 80,
-                              child: Text(
-                                week.label,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
+                      child: Material(
+                        color: AppColors.fill,
+                        borderRadius: BorderRadius.circular(10),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => widget.onWeekSelected(week.weekDate),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 9,
                             ),
-                            Expanded(
-                              child: Text(
-                                Helpers.formatCurrency(week.income),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.income,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    Helpers.formatCurrency(week.expense),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.expense,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        week.label,
+                                        style: AppFonts.body(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Bal: ${Helpers.formatCurrency(week.total)}',
+                                        style: AppFonts.body(
+                                          fontSize: 11,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    Helpers.formatCurrency(week.total),
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: week.total >= 0
-                                          ? AppColors.textSecondary
-                                          : AppColors.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                _Flow(
+                                  income: week.income,
+                                  expense: week.expense,
+                                  fontSize: 11.5,
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   )
                   .toList(),
-        ),
       ),
+    );
+  }
+}
+
+/// Stacked income and expense figures, right aligned.
+class _Flow extends StatelessWidget {
+  final double income;
+  final double expense;
+  final double fontSize;
+
+  const _Flow({
+    required this.income,
+    required this.expense,
+    required this.fontSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          '+ ${Helpers.formatCurrency(income)}',
+          style: AppFonts.money(fontSize: fontSize, color: AppColors.income),
+        ),
+        Text(
+          '- ${Helpers.formatCurrency(expense)}',
+          style: AppFonts.money(fontSize: fontSize, color: AppColors.expense),
+        ),
+      ],
     );
   }
 }

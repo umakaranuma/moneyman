@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/ui_kit.dart';
 import '../services/storage_service.dart';
 import '../services/sms_service.dart';
 import '../services/account_service.dart';
@@ -89,7 +90,7 @@ class _AccountsScreenState extends State<AccountsScreen>
                   pinned: true,
                   delegate: _FixedHeaderDelegate(
                     child: _buildHeader(),
-                    height: 60, // padding 12+8 + row ~40
+                    height: 56,
                   ),
                 ),
 
@@ -98,7 +99,7 @@ class _AccountsScreenState extends State<AccountsScreen>
                   pinned: true,
                   delegate: _FixedHeaderDelegate(
                     child: _buildSummaryCards(balances),
-                    height: 200,
+                    height: 184,
                   ),
                 ),
 
@@ -122,64 +123,38 @@ class _AccountsScreenState extends State<AccountsScreen>
   }
 
   Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.outline)),
+      ),
       child: Row(
         children: [
           Text(
             'Accounts',
-            style: GoogleFonts.inter(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppFonts.display(fontSize: 18, color: AppColors.textPrimary),
           ),
           const Spacer(),
-          _appleIconButton(Icons.bar_chart_rounded, () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const StatsScreen(showGraphsView: true),
-              ),
-            );
-          }),
+          AppIconButton(
+            icon: Icons.bar_chart_rounded,
+            tooltip: 'Statistics',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const StatsScreen(showGraphsView: true),
+                ),
+              );
+            },
+          ),
           const SizedBox(width: 8),
-          _appleMoreButton(),
+          AppIconButton(
+            icon: Icons.more_horiz_rounded,
+            tooltip: 'More options',
+            onTap: _showActionSheet,
+          ),
         ],
-      ),
-    );
-  }
-
-  Widget _appleIconButton(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(icon, size: 18, color: AppColors.textSecondary),
-      ),
-    );
-  }
-
-  Widget _appleMoreButton() {
-    return GestureDetector(
-      onTap: _showActionSheet,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(
-          Icons.more_horiz_rounded,
-          color: AppColors.textSecondary,
-          size: 18,
-        ),
       ),
     );
   }
@@ -197,10 +172,7 @@ class _AccountsScreenState extends State<AccountsScreen>
               children: [
                 /// Main Action Card
                 Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
                   child: Column(
                     children: [
                       _buildActionTile(
@@ -235,15 +207,12 @@ class _AccountsScreenState extends State<AccountsScreen>
                 /// Cancel Button
                 Container(
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
                   child: TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(
                       'Cancel',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primary,
@@ -271,7 +240,7 @@ class _AccountsScreenState extends State<AccountsScreen>
         child: Center(
           child: Text(
             title,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.commissioner(
               fontSize: 16,
               fontWeight: FontWeight.w500,
               color: isDestructive ? AppColors.expense : AppColors.textPrimary,
@@ -372,7 +341,7 @@ class _AccountsScreenState extends State<AccountsScreen>
           break;
         case AccountCategory.card:
         case AccountCategory.debitCard:
-          gradient = [AppColors.secondary, AppColors.primary];
+          gradient = [AppColors.primary, AppColors.primaryDark];
           icon = Icons.credit_card_rounded;
           title = category == AccountCategory.debitCard
               ? 'Debit Cards'
@@ -459,10 +428,7 @@ class _AccountsScreenState extends State<AccountsScreen>
   ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
       child: Column(
         children: [
           Padding(
@@ -471,7 +437,7 @@ class _AccountsScreenState extends State<AccountsScreen>
               children: [
                 Text(
                   'Credit Cards',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -745,42 +711,48 @@ class _AccountsScreenState extends State<AccountsScreen>
     final totalLiabilities = balances['total_liabilities'] ?? 0.0;
     final total = totalAssets - totalLiabilities;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    return Container(
+      color: AppColors.background,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        padding: const EdgeInsets.all(16),
+        decoration: appCardDecoration(),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Net Worth',
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                color: AppColors.textMuted,
+              style: AppFonts.body(fontSize: 12, color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                Helpers.formatCurrency(total),
+                style: AppFonts.money(
+                  fontSize: 24,
+                  color: total > 0
+                      ? AppColors.income
+                      : total < 0
+                      ? AppColors.expense
+                      : AppColors.textPrimary,
+                ),
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              Helpers.formatCurrency(total),
-              style: GoogleFonts.inter(
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _summaryMini('Assets', totalAssets, AppColors.income),
-                _summaryMini(
-                  'Liabilities',
-                  totalLiabilities,
-                  AppColors.expense,
+                Expanded(
+                  child: _summaryMini('Assets', totalAssets, AppColors.income),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _summaryMini(
+                    'Liabilities',
+                    totalLiabilities,
+                    AppColors.expense,
+                  ),
                 ),
               ],
             ),
@@ -791,23 +763,28 @@ class _AccountsScreenState extends State<AccountsScreen>
   }
 
   Widget _summaryMini(String label, double value, Color color) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          Helpers.formatCurrency(value),
-          style: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: color,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(AppRadius.input),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppFonts.body(fontSize: 11, color: AppColors.textMuted),
           ),
-        ),
-      ],
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              Helpers.formatCurrency(value),
+              style: AppFonts.money(fontSize: 13, color: color),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -819,10 +796,7 @@ class _AccountsScreenState extends State<AccountsScreen>
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
       child: Column(
         children: [
           Padding(
@@ -831,7 +805,7 @@ class _AccountsScreenState extends State<AccountsScreen>
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -863,7 +837,7 @@ class _AccountsScreenState extends State<AccountsScreen>
                       Expanded(
                         child: Text(
                           account.name,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
@@ -874,7 +848,7 @@ class _AccountsScreenState extends State<AccountsScreen>
                           account.balance,
                           symbol: account.currency,
                         ),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: account.balance >= 0
@@ -914,7 +888,7 @@ class _AccountsScreenState extends State<AccountsScreen>
           Expanded(
             child: Text(
               name,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -925,14 +899,14 @@ class _AccountsScreenState extends State<AccountsScreen>
             children: [
               Text(
                 'Payable',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 12,
                   color: AppColors.textMuted,
                 ),
               ),
               Text(
                 Helpers.formatCurrency(payable, symbol: currency),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -946,14 +920,14 @@ class _AccountsScreenState extends State<AccountsScreen>
             children: [
               Text(
                 'Outstanding',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 12,
                   color: AppColors.textMuted,
                 ),
               ),
               Text(
                 Helpers.formatCurrency(outstanding, symbol: currency),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -1001,7 +975,10 @@ class _FixedHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return Container(color: AppColors.background, child: child);
+    // Fill the declared extent exactly, as pinned slivers require.
+    return SizedBox.expand(
+      child: ColoredBox(color: AppColors.background, child: child),
+    );
   }
 
   @override
@@ -1044,10 +1021,7 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(18),
-              ),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -1055,7 +1029,7 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                     child: Text(
                       'Show / Hide Accounts',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -1090,14 +1064,14 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                           },
                           title: Text(
                             account.name,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               fontSize: 15,
                               color: AppColors.textPrimary,
                             ),
                           ),
                           subtitle: Text(
                             '${account.categoryLabel} • ${account.currencySymbol}',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               color: AppColors.textMuted,
                               fontSize: 12,
                             ),
@@ -1113,10 +1087,7 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(18),
-              ),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
               child: ElevatedButton(
                 onPressed: () {
                   widget.onChanged(_selectedHiddenIds);
@@ -1124,7 +1095,7 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
@@ -1133,7 +1104,7 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                 ),
                 child: Text(
                   'Save',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1143,15 +1114,12 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(18),
-              ),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   'Cancel',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
@@ -1190,10 +1158,7 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(18),
-              ),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -1201,7 +1166,7 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                     child: Text(
                       'Delete Accounts',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -1234,14 +1199,14 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                           },
                           title: Text(
                             account.name,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               fontSize: 15,
                               color: AppColors.textPrimary,
                             ),
                           ),
                           subtitle: Text(
                             '${account.categoryLabel} • ${account.currencySymbol}',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               color: AppColors.textMuted,
                               fontSize: 12,
                             ),
@@ -1257,10 +1222,7 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
               child: ElevatedButton(
                 onPressed: _selectedIds.isEmpty
                     ? null
@@ -1275,7 +1237,7 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.expense,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onAccent,
                   disabledBackgroundColor: AppColors.surfaceVariant,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -1285,7 +1247,7 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                 ),
                 child: Text(
                   'Delete',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1295,15 +1257,12 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   'Cancel',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,

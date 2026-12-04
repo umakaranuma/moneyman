@@ -63,7 +63,7 @@ class AccountPickerSheet extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       child: SafeArea(
         top: false,
@@ -85,11 +85,8 @@ class AccountPickerSheet extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: accent.withValues(alpha: 0.3),
-                  ),
+                  color: AppColors.fill,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 child: Row(
                   children: [
@@ -113,7 +110,7 @@ class AccountPickerSheet extends StatelessWidget {
                         children: [
                           Text(
                             'Select Account',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               color: AppColors.textPrimary,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -122,7 +119,7 @@ class AccountPickerSheet extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             'Where this transaction is recorded',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               color: AppColors.textSecondary,
                               fontSize: 13,
                             ),
@@ -185,12 +182,12 @@ class _AccountTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: isSelected ? accent.withValues(alpha: 0.1) : AppColors.background,
-        borderRadius: BorderRadius.circular(16),
+        color: isSelected ? accent.withValues(alpha: 0.07) : AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           color: isSelected
               ? accent.withValues(alpha: 0.45)
-              : AppColors.surfaceVariant.withValues(alpha: 0.45),
+              : AppColors.outline,
         ),
       ),
       child: ListTile(
@@ -200,7 +197,7 @@ class _AccountTile extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: isSelected ? accent.withValues(alpha: 0.2) : AppColors.surface,
+            color: isSelected ? accent.withValues(alpha: 0.16) : AppColors.fill,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
@@ -215,7 +212,7 @@ class _AccountTile extends StatelessWidget {
         visualDensity: const VisualDensity(vertical: -1),
         title: Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -223,7 +220,7 @@ class _AccountTile extends StatelessWidget {
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
+          style: GoogleFonts.commissioner(fontSize: 12, color: AppColors.textMuted),
         ),
         trailing: isSelected
             ? Icon(Icons.check_circle_rounded, color: accent, size: 22)

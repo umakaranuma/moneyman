@@ -4,6 +4,7 @@ import '../../../../utils/helpers.dart';
 import '../../../../models/transaction.dart';
 import '../../../../theme/app_theme.dart';
 import '../widgets/transaction_item.dart';
+import '../../../../widgets/ui_kit.dart';
 
 void showDayTransactionsSheet(
   BuildContext context, {
@@ -32,28 +33,22 @@ void showDayTransactionsSheet(
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.sheet),
+          ),
         ),
         child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 12),
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.textMuted,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
+          const AppSheetHandle(),
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant,
+                    color: AppColors.fill,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -93,7 +88,7 @@ void showDayTransactionsSheet(
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant,
+                      color: AppColors.fill,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(Icons.close_rounded, color: AppColors.textMuted, size: 18),

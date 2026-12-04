@@ -34,7 +34,7 @@ TextStyle subscriptionText(
   double size, {
   FontWeight weight = FontWeight.w400,
   Color? color,
-}) => GoogleFonts.inter(
+}) => GoogleFonts.commissioner(
   fontSize: size,
   fontWeight: weight,
   color: color ?? AppColors.textPrimary,
@@ -43,11 +43,11 @@ TextStyle subscriptionText(
 Color urgencyColor(Urgency urgency) {
   switch (urgency) {
     case Urgency.critical:
-      return const Color(0xFFEF4444);
+      return AppColors.expense;
     case Urgency.soon:
       return AppColors.warning;
     case Urgency.good:
-      return const Color(0xFF22C55E);
+      return AppColors.income;
     case Urgency.calm:
       return AppColors.textSecondary;
     case Urgency.inactive:
@@ -105,8 +105,8 @@ InputDecoration subscriptionInput({
     border: border(AppColors.surfaceVariant),
     enabledBorder: border(AppColors.surfaceVariant),
     focusedBorder: border(AppColors.primary, 1.5),
-    errorBorder: border(const Color(0xFFEF4444)),
-    focusedErrorBorder: border(const Color(0xFFEF4444), 1.5),
+    errorBorder: border(AppColors.expense),
+    focusedErrorBorder: border(AppColors.expense, 1.5),
   );
 }
 
@@ -169,10 +169,7 @@ class SegmentedPills<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(kControlRadius),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(kControlRadius), border: Border.all(color: AppColors.outline),),
       child: Row(
         children: [
           for (final (value, label, icon) in options)
@@ -201,7 +198,7 @@ class SegmentedPills<T> extends StatelessWidget {
                             icon,
                             size: 18,
                             color: value == selected
-                                ? Colors.white
+                                ? AppColors.onPrimary
                                 : AppColors.textSecondary,
                           ),
                           const SizedBox(width: 6),
@@ -215,7 +212,7 @@ class SegmentedPills<T> extends StatelessWidget {
                               13,
                               weight: FontWeight.w600,
                               color: value == selected
-                                  ? Colors.white
+                                  ? AppColors.onPrimary
                                   : AppColors.textSecondary,
                             ),
                           ),
@@ -318,7 +315,7 @@ class PrimaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kControlRadius),
         ),
-        textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
+        textStyle: GoogleFonts.commissioner(fontSize: 15, fontWeight: FontWeight.w600),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

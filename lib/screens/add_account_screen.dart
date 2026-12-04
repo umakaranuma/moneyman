@@ -114,7 +114,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 'Currency',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -142,7 +142,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                     dense: true,
                     title: Text(
                       currency.displayLabel,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 15,
                         fontWeight:
                             isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -195,7 +195,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 'Account Group',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -228,7 +228,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                     dense: true,
                     title: Text(
                       account.categoryLabel,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 15,
                         fontWeight:
                             isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -278,7 +278,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         ),
         title: Text(
           widget.account != null ? 'Edit Account' : 'New Account',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             fontSize: 22,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
@@ -355,10 +355,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
 
   Widget _buildSection({required List<Widget> children}) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
       child: Column(children: children),
     );
   }
@@ -385,7 +382,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
           children: [
             Text(
               title,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
@@ -394,7 +391,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
             const Spacer(),
             Text(
               value,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 fontSize: 14,
                 color: AppColors.textSecondary,
               ),
@@ -424,22 +421,25 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         controller: controller,
         maxLines: maxLines,
         validator: validator,
-        style: GoogleFonts.inter(
+        style: GoogleFonts.commissioner(
           fontSize: 15,
           color: AppColors.textPrimary,
         ),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: GoogleFonts.inter(
+          labelStyle: GoogleFonts.commissioner(
             fontSize: 13,
             color: AppColors.textMuted,
           ),
           hintText: hint,
-          hintStyle: GoogleFonts.inter(
+          hintStyle: GoogleFonts.commissioner(
             fontSize: 15,
             color: AppColors.textMuted,
           ),
+          filled: false,
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
           contentPadding: EdgeInsets.zero,
         ),
       ),
@@ -463,24 +463,27 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
           }
           return null;
         },
-        style: GoogleFonts.inter(
+        style: GoogleFonts.commissioner(
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
         decoration: InputDecoration(
           labelText: 'Amount',
-          labelStyle: GoogleFonts.inter(
+          labelStyle: GoogleFonts.commissioner(
             fontSize: 13,
             color: AppColors.textMuted,
           ),
           prefixText: '${account.currencySymbol} ',
-          prefixStyle: GoogleFonts.inter(
+          prefixStyle: GoogleFonts.commissioner(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
+          filled: false,
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
           contentPadding: EdgeInsets.zero,
         ),
       ),
@@ -494,7 +497,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         onPressed: _saveAccount,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -502,10 +505,10 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         ),
         child: Text(
           'Save',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: AppColors.onPrimary,
           ),
         ),
       ),

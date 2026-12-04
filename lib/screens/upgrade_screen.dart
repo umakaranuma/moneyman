@@ -202,7 +202,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                               ).createShader(bounds),
                               child: Text(
                                 'UPGRADE TO PRO',
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.commissioner(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w800,
                                   color: Colors.white,
@@ -212,7 +212,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                             const SizedBox(height: 8),
                             Text(
                               'Unlock all premium features',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.commissioner(
                                 color: Colors.white.withValues(alpha: 0.8),
                                 fontSize: 14,
                               ),
@@ -260,7 +260,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                               children: [
                                 Text(
                                   'Monthly',
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.commissioner(
                                     color: _selectedPlan == 'monthly'
                                         ? Colors.white
                                         : AppColors.textPrimary,
@@ -271,7 +271,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   '\$4.99',
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.commissioner(
                                     color: _selectedPlan == 'monthly'
                                         ? Colors.white
                                         : AppColors.textMuted,
@@ -304,7 +304,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                                   children: [
                                     Text(
                                       'Yearly',
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.commissioner(
                                         color: _selectedPlan == 'yearly'
                                             ? Colors.white
                                             : AppColors.textPrimary,
@@ -326,7 +326,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                                       ),
                                       child: Text(
                                         'SAVE 58%',
-                                        style: GoogleFonts.inter(
+                                        style: GoogleFonts.commissioner(
                                           color: _selectedPlan == 'yearly'
                                               ? Colors.white
                                               : AppColors.primary,
@@ -340,7 +340,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   '\$24.99',
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.commissioner(
                                     color: _selectedPlan == 'yearly'
                                         ? Colors.white
                                         : AppColors.textMuted,
@@ -388,7 +388,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                           SnackBar(
                             content: Text(
                               'Purchase functionality will be implemented soon',
-                              style: GoogleFonts.inter(),
+                              style: GoogleFonts.commissioner(),
                             ),
                             backgroundColor: AppColors.surface,
                           ),
@@ -413,7 +413,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                         child: Text(
                           'UPGRADE NOW',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -447,7 +447,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                     const SizedBox(height: 12),
                     Text(
                       'Cancel anytime. No commitment.',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         color: AppColors.textMuted,
                         fontSize: 12,
                       ),
@@ -464,7 +464,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                         const SizedBox(width: 4),
                         Text(
                           '7-day free trial',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             color: AppColors.primary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -530,7 +530,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
               children: [
                 Text(
                   feature.title,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     color: AppColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -539,7 +539,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                 const SizedBox(height: 4),
                 Text(
                   feature.description,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     color: AppColors.textMuted,
                     fontSize: 12,
                   ),
@@ -583,7 +583,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.inter()),
+        content: Text(message, style: GoogleFonts.commissioner()),
         backgroundColor: AppColors.surface,
       ),
     );

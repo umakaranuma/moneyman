@@ -230,10 +230,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                 child: Container(
                   margin: const EdgeInsets.all(8),
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
                   child: Icon(
                     Icons.arrow_back_rounded,
                     color: AppColors.textPrimary,
@@ -271,10 +268,10 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
           if (_isSelectionMode && _selectedIds.isNotEmpty)
             TextButton.icon(
               onPressed: _importSelected,
-              icon: Icon(Icons.download, color: AppColors.income),
+              icon: Icon(Icons.download, color: AppColors.primary),
               label: Text(
                 'Import',
-                style: TextStyle(color: AppColors.income),
+                style: TextStyle(color: AppColors.primary),
               ),
             )
           else ...[
@@ -285,7 +282,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                     icon: Icon(
                       Icons.filter_list,
                       color: _hasActiveFilters
-                          ? AppColors.income
+                          ? AppColors.primary
                           : AppColors.textSecondary,
                     ),
                     onPressed: () {
@@ -302,7 +299,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: AppColors.income,
+                          color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -346,7 +343,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(color: AppColors.income),
+            CircularProgressIndicator(color: AppColors.primary),
             SizedBox(height: 16),
             Text(
               'Reading SMS messages...',
@@ -379,8 +376,8 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
               icon: const Icon(Icons.refresh),
               label: const Text('Retry'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.income,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
               ),
             ),
           ],
@@ -422,7 +419,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
         color: AppColors.surface,
         border: Border(
           bottom: BorderSide(
-            color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+            color: AppColors.outline,
           ),
         ),
       ),
@@ -598,7 +595,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _fetchAllTransactions
-                    ? AppColors.income.withValues(alpha: 0.5)
+                    ? AppColors.primary.withValues(alpha: 0.5)
                     : AppColors.surfaceVariant,
               ),
             ),
@@ -608,7 +605,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: _fetchAllTransactions
-                        ? AppColors.income.withValues(alpha: 0.15)
+                        ? AppColors.primary.withValues(alpha: 0.15)
                         : AppColors.surfaceVariant.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -616,7 +613,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                     Icons.history,
                     size: 20,
                     color: _fetchAllTransactions
-                        ? AppColors.income
+                        ? AppColors.primary
                         : AppColors.textSecondary,
                   ),
                 ),
@@ -653,8 +650,6 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                     });
                     _loadTransactions();
                   },
-                  activeThumbColor: AppColors.income,
-                  activeTrackColor: AppColors.income.withValues(alpha: 0.3),
                 ),
               ],
             ),
@@ -670,7 +665,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
     required VoidCallback onTap,
     Color? color,
   }) {
-    final chipColor = color ?? AppColors.income;
+    final chipColor = color ?? AppColors.primary;
 
     return Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -708,13 +703,13 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
         color: AppColors.surface,
         border: Border(
           bottom: BorderSide(
-            color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+            color: AppColors.outline,
           ),
         ),
       ),
       child: Row(
         children: [
-          Icon(Icons.filter_list, size: 16, color: AppColors.income),
+          Icon(Icons.filter_list, size: 16, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(
             child: SingleChildScrollView(
@@ -736,7 +731,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                       label: _transactionFilter == TransactionFilter.credit
                           ? 'Credit'
                           : 'Debit',
-                      color: _transactionFilter == TransactionFilter.credit
+                      accent: _transactionFilter == TransactionFilter.credit
                           ? AppColors.income
                           : AppColors.expense,
                       onRemove: () {
@@ -770,7 +765,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
             },
             child: Text(
               'Edit',
-              style: TextStyle(color: AppColors.income, fontSize: 13),
+              style: TextStyle(color: AppColors.primary, fontSize: 13),
             ),
           ),
         ],
@@ -781,8 +776,9 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
   Widget _buildActiveFilterChip({
     required String label,
     required VoidCallback onRemove,
-    Color color = AppColors.income,
+    Color? accent,
   }) {
+    final color = accent ?? AppColors.primary;
     return Container(
       margin: const EdgeInsets.only(right: 8),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -835,7 +831,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
             onPressed: _clearFilters,
             child: Text(
               'Clear Filters',
-              style: TextStyle(color: AppColors.income),
+              style: TextStyle(color: AppColors.primary),
             ),
           ),
         ],
@@ -860,7 +856,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
               child: Icon(
                 Icons.sms_outlined,
                 size: 64,
-                color: AppColors.income,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 24),
@@ -884,8 +880,8 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
               icon: const Icon(Icons.lock_open),
               label: const Text('Grant Permission'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.income,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 32,
                   vertical: 16,
@@ -947,7 +943,7 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                 },
                 icon: const Icon(Icons.history, size: 18),
                 label: const Text('Fetch All Historical Transactions'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.income),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
               ),
             ],
           ],
@@ -972,24 +968,13 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.surfaceVariant),
-      ),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.surfaceVariant),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.sms, color: AppColors.income, size: 20),
+              Icon(Icons.sms, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
               Text(
                 _hasActiveFilters ? 'Filtered Results' : 'Transaction Summary',
@@ -1004,8 +989,8 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: _fetchAllTransactions
-                      ? AppColors.success.withValues(alpha: 0.2)
-                      : AppColors.income.withValues(alpha: 0.2),
+                      ? AppColors.primary.withValues(alpha: 0.2)
+                      : AppColors.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -1017,8 +1002,8 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                           : Icons.calendar_today,
                       size: 10,
                       color: _fetchAllTransactions
-                          ? AppColors.success
-                          : AppColors.income,
+                          ? AppColors.primary
+                          : AppColors.primary,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -1028,8 +1013,8 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                       style: TextStyle(
                         fontSize: 11,
                         color: _fetchAllTransactions
-                            ? AppColors.success
-                            : AppColors.income,
+                            ? AppColors.primary
+                            : AppColors.primary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -1163,12 +1148,12 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.income.withValues(alpha: 0.1)
+              ? AppColors.primary.withValues(alpha: 0.1)
               : AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
-                ? AppColors.income
+                ? AppColors.primary
                 : transaction.isImported
                 ? AppColors.surfaceVariant.withValues(alpha: 0.5)
                 : AppColors.surfaceVariant,
@@ -1186,18 +1171,18 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                   height: 24,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isSelected ? AppColors.income : Colors.transparent,
+                    color: isSelected ? AppColors.primary : Colors.transparent,
                     border: Border.all(
                       color: transaction.isImported
                           ? AppColors.textMuted
                           : isSelected
-                          ? AppColors.income
+                          ? AppColors.primary
                           : AppColors.textSecondary,
                       width: 2,
                     ),
                   ),
                   child: isSelected
-                      ? const Icon(Icons.check, size: 16, color: Colors.white)
+                      ? Icon(Icons.check, size: 16, color: AppColors.onPrimary)
                       : null,
                 ),
               )
@@ -1490,8 +1475,8 @@ class _SmsTransactionsScreenState extends State<SmsTransactionsScreen>
                     icon: const Icon(Icons.download),
                     label: const Text('Import as Transaction'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.income,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

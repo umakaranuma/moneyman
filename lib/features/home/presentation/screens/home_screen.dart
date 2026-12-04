@@ -4,6 +4,7 @@ import '../../../../models/transaction.dart';
 import '../../../../services/storage_service.dart';
 import '../../../../services/sms_service.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/ui_kit.dart';
 import '../../../../screens/transaction_filter_screen.dart';
 import '../widgets/home_header.dart';
 import '../widgets/summary_card.dart';
@@ -450,9 +451,9 @@ class _HomeScreenState extends State<HomeScreen>
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.bookmark_rounded,
-                    color: AppColors.income,
+                    color: AppColors.primary,
                     size: 24,
                   ),
                   const SizedBox(width: 12),
@@ -554,11 +555,13 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       floatingActionButton: AddTransactionFAB(onSaved: _refresh),
       body: SafeArea(
         bottom: true,
-        child: FutureBuilder<List<Transaction>>(
+        child: ColoredBox(
+          color: AppColors.background,
+          child: FutureBuilder<List<Transaction>>(
           key: ValueKey(_refreshKey),
           future: _getFilteredTransactions(),
           builder: (context, snapshot) {
@@ -574,50 +577,34 @@ class _HomeScreenState extends State<HomeScreen>
 
             return Column(
               children: [
-                HomeHeader(
-                  selectedMonth: _selectedMonth,
-                  onPrevious: _previousMonth,
-                  onNext: _nextMonth,
-                  showYearOnly: showYearOnly,
-                  onSearch: _openSearch,
-                  onFilter: _showFilter,
-                  onBookmark: _showBookmarked,
-                  onNotes: () => context.goToNotes(),
-                  onClearFilters:
-                      (_searchQuery.isNotEmpty ||
-                          _activeFilter?.hasActiveFilters == true)
-                      ? _clearFilters
-                      : null,
-                  hasActiveFilters: _activeFilter?.hasActiveFilters ?? false,
-                  hasSearchQuery: _searchQuery.isNotEmpty,
-                ),
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    isScrollable: false,
-                    indicator: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    indicatorPadding: const EdgeInsets.all(4),
-                    dividerColor: Colors.transparent,
-                    labelColor: Colors.white,
-                    unselectedLabelColor: AppColors.textMuted,
-                    labelStyle: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 12,
-                    ),
-                    tabs: _tabs.map((t) => Tab(text: t)).toList(),
+                ColoredBox(
+                  color: AppColors.surface,
+                  child: Column(
+                    children: [
+                      HomeHeader(
+                        selectedMonth: _selectedMonth,
+                        onPrevious: _previousMonth,
+                        onNext: _nextMonth,
+                        showYearOnly: showYearOnly,
+                        onSearch: _openSearch,
+                        onFilter: _showFilter,
+                        onBookmark: _showBookmarked,
+                        onNotes: () => context.goToNotes(),
+                        onClearFilters:
+                            (_searchQuery.isNotEmpty ||
+                                _activeFilter?.hasActiveFilters == true)
+                            ? _clearFilters
+                            : null,
+                        hasActiveFilters: _activeFilter?.hasActiveFilters ?? false,
+                        hasSearchQuery: _searchQuery.isNotEmpty,
+                      ),
+                      AppSegmentedTabBar(
+                        controller: _tabController,
+                        labels: _tabs,
+                      ),
+                      const SizedBox(height: 10),
+                      Divider(height: 1, color: AppColors.outline),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -626,7 +613,6 @@ class _HomeScreenState extends State<HomeScreen>
                   expense: summary['expense']!,
                   total: summary['total']!,
                 ),
-                const SizedBox(height: 8),
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,
@@ -662,6 +648,7 @@ class _HomeScreenState extends State<HomeScreen>
               ],
             );
           },
+        ),
         ),
       ),
     );

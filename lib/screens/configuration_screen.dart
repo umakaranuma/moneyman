@@ -72,7 +72,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
         ),
         title: Text(
           'Configuration',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             fontSize: 24,
             fontWeight: FontWeight.w700,
             color: theme.textTheme.titleLarge?.color,
@@ -81,7 +81,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -110,7 +110,6 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   title: 'Subcategory',
                   trailing: Switch(
                     value: _subcategoryEnabled,
-                    activeThumbColor: AppColors.primary,
                     onChanged: (value) async {
                       await StorageService.setConfigSubcategoryEnabled(value);
                       if (!mounted) return;
@@ -155,7 +154,6 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   title: 'Carry-over Setting',
                   trailing: Switch(
                     value: _carryOverEnabled,
-                    activeThumbColor: AppColors.primary,
                     onChanged: (value) async {
                       await StorageService.setConfigCarryOverEnabled(value);
                       if (!mounted) return;
@@ -175,7 +173,6 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   subtitle: _passcodeEnabled ? 'Enabled' : 'Disabled',
                   trailing: Switch(
                     value: _passcodeEnabled,
-                    activeThumbColor: AppColors.primary,
                     onChanged: (value) async {
                       await _onPasscodeToggle(value);
                     },
@@ -195,7 +192,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 12),
       child: Text(
         title.toUpperCase(),
-        style: GoogleFonts.inter(
+        style: GoogleFonts.commissioner(
           fontSize: 12,
           fontWeight: FontWeight.w700,
           color: AppColors.navUnselected,
@@ -212,7 +209,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
         color: theme.cardTheme.color,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.1),
+          color: AppColors.outline,
           width: 1,
         ),
       ),
@@ -254,7 +251,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.commissioner(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: theme.textTheme.titleMedium?.color,
@@ -264,7 +261,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           fontSize: 13,
                           color: theme.textTheme.bodyMedium?.color,
                         ),
@@ -289,13 +286,12 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
   }
 
   Widget _buildDivider(BuildContext context) {
-    final theme = Theme.of(context);
     return Divider(
       height: 1,
       thickness: 1,
       indent: 56,
       endIndent: 16,
-      color: theme.dividerColor.withValues(alpha: 0.1),
+      color: AppColors.outline,
     );
   }
 
@@ -324,7 +320,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
               const SizedBox(height: 16),
               Text(
                 'Select Theme',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: theme.textTheme.titleLarge?.color,
@@ -336,9 +332,9 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   Icons.light_mode_rounded,
                   color: Colors.orange,
                 ),
-                title: Text('Light', style: GoogleFonts.inter()),
+                title: Text('Light', style: GoogleFonts.commissioner()),
                 trailing: !ThemeService().isDarkMode
-                    ? const Icon(
+                    ? Icon(
                         Icons.check_circle_rounded,
                         color: AppColors.primary,
                       )
@@ -354,9 +350,9 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   Icons.dark_mode_rounded,
                   color: Colors.indigo,
                 ),
-                title: Text('Dark', style: GoogleFonts.inter()),
+                title: Text('Dark', style: GoogleFonts.commissioner()),
                 trailing: ThemeService().isDarkMode
-                    ? const Icon(
+                    ? Icon(
                         Icons.check_circle_rounded,
                         color: AppColors.primary,
                       )
@@ -400,7 +396,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
               const SizedBox(height: 16),
               Text(
                 'Main Currency Setting',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: theme.textTheme.titleLarge?.color,
@@ -419,7 +415,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                           ),
                           title: Text(
                             currency.displayLabel,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.commissioner(
                               color: theme.textTheme.bodyLarge?.color,
                               fontWeight: _mainCurrency == currency.displayLabel
                                   ? FontWeight.w600
@@ -427,7 +423,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                             ),
                           ),
                           trailing: _mainCurrency == currency.displayLabel
-                              ? const Icon(
+                              ? Icon(
                                   Icons.check_circle_rounded,
                                   color: AppColors.primary,
                                 )
@@ -508,7 +504,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message, style: GoogleFonts.inter())),
+      SnackBar(content: Text(message, style: GoogleFonts.commissioner())),
     );
   }
 }

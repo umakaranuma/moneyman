@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui_kit.dart';
 import '../services/feedback_service.dart';
 
 class FeedbackScreen extends StatefulWidget {
@@ -54,10 +55,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           onTap: () => Navigator.pop(context),
           child: Container(
             margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.outline),),
             child: Icon(
               Icons.arrow_back_rounded,
               color: AppColors.textPrimary,
@@ -66,7 +64,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         ),
         title: Text(
           'Feedback',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.commissioner(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -82,41 +80,25 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 // Header Card
                 Container(
                   padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        const Color(0xFFFECA57).withValues(alpha: 0.2),
-                        const Color(0xFFFF9F43).withValues(alpha: 0.2),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFFFECA57).withValues(alpha: 0.3),
-                      width: 1,
-                    ),
-                  ),
+                  decoration: appCardDecoration(),
                   child: Column(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFECA57), Color(0xFFFF9F43)],
-                          ),
+                          color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.chat_bubble_rounded,
-                          color: Colors.white,
+                          color: AppColors.onPrimary,
                           size: 32,
                         ),
                       ),
                       const SizedBox(height: 16),
                       Text(
                         'We\'d Love Your Feedback',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           color: AppColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
@@ -125,7 +107,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Help us improve by sharing your thoughts',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.commissioner(
                           color: AppColors.textMuted,
                           fontSize: 14,
                         ),
@@ -142,21 +124,10 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.surface,
-                        AppColors.surfaceVariant.withValues(alpha: 0.5),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
                       color: AppColors.surfaceVariant,
                       width: 1,
-                    ),
-                  ),
+                    ),),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(5, (index) {
@@ -171,7 +142,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                           child: Icon(
                             Icons.star_rounded,
                             color: index < _rating
-                                ? const Color(0xFFFECA57)
+                                ? AppColors.primary
                                 : AppColors.textMuted,
                             size: 40,
                           ),
@@ -187,21 +158,10 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 _buildSectionHeader('Feedback Type'),
                 const SizedBox(height: 12),
                 Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.surface,
-                        AppColors.surfaceVariant.withValues(alpha: 0.5),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
                       color: AppColors.surfaceVariant,
                       width: 1,
-                    ),
-                  ),
+                    ),),
                   child: Column(
                     children: [
                       _buildTypeOption('Suggestion', Icons.lightbulb_rounded),
@@ -225,44 +185,36 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.surface,
-                        AppColors.surfaceVariant.withValues(alpha: 0.5),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(
                       color: AppColors.surfaceVariant,
                       width: 1,
-                    ),
-                  ),
+                    ),),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       TextField(
                         controller: _feedbackController,
                         maxLines: 6,
-                        style: GoogleFonts.inter(color: AppColors.textPrimary),
+                        style: GoogleFonts.commissioner(color: AppColors.textPrimary),
                         decoration: InputDecoration(
                           hintText: 'Tell us what you think...',
-                          hintStyle: GoogleFonts.inter(
+                          hintStyle: GoogleFonts.commissioner(
                             color: AppColors.textMuted,
                           ),
+                          filled: false,
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
                         ),
                       ),
                       const SizedBox(height: 16),
                       TextField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        style: GoogleFonts.inter(color: AppColors.textPrimary),
+                        style: GoogleFonts.commissioner(color: AppColors.textPrimary),
                         decoration: InputDecoration(
                           hintText: 'Your email (optional)',
-                          hintStyle: GoogleFonts.inter(
+                          hintStyle: GoogleFonts.commissioner(
                             color: AppColors.textMuted,
                           ),
                           prefixIcon: Icon(
@@ -303,17 +255,8 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   width: double.infinity,
                   height: 56,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFECA57), Color(0xFFFF9F43)],
-                    ),
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFECA57).withValues(alpha: 0.4),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
                   ),
                   child: ElevatedButton(
                     onPressed: _isSubmitting ? null : _submitFeedback,
@@ -331,14 +274,14 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.white,
+                                AppColors.onPrimary,
                               ),
                             ),
                           )
                         : Text(
                             'Submit Feedback',
-                            style: GoogleFonts.inter(
-                              color: Colors.white,
+                            style: GoogleFonts.commissioner(
+                              color: AppColors.onPrimary,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -358,7 +301,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.commissioner(
         color: AppColors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -383,20 +326,24 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 gradient: isSelected
-                    ? const LinearGradient(
-                        colors: [Color(0xFFFECA57), Color(0xFFFF9F43)],
+                    ? LinearGradient(
+                        colors: [AppColors.primary, AppColors.primary],
                       )
                     : null,
                 color: isSelected ? null : AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: Colors.white, size: 20),
+              child: Icon(
+                icon,
+                color: isSelected ? AppColors.onPrimary : AppColors.textSecondary,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 title,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.commissioner(
                   color: AppColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -406,7 +353,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             if (isSelected)
               Icon(
                 Icons.check_circle_rounded,
-                color: const Color(0xFFFECA57),
+                color: AppColors.primary,
                 size: 24,
               ),
           ],
@@ -430,7 +377,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         SnackBar(
           content: Text(
             'Please enter your feedback',
-            style: GoogleFonts.inter(),
+            style: GoogleFonts.commissioner(),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -500,7 +447,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           SnackBar(
             content: Text(
               result['message'] ?? 'Feedback sent successfully!',
-              style: GoogleFonts.inter(),
+              style: GoogleFonts.commissioner(),
             ),
             backgroundColor: Colors.green,
             duration: const Duration(seconds: 3),
@@ -548,7 +495,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               SnackBar(
                 content: Text(
                   'Email app opened. Please send the email to submit your feedback.',
-                  style: GoogleFonts.inter(),
+                  style: GoogleFonts.commissioner(),
                 ),
                 backgroundColor: AppColors.surface,
                 duration: const Duration(seconds: 3),
@@ -576,7 +523,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           SnackBar(
             content: Text(
               'Feedback shared. Please send it to fynux.bussiness@gmail.com',
-              style: GoogleFonts.inter(),
+              style: GoogleFonts.commissioner(),
             ),
             backgroundColor: AppColors.surface,
             duration: const Duration(seconds: 4),
@@ -595,7 +542,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             ),
             title: Text(
               'Email Content',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.commissioner(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
@@ -607,7 +554,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 children: [
                   Text(
                     'To: fynux.bussiness@gmail.com',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -615,7 +562,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Subject: $subject',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -623,12 +570,12 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   const SizedBox(height: 16),
                   Text(
                     body,
-                    style: GoogleFonts.inter(color: AppColors.textSecondary),
+                    style: GoogleFonts.commissioner(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     'Please copy this content and send it via your email app.',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -641,7 +588,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   'Close',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.commissioner(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),

@@ -198,7 +198,7 @@ class _SplashScreenState extends State<SplashScreen>
                                         return Icon(
                                           Icons.account_balance_wallet_rounded,
                                           size: 80,
-                                          color: Colors.white,
+                                          color: AppColors.onPrimary,
                                         );
                                       },
                                     );
@@ -222,7 +222,7 @@ class _SplashScreenState extends State<SplashScreen>
                   opacity: _fadeAnimation,
                   child: Text(
                     'Finzo',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.commissioner(
                       fontSize: 32,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -262,7 +262,7 @@ class _SplashScreenState extends State<SplashScreen>
                         const SizedBox(width: 8),
                         Text(
                           'Fynux',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.commissioner(
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textSecondary,

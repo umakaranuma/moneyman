@@ -137,14 +137,14 @@ class _NotesScreenState extends State<NotesScreen> {
               : FloatingActionButton.extended(
                   onPressed: () => context.goToAddNote(),
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onPrimary,
                   icon: const Icon(Icons.add_rounded),
                   label: Text(
                     'New note',
                     style: subscriptionText(
                       14,
                       weight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                     ),
                   ),
                 ),
@@ -313,7 +313,7 @@ class _NotesScreenState extends State<NotesScreen> {
         padding: const EdgeInsets.only(right: 24),
         alignment: Alignment.centerRight,
         decoration: BoxDecoration(
-          color: const Color(0xFFEF4444),
+          color: AppColors.expense,
           borderRadius: BorderRadius.circular(20),
         ),
         child: const Icon(Icons.delete_outline_rounded, color: Colors.white),

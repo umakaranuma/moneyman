@@ -3,7 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../../../utils/helpers.dart';
 import '../../../../theme/app_theme.dart';
 
-/// Clean pie chart card: soft surface, one subtle shadow, no gradient/borders.
+/// Donut chart card with the total in the centre.
 class PieChartCard extends StatelessWidget {
   final double total;
   final List<PieChartSectionData> sections;
@@ -19,19 +19,9 @@ class PieChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
       child: Column(
         children: [
           SizedBox(
@@ -42,7 +32,7 @@ class PieChartCard extends StatelessWidget {
                 PieChart(
                   PieChartData(
                     sectionsSpace: 3,
-                    centerSpaceRadius: 70,
+                    centerSpaceRadius: 66,
                     sections: sections,
                   ),
                 ),
@@ -90,7 +80,7 @@ List<PieChartSectionData> buildPieSections(
       value: entry.value,
       title: '',
       color: color,
-      radius: 60,
+      radius: 40,
       badgeWidget: null,
     );
   }).toList();
