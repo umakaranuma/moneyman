@@ -199,3 +199,58 @@ class AppSheetHandle extends StatelessWidget {
     );
   }
 }
+
+/// One line of text with the search [terms] marked.
+class HighlightedText extends StatelessWidget {
+  final String text;
+  final List<String> terms;
+  final TextStyle style;
+
+  const HighlightedText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.terms = const [],
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final lower = text.toLowerCase();
+    final spans = <TextSpan>[];
+    var index = 0;
+    // Lower-casing can change the length of rare characters; skip highlighting
+    // then rather than slice at the wrong place.
+    if (terms.isNotEmpty && lower.length == text.length) {
+      while (index < text.length) {
+        var start = -1;
+        var length = 0;
+        for (final term in terms) {
+          final at = lower.indexOf(term, index);
+          if (at >= 0 && (start < 0 || at < start)) {
+            start = at;
+            length = term.length;
+          }
+        }
+        if (start < 0) break;
+        spans.add(TextSpan(text: text.substring(index, start)));
+        spans.add(
+          TextSpan(
+            text: text.substring(start, start + length),
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              backgroundColor: AppColors.primary.withValues(alpha: 0.28),
+            ),
+          ),
+        );
+        index = start + length;
+      }
+    }
+    spans.add(TextSpan(text: text.substring(index)));
+    return Text.rich(
+      TextSpan(children: spans),
+      style: style,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}

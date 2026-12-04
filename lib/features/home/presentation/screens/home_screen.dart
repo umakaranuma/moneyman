@@ -427,6 +427,8 @@ class _HomeScreenState extends State<HomeScreen>
         builder: (context) => HomeSearchScreen(initialQuery: _searchQuery),
       ),
     );
+    // A transaction may have been edited from the results.
+    if (mounted) _refresh();
   }
 
   void _showBookmarked() {

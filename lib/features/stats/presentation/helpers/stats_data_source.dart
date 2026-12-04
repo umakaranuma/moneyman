@@ -1,7 +1,6 @@
 import '../../../../models/transaction.dart';
 import '../../../../services/storage_service.dart';
 import '../../../../services/sms_service.dart';
-import 'stats_calculator.dart';
 
 /// Fetches and merges transactions for stats (manual + SMS). No UI.
 class StatsDataSource {
@@ -25,11 +24,6 @@ class StatsDataSource {
     return all
         .where((t) => t.date.year == month.year && t.date.month == month.month)
         .toList();
-  }
-
-  static Future<Map<String, Map<String, double>>> getMonthlyData() async {
-    final all = await getAllTransactions();
-    return StatsCalculator.monthlyData(all);
   }
 
   static Future<List<Transaction>> _getSmsTransactionsAsTransactions() async {

@@ -7,8 +7,7 @@ import '../helpers/stats_data_source.dart';
 import '../widgets/stats_header.dart';
 import '../widgets/income_expense_segment.dart';
 import '../widgets/pie_chart_card.dart';
-import '../widgets/balance_line_chart_card.dart';
-import '../widgets/income_expense_bar_chart_card.dart';
+import '../widgets/total_stats_view.dart';
 import '../widgets/category_item_tile.dart';
 import '../widgets/empty_stats_view.dart';
 
@@ -26,7 +25,6 @@ class _StatsScreenState extends State<StatsScreen>
   late TabController _tabController;
   DateTime _selectedMonth = DateTime.now();
   int _refreshKey = 0;
-  Map<String, Map<String, double>> _cachedMonthlyData = {};
   List<Transaction> _cachedTransactions = [];
 
   @override
@@ -71,13 +69,11 @@ class _StatsScreenState extends State<StatsScreen>
       body: SafeArea(
         bottom: false,
         child: widget.showGraphsView
-            ? _GraphsView(
+            ? TotalStatsView(
                 selectedMonth: _selectedMonth,
                 refreshKey: _refreshKey,
-                cachedMonthlyData: _cachedMonthlyData,
                 onPreviousMonth: _previousMonth,
                 onNextMonth: _nextMonth,
-                onData: (data) => _cachedMonthlyData = data,
               )
             : _AnalyticsView(
                 selectedMonth: _selectedMonth,
@@ -89,65 +85,6 @@ class _StatsScreenState extends State<StatsScreen>
                 onData: (list) => _cachedTransactions = list,
               ),
       ),
-    );
-  }
-}
-
-class _GraphsView extends StatelessWidget {
-  final DateTime selectedMonth;
-  final int refreshKey;
-  final Map<String, Map<String, double>> cachedMonthlyData;
-  final VoidCallback onPreviousMonth;
-  final VoidCallback onNextMonth;
-  final void Function(Map<String, Map<String, double>>) onData;
-
-  const _GraphsView({
-    required this.selectedMonth,
-    required this.refreshKey,
-    required this.cachedMonthlyData,
-    required this.onPreviousMonth,
-    required this.onNextMonth,
-    required this.onData,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<Map<String, Map<String, double>>>(
-      key: ValueKey(refreshKey),
-      future: StatsDataSource.getMonthlyData(),
-      builder: (context, snapshot) {
-        if (snapshot.hasData) onData(snapshot.data!);
-        final monthlyData = cachedMonthlyData.isNotEmpty
-            ? cachedMonthlyData
-            : (snapshot.data ?? {});
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            StatsHeader(
-              title: 'Total Stats',
-              month: selectedMonth,
-              onPrevious: onPreviousMonth,
-              onNext: onNextMonth,
-              showBackButton: true,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).padding.bottom + 24,
-                ),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 20),
-                    BalanceLineChartCard(monthlyData: monthlyData),
-                    const SizedBox(height: 24),
-                    IncomeExpenseBarChartCard(monthlyData: monthlyData),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

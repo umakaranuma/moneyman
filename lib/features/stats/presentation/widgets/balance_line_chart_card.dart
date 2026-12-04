@@ -1,168 +1,106 @@
-import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../utils/helpers.dart';
 import '../helpers/stats_calculator.dart';
+import 'chart_parts.dart';
 
-/// Balance line chart card: soft surface, subtle shadow, no borders.
+/// How the monthly nets add up across the period.
 class BalanceLineChartCard extends StatelessWidget {
-  final Map<String, Map<String, double>> monthlyData;
+  final List<MonthStat> series;
+  final int selected;
+  final ValueChanged<int> onSelect;
 
-  const BalanceLineChartCard({super.key, required this.monthlyData});
+  const BalanceLineChartCard({
+    super.key,
+    required this.series,
+    required this.selected,
+    required this.onSelect,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final months = monthlyData.keys.toList();
-    if (months.isEmpty) {
-      return _emptyCard('No data available');
-    }
+    final scale = ChartScale.of(series.map((m) => m.runningNet));
+    final month = series[selected];
+    final first = DateFormat('MMM yyyy').format(series.first.month);
 
-    final balances = months.map((m) => monthlyData[m]!['balance'] ?? 0.0).toList();
-    final maxBalance = balances.isEmpty
-        ? 1000.0
-        : (balances.reduce((a, b) => a > b ? a : b) * 1.2).clamp(100.0, double.infinity);
-    final minBalance = balances.isEmpty
-        ? 0.0
-        : balances.reduce((a, b) => a < b ? a : b) * 0.8;
-
-    final spots = balances.asMap().entries.map((e) => FlSpot(e.key.toDouble(), e.value)).toList();
-    final horizontalInterval = (maxBalance / 4).clamp(1.0, double.infinity);
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
+    return StatsCard(
+      title: 'Running balance',
+      subtitle: 'Income minus expenses, added up from $first',
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Balance',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 20),
           SizedBox(
-            height: 200,
+            height: 170,
             child: LineChart(
               LineChartData(
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: horizontalInterval,
-                  getDrawingHorizontalLine: (value) => FlLine(
-                    color: AppColors.surfaceVariant,
-                    strokeWidth: 1,
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 50,
-                      getTitlesWidget: (value, meta) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Text(
-                          StatsCalculator.formatCurrency(value),
-                          style: TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 30,
-                      getTitlesWidget: (value, meta) {
-                        if (value.toInt() >= 0 && value.toInt() < months.length) {
-                          return Text(
-                            months[value.toInt()].split(' ')[0],
-                            style: TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 10,
-                            ),
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      },
-                    ),
-                  ),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                ),
+                minX: -0.3,
+                maxX: series.length - 0.7,
+                minY: scale.min,
+                maxY: scale.max,
                 borderData: FlBorderData(show: false),
+                gridData: chartGrid(scale),
+                titlesData: chartTitles(series, scale, selected),
+                lineTouchData: LineTouchData(
+                  handleBuiltInTouches: false,
+                  touchSpotThreshold: 30,
+                  touchCallback: (event, response) {
+                    final spots = response?.lineBarSpots;
+                    if (event is FlTapUpEvent &&
+                        spots != null &&
+                        spots.isNotEmpty) {
+                      onSelect(spots.first.spotIndex);
+                    }
+                  },
+                ),
                 lineBarsData: [
                   LineChartBarData(
-                    spots: spots,
-                    isCurved: true,
+                    spots: [
+                      for (var i = 0; i < series.length; i++)
+                        FlSpot(i.toDouble(), series[i].runningNet),
+                    ],
+                    // Straight segments never dip below a real value.
+                    isCurved: false,
                     color: AppColors.primary,
-                    barWidth: 3,
+                    barWidth: 2.5,
                     dotData: FlDotData(
                       show: true,
-                      getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
-                        radius: 4,
-                        color: AppColors.primary,
-                        strokeWidth: 2,
-                        strokeColor: AppColors.surface,
-                      ),
+                      getDotPainter: (spot, percent, bar, index) =>
+                          FlDotCirclePainter(
+                            radius: index == selected ? 5.5 : 3,
+                            color: AppColors.primary,
+                            strokeWidth: 2,
+                            strokeColor: AppColors.surface,
+                          ),
                     ),
                     belowBarData: BarAreaData(
                       show: true,
                       color: AppColors.primary.withValues(alpha: 0.1),
+                      cutOffY: 0,
+                      applyCutOffY: true,
+                    ),
+                    aboveBarData: BarAreaData(
+                      show: true,
+                      color: AppColors.expense.withValues(alpha: 0.1),
+                      cutOffY: 0,
+                      applyCutOffY: true,
                     ),
                   ),
                 ],
-                minY: minBalance < 0 ? minBalance : 0,
-                maxY: maxBalance,
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 16,
-            runSpacing: 8,
-            children: months.asMap().entries.map((entry) {
-              final i = entry.key;
-              final month = entry.value;
-              final balance = balances[i];
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${month.split(' ')[0]}: ',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-                  ),
-                  Text(
-                    StatsCalculator.formatCurrency(balance),
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              );
-            }).toList(),
+          SelectedMonthPanel(
+            title: 'End of ${DateFormat('MMMM yyyy').format(month.month)}',
+            stats: [
+              AmountStat(
+                label: 'Running balance',
+                value: Helpers.formatCurrency(month.runningNet),
+                color: netColor(month.runningNet),
+              ),
+            ],
           ),
         ],
-      ),
-    );
-  }
-
-  static Widget _emptyCard(String message) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.outline),),
-      child: Center(
-        child: Text(
-          message,
-          style: TextStyle(color: AppColors.textMuted, fontSize: 14),
-        ),
       ),
     );
   }

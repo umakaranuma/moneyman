@@ -10,11 +10,21 @@ class TransactionItem extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
+  /// Replaces the category line under the title.
+  final String? subtitle;
+
+  /// Search terms to highlight.
+  final List<String> terms;
+  final bool showBookmark;
+
   const TransactionItem({
     super.key,
     required this.transaction,
     this.onTap,
     this.onLongPress,
+    this.subtitle,
+    this.terms = const [],
+    this.showBookmark = false,
   });
 
   @override
@@ -36,7 +46,7 @@ class TransactionItem extends StatelessWidget {
         : isExpense
         ? '- '
         : '';
-    final category = transaction.category ?? '';
+    final detail = subtitle ?? transaction.category ?? '';
 
     return InkWell(
       onTap: onTap,
@@ -54,22 +64,35 @@ class TransactionItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    transaction.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.body(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: HighlightedText(
+                          transaction.title,
+                          terms: terms,
+                          style: AppFonts.body(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (showBookmark) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.bookmark_rounded,
+                          size: 14,
+                          color: AppColors.primary,
+                          semanticLabel: 'Bookmarked',
+                        ),
+                      ],
+                    ],
                   ),
-                  if (category.isNotEmpty) ...[
+                  if (detail.isNotEmpty) ...[
                     const SizedBox(height: 1),
-                    Text(
-                      category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    HighlightedText(
+                      detail,
+                      terms: terms,
                       style: AppFonts.body(
                         fontSize: 11.5,
                         color: AppColors.textMuted,

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import '../../../../models/transaction.dart';
 
@@ -34,43 +35,99 @@ class StatsCalculator {
     return map;
   }
 
-  /// Last 6 months: month key -> { income, expense, balance }.
+  /// The [count] months ending with the month of [end], oldest first.
   /// [allTransactions] should be all transactions (not filtered by month).
-  static Map<String, Map<String, double>> monthlyData(List<Transaction> allTransactions) {
-    final now = DateTime.now();
-    final result = <String, Map<String, double>>{};
-    double cumulativeBalance = 0;
+  static List<MonthStat> monthlySeries(
+    List<Transaction> allTransactions, {
+    required DateTime end,
+    int count = 6,
+  }) {
+    final result = <MonthStat>[];
+    double runningNet = 0;
 
-    for (int i = 5; i >= 0; i--) {
-      final monthDate = DateTime(now.year, now.month - i, 1);
-      final monthKey = DateFormat('MMM yyyy').format(monthDate);
+    for (int i = count - 1; i >= 0; i--) {
+      final month = DateTime(end.year, end.month - i, 1);
+      final totals = calculateIncomeExpense(
+        allTransactions
+            .where(
+              (t) => t.date.year == month.year && t.date.month == month.month,
+            )
+            .toList(),
+      );
+      final income = totals['income']!;
+      final expense = totals['expense']!;
+      runningNet += income - expense;
 
-      final monthTransactions = allTransactions.where((t) {
-        return t.date.year == monthDate.year && t.date.month == monthDate.month;
-      }).toList();
-
-      double income = 0;
-      double expense = 0;
-      for (final t in monthTransactions) {
-        if (t.type == TransactionType.income) {
-          income += t.amount;
-          cumulativeBalance += t.amount;
-        } else if (t.type == TransactionType.expense) {
-          expense += t.amount;
-          cumulativeBalance -= t.amount;
-        }
-      }
-
-      result[monthKey] = {
-        'income': income,
-        'expense': expense,
-        'balance': cumulativeBalance,
-      };
+      result.add(
+        MonthStat(
+          month: month,
+          income: income,
+          expense: expense,
+          runningNet: runningNet,
+        ),
+      );
     }
     return result;
   }
 
   static String formatCurrency(double amount) {
     return NumberFormat('#,##0.00', 'en_US').format(amount);
+  }
+}
+
+/// One month of the totals view.
+class MonthStat {
+  final DateTime month;
+  final double income;
+  final double expense;
+
+  /// Monthly nets added up from the first month of the series to this one.
+  final double runningNet;
+
+  const MonthStat({
+    required this.month,
+    required this.income,
+    required this.expense,
+    required this.runningNet,
+  });
+
+  double get net => income - expense;
+}
+
+/// A chart axis with round steps that always includes zero.
+class ChartScale {
+  final double min;
+  final double max;
+  final double step;
+
+  const ChartScale(this.min, this.max, this.step);
+
+  factory ChartScale.of(Iterable<double> values, {int steps = 4}) {
+    final low = values.fold<double>(0, math.min);
+    var high = values.fold<double>(0, math.max);
+    if (high == low) high = low + 100;
+
+    final raw = (high - low) / steps;
+    final magnitude = math
+        .pow(10, (math.log(raw) / math.ln10).floor())
+        .toDouble();
+    final ratio = raw / magnitude;
+    final step =
+        magnitude *
+        (ratio <= 1
+            ? 1
+            : ratio <= 2
+            ? 2
+            : ratio <= 2.5
+            ? 2.5
+            : ratio <= 5
+            ? 5
+            : 10);
+
+    return ChartScale(
+      (low / step).floor() * step,
+      (high / step).ceil() * step,
+      step,
+    );
   }
 }

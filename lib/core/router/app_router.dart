@@ -886,8 +886,8 @@ extension GoRouterExtension on BuildContext {
     return result as T?;
   }
 
-  void goToEditTodo(Todo todo) {
-    GoRouter.of(this).pushNamed('editTodo', extra: todo);
+  Future<void> goToEditTodo(Todo todo) async {
+    await GoRouter.of(this).pushNamed('editTodo', extra: todo);
   }
 
   void goToTodos() {
@@ -916,8 +916,8 @@ extension GoRouterExtension on BuildContext {
     GoRouter.of(this).pushNamed('subscriptionForm', extra: id);
   }
 
-  void goToSubscriptionDetail(String id) {
-    GoRouter.of(this).pushNamed('subscriptionDetail', extra: id);
+  Future<void> goToSubscriptionDetail(String id) async {
+    await GoRouter.of(this).pushNamed('subscriptionDetail', extra: id);
   }
 
   void goToSubscriptionSettings() {
