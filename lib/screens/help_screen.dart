@@ -80,7 +80,7 @@ class _HelpScreenState extends State<HelpScreen> {
         ),
         title: Text(
           'Help & Support',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -121,7 +121,7 @@ class _HelpScreenState extends State<HelpScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'How Can We Help?',
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
@@ -130,7 +130,7 @@ class _HelpScreenState extends State<HelpScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Find answers to common questions',
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.textMuted,
                           fontSize: 14,
                         ),
@@ -253,7 +253,7 @@ class _HelpScreenState extends State<HelpScreen> {
             Expanded(
               child: Text(
                 question,
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   color: AppColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -299,7 +299,7 @@ class _HelpScreenState extends State<HelpScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
@@ -308,7 +308,7 @@ class _HelpScreenState extends State<HelpScreen> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -351,7 +351,7 @@ class _HelpScreenState extends State<HelpScreen> {
             Expanded(
               child: Text(
                 title,
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   color: AppColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -372,7 +372,7 @@ class _HelpScreenState extends State<HelpScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.commissioner(
+      style: GoogleFonts.inter(
         color: AppColors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -412,7 +412,7 @@ class _HelpScreenState extends State<HelpScreen> {
         ),
         title: Text(
           question,
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -421,7 +421,7 @@ class _HelpScreenState extends State<HelpScreen> {
         content: SingleChildScrollView(
           child: Text(
             answer,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: AppColors.textSecondary,
               fontSize: 14,
               height: 1.6,
@@ -433,7 +433,7 @@ class _HelpScreenState extends State<HelpScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Got it',
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w600,
               ),

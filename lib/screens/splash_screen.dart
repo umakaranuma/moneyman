@@ -222,7 +222,7 @@ class _SplashScreenState extends State<SplashScreen>
                   opacity: _fadeAnimation,
                   child: Text(
                     'Finzo',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontSize: 32,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -262,7 +262,7 @@ class _SplashScreenState extends State<SplashScreen>
                         const SizedBox(width: 8),
                         Text(
                           'Fynux',
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textSecondary,

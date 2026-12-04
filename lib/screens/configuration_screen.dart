@@ -72,7 +72,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
         ),
         title: Text(
           'Configuration',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             fontSize: 24,
             fontWeight: FontWeight.w700,
             color: theme.textTheme.titleLarge?.color,
@@ -192,7 +192,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 12),
       child: Text(
         title.toUpperCase(),
-        style: GoogleFonts.commissioner(
+        style: GoogleFonts.inter(
           fontSize: 12,
           fontWeight: FontWeight.w700,
           color: AppColors.navUnselected,
@@ -251,7 +251,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: theme.textTheme.titleMedium?.color,
@@ -261,7 +261,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           fontSize: 13,
                           color: theme.textTheme.bodyMedium?.color,
                         ),
@@ -320,7 +320,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
               const SizedBox(height: 16),
               Text(
                 'Select Theme',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: theme.textTheme.titleLarge?.color,
@@ -332,7 +332,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   Icons.light_mode_rounded,
                   color: Colors.orange,
                 ),
-                title: Text('Light', style: GoogleFonts.commissioner()),
+                title: Text('Light', style: GoogleFonts.inter()),
                 trailing: !ThemeService().isDarkMode
                     ? Icon(
                         Icons.check_circle_rounded,
@@ -350,7 +350,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                   Icons.dark_mode_rounded,
                   color: Colors.indigo,
                 ),
-                title: Text('Dark', style: GoogleFonts.commissioner()),
+                title: Text('Dark', style: GoogleFonts.inter()),
                 trailing: ThemeService().isDarkMode
                     ? Icon(
                         Icons.check_circle_rounded,
@@ -396,7 +396,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
               const SizedBox(height: 16),
               Text(
                 'Main Currency Setting',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: theme.textTheme.titleLarge?.color,
@@ -415,7 +415,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                           ),
                           title: Text(
                             currency.displayLabel,
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               color: theme.textTheme.bodyLarge?.color,
                               fontWeight: _mainCurrency == currency.displayLabel
                                   ? FontWeight.w600
@@ -504,7 +504,7 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message, style: GoogleFonts.commissioner())),
+      SnackBar(content: Text(message, style: GoogleFonts.inter())),
     );
   }
 }

@@ -241,7 +241,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.camera_alt_rounded),
-              title: Text('Take photo', style: GoogleFonts.commissioner()),
+              title: Text('Take photo', style: GoogleFonts.inter()),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.camera);
@@ -249,7 +249,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: Text('Choose from gallery', style: GoogleFonts.commissioner()),
+              title: Text('Choose from gallery', style: GoogleFonts.inter()),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.gallery);
@@ -441,7 +441,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
         SnackBar(
           content: Text(
             widget.transaction != null ? 'Updated' : 'Saved',
-            style: GoogleFonts.commissioner(),
+            style: GoogleFonts.inter(),
           ),
           backgroundColor: AppColors.surface,
         ),

@@ -302,7 +302,7 @@ class _SubcategorySheet extends StatelessWidget {
                         Expanded(
                           child: Text(
                             category.name,
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               color: AppColors.textPrimary,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -383,7 +383,7 @@ class _SubcategoryTile extends StatelessWidget {
           color: isSelected ? accent : AppColors.textSecondary,
           size: 20,
         ),
-        title: Text(title, style: GoogleFonts.commissioner(fontWeight: FontWeight.w600)),
+        title: Text(title, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
         trailing: isSelected
             ? Icon(Icons.check_circle_rounded, color: accent, size: 21)
             : null,

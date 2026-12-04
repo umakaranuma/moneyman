@@ -38,7 +38,7 @@ class _SyncScreenState extends State<SyncScreen> {
         ),
         title: Text(
           'Sync',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -88,7 +88,7 @@ class _SyncScreenState extends State<SyncScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'Cloud Sync',
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
@@ -97,7 +97,7 @@ class _SyncScreenState extends State<SyncScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Keep your data synchronized across all devices',
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.textMuted,
                           fontSize: 14,
                         ),
@@ -124,7 +124,7 @@ class _SyncScreenState extends State<SyncScreen> {
                             const SizedBox(width: 8),
                             Text(
                               'Last sync: $_lastSyncTime',
-                              style: GoogleFonts.commissioner(
+                              style: GoogleFonts.inter(
                                 color: AppColors.textSecondary,
                                 fontSize: 12,
                               ),
@@ -245,7 +245,7 @@ class _SyncScreenState extends State<SyncScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.commissioner(
+      style: GoogleFonts.inter(
         color: AppColors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -303,7 +303,7 @@ class _SyncScreenState extends State<SyncScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
@@ -313,7 +313,7 @@ class _SyncScreenState extends State<SyncScreen> {
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         color: AppColors.textMuted,
                         fontSize: 12,
                       ),
@@ -379,18 +379,18 @@ class _SyncScreenState extends State<SyncScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           'Connect $service',
-          style: GoogleFonts.commissioner(color: AppColors.textPrimary),
+          style: GoogleFonts.inter(color: AppColors.textPrimary),
         ),
         content: Text(
           'Connect your $service account to enable cloud sync.',
-          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
+          style: GoogleFonts.inter(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.commissioner(color: AppColors.textMuted),
+              style: GoogleFonts.inter(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -400,7 +400,7 @@ class _SyncScreenState extends State<SyncScreen> {
                 SnackBar(
                   content: Text(
                     'Connected to $service',
-                    style: GoogleFonts.commissioner(),
+                    style: GoogleFonts.inter(),
                   ),
                 ),
               );
@@ -429,7 +429,7 @@ class _SyncScreenState extends State<SyncScreen> {
                   : type == 'download'
                   ? 'Downloading...'
                   : 'Syncing...',
-              style: GoogleFonts.commissioner(color: AppColors.textPrimary),
+              style: GoogleFonts.inter(color: AppColors.textPrimary),
             ),
           ],
         ),
@@ -449,7 +449,7 @@ class _SyncScreenState extends State<SyncScreen> {
                 : type == 'download'
                 ? 'Download completed'
                 : 'Sync completed',
-            style: GoogleFonts.commissioner(),
+            style: GoogleFonts.inter(),
           ),
         ),
       );

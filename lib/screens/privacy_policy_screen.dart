@@ -24,7 +24,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
         ),
         title: Text(
           'Privacy Policy',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -104,7 +104,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     ),),
                   child: Text(
                     'Last updated: ${DateTime.now().toString().split(' ')[0]}',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textMuted,
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
@@ -129,7 +129,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
         children: [
           Text(
             title,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -138,7 +138,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             content,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: AppColors.textSecondary,
               fontSize: 14,
               height: 1.6,

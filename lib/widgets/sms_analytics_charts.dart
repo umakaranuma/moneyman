@@ -64,7 +64,7 @@ class BankBreakdownPieChart extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 'Bank Breakdown',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -98,7 +98,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                         title: '${percentage.toStringAsFixed(1)}%',
                         color: color,
                         radius: 60,
-                        titleStyle: GoogleFonts.commissioner(
+                        titleStyle: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -112,7 +112,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                   children: [
                     Text(
                       'Total',
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 12,
                         color: AppColors.textMuted,
                       ),
@@ -120,7 +120,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       _formatCurrency(total),
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -157,7 +157,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                   Expanded(
                     child: Text(
                       bankName,
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
@@ -166,7 +166,7 @@ class BankBreakdownPieChart extends StatelessWidget {
                   ),
                   Text(
                     _formatCurrency(bankTotal),
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -243,7 +243,7 @@ class CreditDebitTrendsChart extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 'Credit vs Debit Trends',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -302,7 +302,7 @@ class CreditDebitTrendsChart extends StatelessWidget {
                       getTitlesWidget: (value, meta) {
                         return Text(
                           _formatShortCurrency(value),
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             fontSize: 10,
                             color: AppColors.textMuted,
                           ),
@@ -375,7 +375,7 @@ class CreditDebitTrendsChart extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.commissioner(fontSize: 12, color: AppColors.textMuted),
+          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
         ),
       ],
     );
@@ -402,7 +402,7 @@ class CreditDebitTrendsChart extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         label,
-        style: GoogleFonts.commissioner(fontSize: 10, color: AppColors.textMuted),
+        style: GoogleFonts.inter(fontSize: 10, color: AppColors.textMuted),
       ),
     );
   }
@@ -479,7 +479,7 @@ class BalanceOverTimeChart extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 'Balance Over Time',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -536,7 +536,7 @@ class BalanceOverTimeChart extends StatelessWidget {
                       getTitlesWidget: (value, meta) {
                         return Text(
                           _formatShortCurrency(value),
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             fontSize: 10,
                             color: AppColors.textMuted,
                           ),
@@ -611,7 +611,7 @@ class BalanceOverTimeChart extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         label,
-        style: GoogleFonts.commissioner(fontSize: 10, color: AppColors.textMuted),
+        style: GoogleFonts.inter(fontSize: 10, color: AppColors.textMuted),
       ),
     );
   }
@@ -677,7 +677,7 @@ class TransactionVolumeChart extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 'Transaction Volume',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -732,7 +732,7 @@ class TransactionVolumeChart extends StatelessWidget {
                       getTitlesWidget: (value, meta) {
                         return Text(
                           value.toInt().toString(),
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             fontSize: 10,
                             color: AppColors.textMuted,
                           ),
@@ -802,7 +802,7 @@ class TransactionVolumeChart extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: GoogleFonts.commissioner(fontSize: 12, color: AppColors.textMuted),
+          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
         ),
       ],
     );
@@ -829,7 +829,7 @@ class TransactionVolumeChart extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         label,
-        style: GoogleFonts.commissioner(fontSize: 10, color: AppColors.textMuted),
+        style: GoogleFonts.inter(fontSize: 10, color: AppColors.textMuted),
       ),
     );
   }

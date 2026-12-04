@@ -101,9 +101,11 @@ class HomeHeader extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         headerText,
-                        style: AppFonts.display(
+                        style: AppFonts.money(
                           fontSize: 17,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
+                          tabular: false,
                         ),
                       ),
                     ),

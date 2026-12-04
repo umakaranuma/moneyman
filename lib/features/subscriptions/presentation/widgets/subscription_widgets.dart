@@ -34,7 +34,7 @@ TextStyle subscriptionText(
   double size, {
   FontWeight weight = FontWeight.w400,
   Color? color,
-}) => GoogleFonts.commissioner(
+}) => GoogleFonts.inter(
   fontSize: size,
   fontWeight: weight,
   color: color ?? AppColors.textPrimary,
@@ -315,7 +315,7 @@ class PrimaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kControlRadius),
         ),
-        textStyle: GoogleFonts.commissioner(fontSize: 15, fontWeight: FontWeight.w600),
+        textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

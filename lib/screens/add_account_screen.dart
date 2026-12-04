@@ -114,7 +114,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 'Currency',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   color: AppColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -142,7 +142,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                     dense: true,
                     title: Text(
                       currency.displayLabel,
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 15,
                         fontWeight:
                             isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -195,7 +195,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 'Account Group',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   color: AppColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -228,7 +228,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                     dense: true,
                     title: Text(
                       account.categoryLabel,
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 15,
                         fontWeight:
                             isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -278,7 +278,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         ),
         title: Text(
           widget.account != null ? 'Edit Account' : 'New Account',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             fontSize: 22,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
@@ -382,7 +382,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
           children: [
             Text(
               title,
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
@@ -391,7 +391,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
             const Spacer(),
             Text(
               value,
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 fontSize: 14,
                 color: AppColors.textSecondary,
               ),
@@ -421,18 +421,18 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         controller: controller,
         maxLines: maxLines,
         validator: validator,
-        style: GoogleFonts.commissioner(
+        style: GoogleFonts.inter(
           fontSize: 15,
           color: AppColors.textPrimary,
         ),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: GoogleFonts.commissioner(
+          labelStyle: GoogleFonts.inter(
             fontSize: 13,
             color: AppColors.textMuted,
           ),
           hintText: hint,
-          hintStyle: GoogleFonts.commissioner(
+          hintStyle: GoogleFonts.inter(
             fontSize: 15,
             color: AppColors.textMuted,
           ),
@@ -463,19 +463,19 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
           }
           return null;
         },
-        style: GoogleFonts.commissioner(
+        style: GoogleFonts.inter(
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
         decoration: InputDecoration(
           labelText: 'Amount',
-          labelStyle: GoogleFonts.commissioner(
+          labelStyle: GoogleFonts.inter(
             fontSize: 13,
             color: AppColors.textMuted,
           ),
           prefixText: '${account.currencySymbol} ',
-          prefixStyle: GoogleFonts.commissioner(
+          prefixStyle: GoogleFonts.inter(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -505,7 +505,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         ),
         child: Text(
           'Save',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppColors.onPrimary,

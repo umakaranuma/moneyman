@@ -230,8 +230,7 @@ class FinanceColors extends ThemeExtension<FinanceColors> {
   }
 }
 
-/// Typography: Red Hat Display for headings and money, Commissioner for body
-/// copy.
+/// Typography: Red Hat Display for headings, Inter for body copy and numbers.
 class AppFonts {
   static TextStyle display({
     double? fontSize,
@@ -253,7 +252,7 @@ class AppFonts {
     Color? color,
     double? letterSpacing,
     double? height,
-  }) => GoogleFonts.commissioner(
+  }) => GoogleFonts.inter(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,
@@ -265,16 +264,18 @@ class AppFonts {
     double? fontSize,
     FontWeight fontWeight = FontWeight.w600,
     Color? color,
-    double letterSpacing = -0.2,
+    double letterSpacing = 0,
     double? height,
-  }) => GoogleFonts.redHatDisplay(
+    bool tabular = true,
+  }) => GoogleFonts.inter(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,
     letterSpacing: letterSpacing,
     height: height,
-    // Equal-width digits keep columns of amounts aligned.
-    fontFeatures: const [FontFeature.tabularFigures()],
+    // Equal-width digits keep columns of amounts aligned. A single large
+    // amount reads better without them, as a wide "1" leaves a visible gap.
+    fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
   );
 }
 

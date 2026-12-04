@@ -211,7 +211,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           Expanded(
             child: Text(
               "Filters",
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -225,7 +225,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           const SizedBox(width: 8),
           Text(
             DateFormat('MMM yyyy').format(_selectedMonth),
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
@@ -250,7 +250,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
         children: [
           Text(
             "Monthly Overview",
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontWeight: FontWeight.w600,
               fontSize: 14,
               color: AppColors.textMuted,
@@ -259,7 +259,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           const SizedBox(height: 12),
           Text(
             Helpers.formatCurrency(summary['total']!),
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 26,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -293,7 +293,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
         children: [
           Text(
             label,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 12,
               color: AppColors.textMuted,
             ),
@@ -301,7 +301,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           const SizedBox(height: 4),
           Text(
             Helpers.formatCurrency(value),
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: color,
@@ -343,7 +343,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontWeight: FontWeight.w600,
               color: isSelected
                   ? AppColors.onPrimary
@@ -376,7 +376,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
         ),
         child: Text(
           label,
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: isSelected
                 ? AppColors.primary
                 : AppColors.textPrimary,
@@ -455,7 +455,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
         children: [
           Text(
             "Transfers",
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: AppColors.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -491,7 +491,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
           const SizedBox(height: 24),
           Text(
             "Account types",
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: AppColors.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -606,7 +606,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
                 ),
                 child: Text(
                   'Clear',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     color: AppColors.textMuted,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -635,7 +635,7 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
                   const SizedBox(width: 8),
                   Text(
                     'Apply Filters',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),

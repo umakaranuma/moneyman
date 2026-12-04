@@ -64,7 +64,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         ),
         title: Text(
           'Feedback',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -98,7 +98,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'We\'d Love Your Feedback',
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
@@ -107,7 +107,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Help us improve by sharing your thoughts',
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.textMuted,
                           fontSize: 14,
                         ),
@@ -195,10 +195,10 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       TextField(
                         controller: _feedbackController,
                         maxLines: 6,
-                        style: GoogleFonts.commissioner(color: AppColors.textPrimary),
+                        style: GoogleFonts.inter(color: AppColors.textPrimary),
                         decoration: InputDecoration(
                           hintText: 'Tell us what you think...',
-                          hintStyle: GoogleFonts.commissioner(
+                          hintStyle: GoogleFonts.inter(
                             color: AppColors.textMuted,
                           ),
                           filled: false,
@@ -211,10 +211,10 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       TextField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        style: GoogleFonts.commissioner(color: AppColors.textPrimary),
+                        style: GoogleFonts.inter(color: AppColors.textPrimary),
                         decoration: InputDecoration(
                           hintText: 'Your email (optional)',
-                          hintStyle: GoogleFonts.commissioner(
+                          hintStyle: GoogleFonts.inter(
                             color: AppColors.textMuted,
                           ),
                           prefixIcon: Icon(
@@ -280,7 +280,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                           )
                         : Text(
                             'Submit Feedback',
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               color: AppColors.onPrimary,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -301,7 +301,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.commissioner(
+      style: GoogleFonts.inter(
         color: AppColors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -343,7 +343,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             Expanded(
               child: Text(
                 title,
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   color: AppColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -377,7 +377,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         SnackBar(
           content: Text(
             'Please enter your feedback',
-            style: GoogleFonts.commissioner(),
+            style: GoogleFonts.inter(),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -447,7 +447,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           SnackBar(
             content: Text(
               result['message'] ?? 'Feedback sent successfully!',
-              style: GoogleFonts.commissioner(),
+              style: GoogleFonts.inter(),
             ),
             backgroundColor: Colors.green,
             duration: const Duration(seconds: 3),
@@ -495,7 +495,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               SnackBar(
                 content: Text(
                   'Email app opened. Please send the email to submit your feedback.',
-                  style: GoogleFonts.commissioner(),
+                  style: GoogleFonts.inter(),
                 ),
                 backgroundColor: AppColors.surface,
                 duration: const Duration(seconds: 3),
@@ -523,7 +523,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           SnackBar(
             content: Text(
               'Feedback shared. Please send it to fynux.bussiness@gmail.com',
-              style: GoogleFonts.commissioner(),
+              style: GoogleFonts.inter(),
             ),
             backgroundColor: AppColors.surface,
             duration: const Duration(seconds: 4),
@@ -542,7 +542,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             ),
             title: Text(
               'Email Content',
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
@@ -554,7 +554,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 children: [
                   Text(
                     'To: fynux.bussiness@gmail.com',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -562,7 +562,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Subject: $subject',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -570,12 +570,12 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   const SizedBox(height: 16),
                   Text(
                     body,
-                    style: GoogleFonts.commissioner(color: AppColors.textSecondary),
+                    style: GoogleFonts.inter(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     'Please copy this content and send it via your email app.',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -588,7 +588,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   'Close',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),

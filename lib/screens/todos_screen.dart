@@ -86,7 +86,7 @@ class _TodosScreenState extends State<TodosScreen> {
             const SizedBox(width: 10),
             Text(
               'Todos',
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 color: AppColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -178,7 +178,7 @@ class _TodosScreenState extends State<TodosScreen> {
               const Spacer(),
               Text(
                 '$count',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   color: color,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -189,7 +189,7 @@ class _TodosScreenState extends State<TodosScreen> {
           const SizedBox(height: 8),
           Text(
             title,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -230,7 +230,7 @@ class _TodosScreenState extends State<TodosScreen> {
                   const SizedBox(width: 8),
                   Text(
                     DateFormat('MMM dd, yyyy').format(_selectedDate),
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.primary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -271,7 +271,7 @@ class _TodosScreenState extends State<TodosScreen> {
                   ),
                   child: Text(
                     'Today',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.primary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -395,7 +395,7 @@ class _TodosScreenState extends State<TodosScreen> {
               children: [
                 Text(
                   todo.title,
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     color: todo.isDone
                         ? AppColors.textMuted
                         : AppColors.textPrimary,
@@ -409,7 +409,7 @@ class _TodosScreenState extends State<TodosScreen> {
                   const SizedBox(height: 4),
                   Text(
                     todo.description!,
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -429,7 +429,7 @@ class _TodosScreenState extends State<TodosScreen> {
                       const SizedBox(width: 4),
                       Text(
                         'Rescheduled from ${DateFormat('MMM dd').format(todo.originalScheduledDate!)}',
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.expense,
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -475,7 +475,7 @@ class _TodosScreenState extends State<TodosScreen> {
                       const SizedBox(width: 12),
                       Text(
                         'Reschedule',
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.textPrimary,
                           fontSize: 14,
                         ),
@@ -495,7 +495,7 @@ class _TodosScreenState extends State<TodosScreen> {
                     const SizedBox(width: 12),
                     Text(
                       'Edit',
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         color: AppColors.textPrimary,
                         fontSize: 14,
                       ),
@@ -515,7 +515,7 @@ class _TodosScreenState extends State<TodosScreen> {
                     const SizedBox(width: 12),
                     Text(
                       'Delete',
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         color: AppColors.expense,
                         fontSize: 14,
                       ),
@@ -553,7 +553,7 @@ class _TodosScreenState extends State<TodosScreen> {
             const SizedBox(width: 12),
             Text(
               'Reschedule Task',
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
@@ -562,14 +562,14 @@ class _TodosScreenState extends State<TodosScreen> {
         ),
         content: Text(
           'Select a new date for "${todo.title}"',
-          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
+          style: GoogleFonts.inter(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.commissioner(color: AppColors.textMuted),
+              style: GoogleFonts.inter(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -615,7 +615,7 @@ class _TodosScreenState extends State<TodosScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Task rescheduled to ${DateFormat('MMM dd, yyyy').format(picked)}',
-                          style: GoogleFonts.commissioner(),
+                          style: GoogleFonts.inter(),
                         ),
                       ],
                     ),
@@ -626,7 +626,7 @@ class _TodosScreenState extends State<TodosScreen> {
             },
             child: Text(
               'Select Date',
-              style: GoogleFonts.commissioner(fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -657,7 +657,7 @@ class _TodosScreenState extends State<TodosScreen> {
             const SizedBox(width: 12),
             Text(
               'Delete Task',
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
@@ -666,14 +666,14 @@ class _TodosScreenState extends State<TodosScreen> {
         ),
         content: Text(
           'Are you sure you want to delete "${todo.title}"?',
-          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
+          style: GoogleFonts.inter(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.commissioner(color: AppColors.textMuted),
+              style: GoogleFonts.inter(color: AppColors.textMuted),
             ),
           ),
           GestureDetector(
@@ -691,7 +691,7 @@ class _TodosScreenState extends State<TodosScreen> {
                         size: 18,
                       ),
                       const SizedBox(width: 10),
-                      Text('Task deleted', style: GoogleFonts.commissioner()),
+                      Text('Task deleted', style: GoogleFonts.inter()),
                     ],
                   ),
                   backgroundColor: AppColors.surface,
@@ -706,7 +706,7 @@ class _TodosScreenState extends State<TodosScreen> {
               ),
               child: Text(
                 'Delete',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   color: AppColors.expense,
                   fontWeight: FontWeight.w600,
                 ),
@@ -738,7 +738,7 @@ class _TodosScreenState extends State<TodosScreen> {
           const SizedBox(height: 24),
           Text(
             'No tasks for this date',
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -747,7 +747,7 @@ class _TodosScreenState extends State<TodosScreen> {
           const SizedBox(height: 8),
           Text(
             'Tap + to add a new task',
-            style: GoogleFonts.commissioner(fontSize: 14, color: AppColors.textMuted),
+            style: GoogleFonts.inter(fontSize: 14, color: AppColors.textMuted),
           ),
         ],
       ),

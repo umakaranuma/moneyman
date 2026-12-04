@@ -24,7 +24,7 @@ class TermsOfServiceScreen extends StatelessWidget {
         ),
         title: Text(
           'Terms of Service',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w600,
@@ -110,7 +110,7 @@ class TermsOfServiceScreen extends StatelessWidget {
                     ),),
                   child: Text(
                     'Last updated: ${DateTime.now().toString().split(' ')[0]}',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textMuted,
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
@@ -135,7 +135,7 @@ class TermsOfServiceScreen extends StatelessWidget {
         children: [
           Text(
             title,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -144,7 +144,7 @@ class TermsOfServiceScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             content,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: AppColors.textSecondary,
               fontSize: 14,
               height: 1.6,

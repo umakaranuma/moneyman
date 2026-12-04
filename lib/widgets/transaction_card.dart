@@ -117,7 +117,7 @@ class TransactionCard extends StatelessWidget {
                 children: [
                   Text(
                     transaction.title,
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontSize: 14,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
@@ -134,7 +134,7 @@ class TransactionCard extends StatelessWidget {
                         ),
                         child: Text(
                           transaction.category ?? 'Other',
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             fontSize: 10,
                             color: _typeColor,
                             fontWeight: FontWeight.w500,
@@ -146,7 +146,7 @@ class TransactionCard extends StatelessWidget {
                         transaction.type == TransactionType.transfer
                             ? '${transaction.fromAccount} → ${transaction.toAccount}'
                             : _getAccountTypeLabel(transaction.accountType),
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           fontSize: 11,
                           color: AppColors.textMuted,
                         ),
@@ -183,7 +183,7 @@ class TransactionCard extends StatelessWidget {
               children: [
                 Text(
                   '$prefix${Helpers.formatCurrency(transaction.amount, symbol: "")}',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: _typeColor,
@@ -191,7 +191,7 @@ class TransactionCard extends StatelessWidget {
                 ),
                 Text(
                   DateFormat('MMM dd').format(transaction.date),
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 10,
                     color: AppColors.textMuted,
                   ),

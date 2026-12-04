@@ -88,7 +88,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ),
         title: Text(
           'Calendar',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -140,9 +140,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 return transactionsByDate[date] ?? [];
               },
               calendarStyle: CalendarStyle(
-                defaultTextStyle: GoogleFonts.commissioner(color: AppColors.textPrimary),
-                weekendTextStyle: GoogleFonts.commissioner(color: AppColors.textPrimary),
-                outsideTextStyle: GoogleFonts.commissioner(color: AppColors.textMuted),
+                defaultTextStyle: GoogleFonts.inter(color: AppColors.textPrimary),
+                weekendTextStyle: GoogleFonts.inter(color: AppColors.textPrimary),
+                outsideTextStyle: GoogleFonts.inter(color: AppColors.textMuted),
                 todayDecoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
@@ -168,7 +168,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 formatButtonVisible: true,
                 titleCentered: true,
                 formatButtonShowsNext: false,
-                titleTextStyle: GoogleFonts.commissioner(
+                titleTextStyle: GoogleFonts.inter(
                   color: AppColors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -177,7 +177,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     Icon(Icons.chevron_left_rounded, color: AppColors.textPrimary),
                 rightChevronIcon:
                     Icon(Icons.chevron_right_rounded, color: AppColors.textPrimary),
-                formatButtonTextStyle: GoogleFonts.commissioner(
+                formatButtonTextStyle: GoogleFonts.inter(
                   color: AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -189,11 +189,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ),
               daysOfWeekStyle: DaysOfWeekStyle(
-                weekdayStyle: GoogleFonts.commissioner(
+                weekdayStyle: GoogleFonts.inter(
                   color: AppColors.textMuted,
                   fontWeight: FontWeight.w500,
                 ),
-                weekendStyle: GoogleFonts.commissioner(
+                weekendStyle: GoogleFonts.inter(
                   color: AppColors.secondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -266,7 +266,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     const SizedBox(width: 12),
                     Text(
                       DateFormat('MMMM dd, yyyy').format(_selectedDay),
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         color: AppColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -296,7 +296,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   child: Text(
                     Helpers.formatCurrency(_getDayTotal(_selectedDay).abs()),
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -331,7 +331,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         const SizedBox(height: 16),
                         Text(
                           'No transactions',
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             color: AppColors.textMuted,
                             fontSize: 14,
                           ),
@@ -448,7 +448,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 children: [
                   Text(
                     transaction.title,
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontSize: 14,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w500,
@@ -456,7 +456,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   Text(
                     transaction.category ?? 'Other',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontSize: 11,
                       color: AppColors.textMuted,
                     ),
@@ -468,7 +468,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             // Amount
             Text(
               Helpers.formatCurrency(transaction.amount),
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: color,

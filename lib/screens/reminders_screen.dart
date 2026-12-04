@@ -45,20 +45,20 @@ class _RemindersScreenState extends State<RemindersScreen> {
         backgroundColor: AppColors.surface,
         title: Text(
           'Delete reminder',
-          style: GoogleFonts.commissioner(color: AppColors.textPrimary),
+          style: GoogleFonts.inter(color: AppColors.textPrimary),
         ),
         content: Text(
           'Remove "${reminder.title}"? Notifications for this reminder will be cancelled.',
-          style: GoogleFonts.commissioner(color: AppColors.textSecondary),
+          style: GoogleFonts.inter(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancel', style: GoogleFonts.commissioner(color: AppColors.textMuted)),
+            child: Text('Cancel', style: GoogleFonts.inter(color: AppColors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Delete', style: GoogleFonts.commissioner(color: AppColors.expense)),
+            child: Text('Delete', style: GoogleFonts.inter(color: AppColors.expense)),
           ),
         ],
       ),
@@ -104,7 +104,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             const SizedBox(width: 10),
             Text(
               'Reminders',
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 color: AppColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -148,7 +148,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           leading: Icon(Icons.autorenew_rounded, color: AppColors.primary),
           title: Text(
             'Subscriptions & packages',
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -156,7 +156,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           ),
           subtitle: Text(
             'Track renewals and package expiry dates',
-            style: GoogleFonts.commissioner(fontSize: 12, color: AppColors.textMuted),
+            style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
           ),
           trailing: Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
           onTap: () => context.goToSubscriptions(),
@@ -174,7 +174,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           const SizedBox(width: 8),
           Text(
             title,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -200,7 +200,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             const SizedBox(height: 16),
             Text(
               'No reminders yet',
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -210,7 +210,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             Text(
               'Add daily, monthly or annual reminders.\nFor packages, use Subscriptions & packages above.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 fontSize: 14,
                 color: AppColors.textMuted,
               ),
@@ -306,7 +306,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                               const SizedBox(width: 4),
                               Text(
                                 'Just notified',
-                                style: GoogleFonts.commissioner(
+                                style: GoogleFonts.inter(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.primary,
@@ -329,7 +329,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       ],
                       Text(
                         reminder.title,
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -340,7 +340,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         Text(
                           '${DateFormat('dd.MM.yyyy').format(reminder.dueDate!)}'
                               '${reminder.dueTimeHour != null ? " at ${reminder.dueTimeHour!.toString().padLeft(2, '0')}:${(reminder.dueTimeMinute ?? 0).toString().padLeft(2, '0')}" : ""}',
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                           ),
@@ -350,7 +350,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
                               reminder.note!,
-                              style: GoogleFonts.commissioner(
+                              style: GoogleFonts.inter(
                                 fontSize: 12,
                                 color: AppColors.textMuted,
                               ),
@@ -395,7 +395,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       ),
       child: Text(
         text,
-        style: GoogleFonts.commissioner(
+        style: GoogleFonts.inter(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: AppColors.textSecondary,
@@ -416,7 +416,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       ),
       child: Text(
         text,
-        style: GoogleFonts.commissioner(
+        style: GoogleFonts.inter(
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: AppColors.primary,
@@ -435,7 +435,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       icon: Icon(Icons.add_rounded, color: AppColors.onPrimary),
       label: Text(
         'Add reminder',
-        style: GoogleFonts.commissioner(
+        style: GoogleFonts.inter(
           color: AppColors.onPrimary,
           fontWeight: FontWeight.w600,
           fontSize: 14,

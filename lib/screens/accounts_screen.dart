@@ -212,7 +212,7 @@ class _AccountsScreenState extends State<AccountsScreen>
                     onPressed: () => Navigator.pop(context),
                     child: Text(
                       'Cancel',
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primary,
@@ -240,7 +240,7 @@ class _AccountsScreenState extends State<AccountsScreen>
         child: Center(
           child: Text(
             title,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 16,
               fontWeight: FontWeight.w500,
               color: isDestructive ? AppColors.expense : AppColors.textPrimary,
@@ -437,7 +437,7 @@ class _AccountsScreenState extends State<AccountsScreen>
               children: [
                 Text(
                   'Credit Cards',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -805,7 +805,7 @@ class _AccountsScreenState extends State<AccountsScreen>
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -837,7 +837,7 @@ class _AccountsScreenState extends State<AccountsScreen>
                       Expanded(
                         child: Text(
                           account.name,
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
@@ -848,7 +848,7 @@ class _AccountsScreenState extends State<AccountsScreen>
                           account.balance,
                           symbol: account.currency,
                         ),
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: account.balance >= 0
@@ -888,7 +888,7 @@ class _AccountsScreenState extends State<AccountsScreen>
           Expanded(
             child: Text(
               name,
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -899,14 +899,14 @@ class _AccountsScreenState extends State<AccountsScreen>
             children: [
               Text(
                 'Payable',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 12,
                   color: AppColors.textMuted,
                 ),
               ),
               Text(
                 Helpers.formatCurrency(payable, symbol: currency),
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -920,14 +920,14 @@ class _AccountsScreenState extends State<AccountsScreen>
             children: [
               Text(
                 'Outstanding',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 12,
                   color: AppColors.textMuted,
                 ),
               ),
               Text(
                 Helpers.formatCurrency(outstanding, symbol: currency),
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -1029,7 +1029,7 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                     child: Text(
                       'Show / Hide Accounts',
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -1064,14 +1064,14 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                           },
                           title: Text(
                             account.name,
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               fontSize: 15,
                               color: AppColors.textPrimary,
                             ),
                           ),
                           subtitle: Text(
                             '${account.categoryLabel} • ${account.currencySymbol}',
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               color: AppColors.textMuted,
                               fontSize: 12,
                             ),
@@ -1104,7 +1104,7 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                 ),
                 child: Text(
                   'Save',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1119,7 +1119,7 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   'Cancel',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
@@ -1166,7 +1166,7 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                     child: Text(
                       'Delete Accounts',
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -1199,14 +1199,14 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                           },
                           title: Text(
                             account.name,
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               fontSize: 15,
                               color: AppColors.textPrimary,
                             ),
                           ),
                           subtitle: Text(
                             '${account.categoryLabel} • ${account.currencySymbol}',
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               color: AppColors.textMuted,
                               fontSize: 12,
                             ),
@@ -1247,7 +1247,7 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                 ),
                 child: Text(
                   'Delete',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1262,7 +1262,7 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   'Cancel',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,

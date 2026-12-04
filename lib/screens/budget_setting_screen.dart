@@ -222,7 +222,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
               const SizedBox(width: 12),
               Text(
                 'Budget Planner',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: AppColors.onPrimary,
@@ -233,7 +233,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
           const SizedBox(height: 8),
           Text(
             'Set your monthly limits for $_selectedYear',
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 13,
               color: AppColors.onPrimary.withValues(alpha: 0.7),
             ),
@@ -252,7 +252,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Text(
             'Year',
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.textMuted,
@@ -293,7 +293,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
                   ),
                   child: Text(
                     '$y',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontWeight: FontWeight.w600,
                       color: isSelected
                           ? AppColors.onPrimary
@@ -309,7 +309,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Text(
             'Month',
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.textMuted,
@@ -351,7 +351,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
                   ),
                   child: Text(
                     _monthNames[index],
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontWeight: FontWeight.w600,
                       color: isSelected
                           ? AppColors.onPrimary
@@ -401,7 +401,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
               Expanded(
                 child: Text(
                   category.name,
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -419,14 +419,14 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
                   ],
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textPrimary,
                   ),
                   decoration: InputDecoration(
                     hintText: '0',
-                    hintStyle: GoogleFonts.commissioner(
+                    hintStyle: GoogleFonts.inter(
                       fontSize: 13,
                       color: AppColors.textMuted,
                     ),
@@ -471,7 +471,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
               children: [
                 Text(
                   'Spent ${spent.toStringAsFixed(0)}',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 11,
                     color: AppColors.textMuted,
                   ),
@@ -480,7 +480,7 @@ class _BudgetSettingScreenState extends State<BudgetSettingScreen> {
                   isOver
                       ? 'Over ${remaining.abs().toStringAsFixed(0)}'
                       : 'Left ${remaining.toStringAsFixed(0)}',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: isOver ? AppColors.error : AppColors.primary,

@@ -240,7 +240,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
             children: [
               Text(
                 label,
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: isSelected ? AppColors.onPrimary : AppColors.textSecondary,
@@ -249,7 +249,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
               if (isCustom)
                 Text(
                   '${DateFormat('MMM dd').format(_customStartDate!)} - ${DateFormat('MMM dd').format(_customEndDate!)}',
-                  style: GoogleFonts.commissioner(
+                  style: GoogleFonts.inter(
                     fontSize: 9,
                     color: isSelected
                         ? AppColors.onPrimary.withValues(alpha: 0.8)
@@ -324,7 +324,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           const SizedBox(height: 12),
           Text(
             title,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 11,
               fontWeight: FontWeight.w500,
               color: AppColors.textMuted,
@@ -335,7 +335,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
             fit: BoxFit.scaleDown,
             child: Text(
               _formatCurrency(amount),
-              style: GoogleFonts.commissioner(
+              style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -367,7 +367,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           const SizedBox(height: 24),
           Text(
             'No transaction data',
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -376,7 +376,7 @@ class _SmsAnalyticsTabState extends State<SmsAnalyticsTab> {
           const SizedBox(height: 8),
           Text(
             'Import SMS transactions to see analytics',
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 14,
               color: AppColors.textMuted,
             ),

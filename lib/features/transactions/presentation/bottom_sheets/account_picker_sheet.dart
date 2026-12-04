@@ -110,7 +110,7 @@ class AccountPickerSheet extends StatelessWidget {
                         children: [
                           Text(
                             'Select Account',
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               color: AppColors.textPrimary,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -119,7 +119,7 @@ class AccountPickerSheet extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             'Where this transaction is recorded',
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               color: AppColors.textSecondary,
                               fontSize: 13,
                             ),
@@ -212,7 +212,7 @@ class _AccountTile extends StatelessWidget {
         visualDensity: const VisualDensity(vertical: -1),
         title: Text(
           label,
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -220,7 +220,7 @@ class _AccountTile extends StatelessWidget {
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.commissioner(fontSize: 12, color: AppColors.textMuted),
+          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
         ),
         trailing: isSelected
             ? Icon(Icons.check_circle_rounded, color: accent, size: 22)

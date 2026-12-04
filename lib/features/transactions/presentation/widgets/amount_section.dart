@@ -63,7 +63,11 @@ class AmountSection extends StatelessWidget {
                     ),
                   ],
                   cursorColor: color,
-                  style: AppFonts.money(fontSize: 30, color: color),
+                  style: AppFonts.money(
+                    fontSize: 30,
+                    color: color,
+                    tabular: false,
+                  ),
                   decoration: InputDecoration(
                     filled: false,
                     border: InputBorder.none,
@@ -75,6 +79,7 @@ class AmountSection extends StatelessWidget {
                     hintStyle: AppFonts.money(
                       fontSize: 30,
                       color: AppColors.textMuted.withValues(alpha: 0.6),
+                      tabular: false,
                     ),
                     isDense: true,
                     contentPadding: EdgeInsets.zero,

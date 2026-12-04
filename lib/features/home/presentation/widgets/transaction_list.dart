@@ -83,9 +83,11 @@ class _DateGroup extends StatelessWidget {
               children: [
                 Text(
                   '${date.day}',
-                  style: AppFonts.display(
+                  style: AppFonts.money(
                     fontSize: 18,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
+                    tabular: false,
                   ),
                 ),
                 const SizedBox(width: 8),

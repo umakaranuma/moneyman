@@ -137,7 +137,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   const SizedBox(width: 16),
                   Text(
                     'Calculator',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.textPrimary,
                       fontSize: 24,
                       fontWeight: FontWeight.w500,
@@ -175,7 +175,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           ),
                           child: Text(
                             '$_result $_operation',
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               color: AppColors.primary,
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
@@ -189,7 +189,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       alignment: Alignment.centerRight,
                       child: Text(
                        Helpers.formatCurrency(double.tryParse(_display) ?? 0),
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                           color: AppColors.textPrimary,
                           fontSize: 64,
                           fontWeight: FontWeight.w400,
@@ -364,7 +364,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         child: Center(
           child: Text(
             text,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               color: isEquals
                   ? AppColors.onPrimary
                   : isOperator

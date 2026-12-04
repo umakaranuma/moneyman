@@ -145,7 +145,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
         ),
         title: Text(
           widget.reminder != null ? 'Edit reminder' : 'Add reminder',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -168,7 +168,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
                   const SizedBox(width: 6),
                   Text(
                     'Save',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.onPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -191,7 +191,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
                 children: [
                   Text(
                     'Repeat',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       fontSize: 12,
                       color: AppColors.textMuted,
                       fontWeight: FontWeight.w500,
@@ -214,20 +214,20 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
             _card(
               child: TextFormField(
                 controller: _titleController,
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   color: AppColors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
                 decoration: InputDecoration(
                   hintText: 'e.g. Pay internet bill',
-                  hintStyle: GoogleFonts.commissioner(color: AppColors.textMuted),
+                  hintStyle: GoogleFonts.inter(color: AppColors.textMuted),
                   filled: false,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   labelText: 'Title',
-                  labelStyle: GoogleFonts.commissioner(color: AppColors.textMuted, fontSize: 12),
+                  labelStyle: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 12),
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Enter a title';
@@ -239,16 +239,16 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
             _card(
               child: TextFormField(
                 controller: _labelController,
-                style: GoogleFonts.commissioner(color: AppColors.textPrimary),
+                style: GoogleFonts.inter(color: AppColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'e.g. Bills (optional)',
-                  hintStyle: GoogleFonts.commissioner(color: AppColors.textMuted),
+                  hintStyle: GoogleFonts.inter(color: AppColors.textMuted),
                   filled: false,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   labelText: 'Label',
-                  labelStyle: GoogleFonts.commissioner(color: AppColors.textMuted, fontSize: 12),
+                  labelStyle: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 12),
                 ),
               ),
             ),
@@ -274,7 +274,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
                 _recurrence == ReminderRecurrence.daily
                     ? 'Daily reminders notify every day at the selected time.'
                     : 'You will be notified one day before and on the day at the selected time.',
-                style: GoogleFonts.commissioner(
+                style: GoogleFonts.inter(
                   fontSize: 12,
                   color: AppColors.textMuted,
                 ),
@@ -284,7 +284,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
               child: TextFormField(
                 controller: _noteController,
                 maxLines: 3,
-                style: GoogleFonts.commissioner(color: AppColors.textPrimary),
+                style: GoogleFonts.inter(color: AppColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Description (optional)',
                   filled: false,
@@ -318,7 +318,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: selected ? AppColors.primary : AppColors.textSecondary,
@@ -350,7 +350,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
         children: [
           Text(
             label,
-            style: GoogleFonts.commissioner(
+            style: GoogleFonts.inter(
               fontSize: 12,
               color: AppColors.textMuted,
               fontWeight: FontWeight.w500,
@@ -374,7 +374,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
                       const SizedBox(width: 8),
                       Text(
                         DateFormat('dd.MM.yyyy').format(date),
-                        style: GoogleFonts.commissioner(
+                        style: GoogleFonts.inter(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
@@ -401,7 +401,7 @@ class _AddEditReminderScreenState extends State<AddEditReminderScreen> {
                         const SizedBox(width: 8),
                         Text(
                           timeLabel ?? 'Time',
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             color: AppColors.textSecondary,
                             fontSize: 14,
                           ),

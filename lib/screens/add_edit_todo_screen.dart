@@ -117,7 +117,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
         ),
         title: Text(
           widget.todo != null ? 'Edit Task' : 'New Task',
-          style: GoogleFonts.commissioner(
+          style: GoogleFonts.inter(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -139,7 +139,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                   const SizedBox(width: 6),
                   Text(
                     'Save',
-                    style: GoogleFonts.commissioner(
+                    style: GoogleFonts.inter(
                       color: AppColors.onPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -181,14 +181,14 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _titleController,
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         color: AppColors.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Task title',
-                        hintStyle: GoogleFonts.commissioner(
+                        hintStyle: GoogleFonts.inter(
                           color: AppColors.textMuted,
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
@@ -241,7 +241,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Description (Optional)',
-                          style: GoogleFonts.commissioner(
+                          style: GoogleFonts.inter(
                             color: AppColors.textMuted,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -254,14 +254,14 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: TextFormField(
                       controller: _descriptionController,
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         color: AppColors.textPrimary,
                         fontSize: 14,
                         height: 1.6,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Add details about this task...',
-                        hintStyle: GoogleFonts.commissioner(
+                        hintStyle: GoogleFonts.inter(
                           color: AppColors.textMuted,
                           fontSize: 14,
                         ),
@@ -309,7 +309,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                         children: [
                           Text(
                             'Scheduled Date',
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: AppColors.textMuted,
@@ -318,7 +318,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                           const SizedBox(height: 4),
                           Text(
                             DateFormat('EEEE, MMMM dd, yyyy').format(_selectedDate),
-                            style: GoogleFonts.commissioner(
+                            style: GoogleFonts.inter(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
@@ -355,7 +355,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                     const SizedBox(width: 10),
                     Text(
                       widget.todo != null ? 'Update Task' : 'Save Task',
-                      style: GoogleFonts.commissioner(
+                      style: GoogleFonts.inter(
                         color: AppColors.onPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
