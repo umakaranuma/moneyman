@@ -105,3 +105,8 @@ All data is stored locally on the device using Hive. No internet connection or b
 ## License
 
 This project is for personal use.
+
+
+## Release  Build comands
+flutter build apk --release --dart-define=FINZO_SMS=true
+flutter build appbundle --release --dart-define=FINZO_SMS=true
