@@ -94,6 +94,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       '\n'
                       'Finzo does not give your financial records or bank messages to AdMob.\n'
                       '\n'
+                      'Where the law requires it, for example in the European Economic Area, the United Kingdom and Switzerland, Finzo asks for your choice before showing ads. You can change it later under More, "Ad privacy choices".\n'
+                      '\n'
+                      'You can choose to watch a video ad to remove ads for 24 hours. It plays only if you ask for it.\n'
+                      '\n'
                       'You can reset or delete your advertising ID in your Android settings. How Google uses this data: https://policies.google.com/technologies/partner-sites',
                 ),
                 const SizedBox(height: 24),

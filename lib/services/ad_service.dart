@@ -1,186 +1,295 @@
-import 'dart:io';
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+import 'interstitial_pacer.dart';
+import 'mobile_ads_config.dart';
 import 'storage_service.dart';
 
-class AdService {
+enum RewardOutcome {
+  /// The video was watched and the ad-free day has started.
+  earned,
+
+  /// The user closed the video early.
+  closedEarly,
+
+  /// No video could be shown.
+  unavailable,
+}
+
+/// Finzo's ads: consent, the full-screen ad between tasks and the video a user
+/// can choose to watch. Nothing here ever delays or blocks what the user was
+/// doing. The banner is drawn by `AdaptiveBannerAdSlot`.
+class AdService extends ChangeNotifier {
   AdService._();
+  static final instance = AdService._();
 
-  static const String _androidBannerProdId =
-      'ca-app-pub-8425136910231843/9421211590';
-  static const String _androidInterstitialProdId =
-      'ca-app-pub-8425136910231843/6543037867';
-  static const String _androidRewardedProdId =
-      'ca-app-pub-8425136910231843/6795048256';
-  static const String _iosBannerTestId =
-      'ca-app-pub-3940256099942544/2934735716';
-  static const String _iosInterstitialTestId =
-      'ca-app-pub-3940256099942544/4411468910';
-  static const String _iosRewardedTestId =
-      'ca-app-pub-3940256099942544/1712485313';
+  bool _started = false;
+  bool _sdkReady = false;
+  bool _privacyOptionsRequired = false;
+  bool _showingAd = false;
+  Future<void> _sdkQueue = Future.value();
+  Timer? _adFreeEnd;
 
-  // Android Production IDs are configured above.
-  static const String _iosBannerProdId = _iosBannerTestId;
-  static const String _iosInterstitialProdId = _iosInterstitialTestId;
-  static const String _iosRewardedProdId = _iosRewardedTestId;
+  InterstitialAd? _interstitial;
+  DateTime? _interstitialLoadedAt;
+  bool _loadingInterstitial = false;
 
-  static Future<InitializationStatus> init() async {
-    final status = await MobileAds.instance.initialize();
-    
-    // Configure this specific device as a test device using its hashed ID
-    await MobileAds.instance.updateRequestConfiguration(
-      RequestConfiguration(
-        testDeviceIds: ['AB13D7D0BF33D444802701C880D74ECD'],
-      ),
-    );
-    
-    return status;
+  RewardedAd? _rewarded;
+  DateTime? _rewardedLoadedAt;
+  Future<RewardedAd?>? _loadingRewarded;
+
+  late final _pacer = InterstitialPacer(
+    tasksPerAd: MobileAdsConfig.tasksPerInterstitial,
+    minGap: MobileAdsConfig.minInterstitialGap,
+    tasks: StorageService.getAdTaskCount(),
+  );
+
+  /// True once consent allows ads and the ad library has started.
+  bool get isReady => _sdkReady;
+
+  /// True when ads may be on screen now.
+  bool get showAds => _sdkReady && adFreeUntil == null;
+
+  /// When the ad-free time ends, or null if there is none.
+  DateTime? get adFreeUntil => StorageService.adFreeUntil();
+
+  /// True where the law requires a way to change the consent choice.
+  bool get privacyOptionsRequired => _privacyOptionsRequired;
+
+  /// Asks for consent where the law needs it, then starts the ad library. Call
+  /// once the app is on screen. Without internet nothing is shown.
+  Future<void> start() async {
+    if (!MobileAdsConfig.isSupported || _started) return;
+    _started = true;
+    _watchAdFreeEnd();
+    _requestConsent();
+    // Consent from an earlier session lets ads load without waiting.
+    await _initialiseSdk();
   }
 
-  static String get bannerAdUnitId {
-    if (Platform.isAndroid) return _androidBannerProdId;
-    if (Platform.isIOS) return _iosBannerProdId;
-    throw UnsupportedError('Unsupported platform for Banner Ads');
+  /// Call when the app comes back to the front.
+  void resume() {
+    if (!_started) return;
+    if (!_sdkReady) _requestConsent();
+    _watchAdFreeEnd();
+    notifyListeners();
+    // Replaces an expired ad, or one that failed to load without internet.
+    _preload();
   }
 
-  static String get interstitialAdUnitId {
-    if (Platform.isAndroid) return _androidInterstitialProdId;
-    if (Platform.isIOS) return _iosInterstitialProdId;
-    throw UnsupportedError('Unsupported platform for Interstitial Ads');
-  }
-
-  static String get rewardedAdUnitId {
-    if (Platform.isAndroid) return _androidRewardedProdId;
-    if (Platform.isIOS) return _iosRewardedProdId;
-    throw UnsupportedError('Unsupported platform for Rewarded Ads');
-  }
-
-  static Future<RewardedAd?> loadRewardedAd() async {
-    final completer = Completer<RewardedAd?>();
-
-    debugPrint('[AdService] Loading RewardedAd with ID: $rewardedAdUnitId');
-    await RewardedAd.load(
-      adUnitId: rewardedAdUnitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) {
-          debugPrint('[AdService] RewardedAd loaded successfully.');
-          completer.complete(ad);
-        },
-        onAdFailedToLoad: (error) {
-          debugPrint('[AdService] RewardedAd failed to load: $error');
-          completer.complete(null);
-        },
-      ),
-    );
-
-    return completer.future;
-  }
-
-  static Future<void> executeWithRewardedAd(BuildContext context, Future<void> Function() onRewarded) async {
-    if (StorageService.isAdFreePeriodActive()) {
-      await onRewarded();
-      return;
-    }
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      useRootNavigator: true,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-
-    final rewardedAd = await loadRewardedAd();
-    
-    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-
-    if (rewardedAd == null) {
-      debugPrint('[AdService] Failed to load RewardedAd. It returned null.');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to load ad. Please try again later.')),
-        );
-      }
-      return;
-    }
-
-    rewardedAd.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) => ad.dispose(),
-      onAdFailedToShowFullScreenContent: (ad, e) => ad.dispose(),
-    );
-
-    rewardedAd.show(
-      onUserEarnedReward: (ad, reward) async {
-        await onRewarded();
+  /// Google requires the consent state to be refreshed on every launch.
+  void _requestConsent() {
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () async {
+        await ConsentForm.loadAndShowConsentFormIfRequired((error) {
+          if (error != null) debugPrint('Ad consent form: ${error.message}');
+        });
+        await _afterConsent();
+      },
+      (error) async {
+        debugPrint('Ad consent: ${error.message}');
+        await _afterConsent();
       },
     );
   }
 
-  static Future<InterstitialAd?> loadInterstitialAd() async {
-    final completer = Completer<InterstitialAd?>();
+  Future<void> _afterConsent() async {
+    final status = await ConsentInformation.instance
+        .getPrivacyOptionsRequirementStatus();
+    _privacyOptionsRequired = status == PrivacyOptionsRequirementStatus.required;
+    notifyListeners();
+    await _initialiseSdk();
+  }
 
-    debugPrint('[AdService] Loading InterstitialAd with ID: $interstitialAdUnitId');
-    await InterstitialAd.load(
-      adUnitId: interstitialAdUnitId,
+  /// Calls are queued, so an early "not yet allowed" cannot swallow a later
+  /// attempt made after the user has answered.
+  Future<void> _initialiseSdk() =>
+      _sdkQueue = _sdkQueue.then((_) => _tryInitialiseSdk());
+
+  Future<void> _tryInitialiseSdk() async {
+    if (_sdkReady) return;
+    try {
+      if (!await ConsentInformation.instance.canRequestAds()) return;
+      await MobileAds.instance.updateRequestConfiguration(
+        RequestConfiguration(testDeviceIds: MobileAdsConfig.testDeviceIds),
+      );
+      await MobileAds.instance.initialize();
+      _sdkReady = true;
+      notifyListeners();
+      _preload();
+    } catch (error) {
+      debugPrint('Ads could not start: $error');
+    }
+  }
+
+  Future<void> showPrivacyOptions() async {
+    await ConsentForm.showPrivacyOptionsForm((error) {
+      if (error != null) debugPrint('Ad privacy options: ${error.message}');
+    });
+    await _afterConsent();
+  }
+
+  void _preload() {
+    _preloadInterstitial();
+    if (showAds) _loadRewarded();
+  }
+
+  bool _isFresh(DateTime? loadedAt) =>
+      loadedAt != null &&
+      DateTime.now().difference(loadedAt) < MobileAdsConfig.adLifetime;
+
+  void _preloadInterstitial() {
+    if (!showAds || _loadingInterstitial) return;
+    if (_interstitial != null) {
+      if (_isFresh(_interstitialLoadedAt)) return;
+      _interstitial!.dispose();
+      _interstitial = null;
+    }
+    _loadingInterstitial = true;
+    InterstitialAd.load(
+      adUnitId: MobileAdsConfig.interstitialAdUnitId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
-          debugPrint('[AdService] InterstitialAd loaded successfully.');
-          completer.complete(ad);
+          _loadingInterstitial = false;
+          _interstitial = ad;
+          _interstitialLoadedAt = DateTime.now();
         },
         onAdFailedToLoad: (error) {
-          debugPrint('[AdService] InterstitialAd failed to load: $error');
-          completer.complete(null);
+          _loadingInterstitial = false;
+          debugPrint('Full-screen ad did not load: ${error.message}');
         },
       ),
     );
-
-    return completer.future;
   }
 
-  static Future<void> executeWithInterstitialAd(BuildContext context, Future<void> Function() onAction) async {
-    if (StorageService.isAdFreePeriodActive()) {
-      await onAction();
+  /// Call when the user has finished a task and is moving on. Now and then a
+  /// full-screen ad follows after [delay]. If none is ready, nothing happens.
+  void taskFinished({
+    bool major = false,
+    Duration delay = const Duration(milliseconds: 300),
+  }) {
+    if (!MobileAdsConfig.isSupported) return;
+    _pacer.completed(major: major);
+    StorageService.setAdTaskCount(_pacer.tasks);
+    Future<void>.delayed(delay, _showInterstitialIfDue);
+  }
+
+  void _showInterstitialIfDue() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    // Never over another app.
+    if (state != null && state != AppLifecycleState.resumed) return;
+    final ad = _interstitial;
+    if (!showAds ||
+        _showingAd ||
+        !_pacer.isDue ||
+        ad == null ||
+        !_isFresh(_interstitialLoadedAt)) {
+      _preloadInterstitial();
       return;
     }
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      useRootNavigator: true,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-
-    final interstitialAd = await loadInterstitialAd();
-    
-    if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
-
-    if (interstitialAd == null) {
-      debugPrint('[AdService] Failed to load InterstitialAd. It returned null.');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to load ad. Please try again later.')),
-        );
-      }
-      return;
+    _interstitial = null;
+    _showingAd = true;
+    void close(InterstitialAd ad) {
+      ad.dispose();
+      _showingAd = false;
+      _preloadInterstitial();
     }
 
-    interstitialAd.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) async {
-        ad.dispose();
-        await onAction();
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) {
+        _pacer.shown();
+        StorageService.setAdTaskCount(_pacer.tasks);
       },
-      onAdFailedToShowFullScreenContent: (ad, e) async {
-        ad.dispose();
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to display ad. Please try again.')),
-          );
-        }
-      },
+      onAdDismissedFullScreenContent: close,
+      onAdFailedToShowFullScreenContent: (ad, _) => close(ad),
     );
+    ad.show();
+  }
 
-    interstitialAd.show();
+  /// A video ready to show, loading one if needed. Gives up after 15 seconds.
+  Future<RewardedAd?> _loadRewarded() {
+    final ready = _rewarded;
+    if (ready != null) {
+      if (_isFresh(_rewardedLoadedAt)) return Future.value(ready);
+      ready.dispose();
+      _rewarded = null;
+    }
+    return _loadingRewarded ??= _requestRewarded()
+        .timeout(const Duration(seconds: 15), onTimeout: () => null)
+        .whenComplete(() => _loadingRewarded = null);
+  }
+
+  Future<RewardedAd?> _requestRewarded() {
+    final result = Completer<RewardedAd?>();
+    RewardedAd.load(
+      adUnitId: MobileAdsConfig.rewardedAdUnitId,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          // Kept even if it arrives late, for the next time it is asked for.
+          _rewarded = ad;
+          _rewardedLoadedAt = DateTime.now();
+          result.complete(ad);
+        },
+        onAdFailedToLoad: (error) {
+          debugPrint('Video ad did not load: ${error.message}');
+          result.complete(null);
+        },
+      ),
+    );
+    return result.future;
+  }
+
+  /// Shows the video the user asked to watch for an ad-free day.
+  Future<RewardOutcome> watchForAdFreeDay() async {
+    if (!_sdkReady || _showingAd) return RewardOutcome.unavailable;
+    final ad = await _loadRewarded();
+    if (ad == null) return RewardOutcome.unavailable;
+    _rewarded = null;
+    _showingAd = true;
+
+    final outcome = Completer<RewardOutcome>();
+    Future<void>? granted;
+    void close(RewardedAd ad, RewardOutcome ifNotEarned) async {
+      ad.dispose();
+      _showingAd = false;
+      await granted;
+      outcome.complete(granted == null ? ifNotEarned : RewardOutcome.earned);
+      _preload();
+    }
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) =>
+          close(ad, RewardOutcome.closedEarly),
+      onAdFailedToShowFullScreenContent: (ad, _) =>
+          close(ad, RewardOutcome.unavailable),
+    );
+    await ad.show(
+      onUserEarnedReward: (_, _) => granted = _grantAdFreeDay(),
+    );
+    return outcome.future;
+  }
+
+  Future<void> _grantAdFreeDay() async {
+    await StorageService.extendAdFreePeriod(MobileAdsConfig.adFreeReward);
+    _interstitial?.dispose();
+    _interstitial = null;
+    _watchAdFreeEnd();
+    notifyListeners();
+  }
+
+  /// Brings the ads back when the ad-free time runs out.
+  void _watchAdFreeEnd() {
+    _adFreeEnd?.cancel();
+    final until = adFreeUntil;
+    if (until == null) return;
+    _adFreeEnd = Timer(until.difference(DateTime.now()), () {
+      notifyListeners();
+      _preload();
+    });
   }
 }

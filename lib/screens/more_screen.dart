@@ -3,6 +3,8 @@ import '../theme/app_theme.dart';
 import '../widgets/ui_kit.dart';
 import '../core/router/app_router.dart';
 import '../services/theme_service.dart';
+import '../services/ad_service.dart';
+import '../widgets/ad_free_card.dart';
 import '../utils/app_utils.dart';
 import '../features/sms_import/services/sms_import_access.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -15,7 +17,7 @@ class MoreScreen extends StatelessWidget {
     final themeService = ThemeService();
     final smsImport = SmsImportAccess.instance;
     return ListenableBuilder(
-      listenable: Listenable.merge([themeService, smsImport]),
+      listenable: Listenable.merge([themeService, smsImport, AdService.instance]),
       builder: (context, _) {
         final items = <_MoreItem>[
           // Offered to Sri Lankan users only for now.
@@ -102,6 +104,7 @@ class MoreScreen extends StatelessWidget {
                 itemBuilder: (context, index) =>
                     _buildSettingsItem(items[index]),
               ),
+              const AdFreeCard(margin: EdgeInsets.only(top: 16)),
               const SizedBox(height: 16),
               _buildAboutSection(context),
             ],
@@ -186,6 +189,15 @@ class MoreScreen extends StatelessWidget {
             title: "Terms of Service",
             onTap: () => context.goToTermsOfService(),
           ),
+          // Required where users must be able to change their consent.
+          if (AdService.instance.privacyOptionsRequired) ...[
+            _divider(),
+            _buildAboutRow(
+              icon: Icons.tune_rounded,
+              title: "Ad privacy choices",
+              onTap: () => AdService.instance.showPrivacyOptions(),
+            ),
+          ],
         ],
       ),
     );

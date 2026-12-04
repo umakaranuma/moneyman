@@ -161,70 +161,38 @@ class TotalView extends StatelessWidget {
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.table_chart_rounded),
                           title: const Text('Excel (.xlsx)'),
-                          onTap: () async {
+                          onTap: () {
                             Navigator.of(sheetContext).pop();
-                            AdService.executeWithInterstitialAd(context, () async {
-                              try {
-                                await TotalExportService.exportExcel(
-                                  selectedMonth: selectedMonth,
-                                  comparisonPercent: comparisonPercent,
-                                  cashExpenses: cashExpenses,
-                                  cardExpenses: cardExpenses,
-                                  transfers: transfers,
-                                  monthTransactions: monthTransactions,
-                                );
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Downloaded successfully'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              } catch (error) {
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Download failed'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              }
-                            });
+                            _export(
+                              context,
+                              () => TotalExportService.exportExcel(
+                                selectedMonth: selectedMonth,
+                                comparisonPercent: comparisonPercent,
+                                cashExpenses: cashExpenses,
+                                cardExpenses: cardExpenses,
+                                transfers: transfers,
+                                monthTransactions: monthTransactions,
+                              ),
+                            );
                           },
                         ),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.picture_as_pdf_rounded),
                           title: const Text('PDF (.pdf)'),
-                          onTap: () async {
+                          onTap: () {
                             Navigator.of(sheetContext).pop();
-                            AdService.executeWithInterstitialAd(context, () async {
-                              try {
-                                await TotalExportService.exportPdf(
-                                  selectedMonth: selectedMonth,
-                                  comparisonPercent: comparisonPercent,
-                                  cashExpenses: cashExpenses,
-                                  cardExpenses: cardExpenses,
-                                  transfers: transfers,
-                                  monthTransactions: monthTransactions,
-                                );
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Downloaded successfully'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              } catch (error) {
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Download failed'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              }
-                            });
+                            _export(
+                              context,
+                              () => TotalExportService.exportPdf(
+                                selectedMonth: selectedMonth,
+                                comparisonPercent: comparisonPercent,
+                                cashExpenses: cashExpenses,
+                                cardExpenses: cardExpenses,
+                                transfers: transfers,
+                                monthTransactions: monthTransactions,
+                              ),
+                            );
                           },
                         ),
                       ],
@@ -260,6 +228,37 @@ class TotalView extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// Saves the file first. A full-screen ad may follow, if the user is still
+  /// on this screen, but the export never waits for one.
+  Future<void> _export(
+    BuildContext context,
+    Future<String> Function() export,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String message) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      );
+    }
+
+    say('Preparing your file...');
+    try {
+      await export();
+    } catch (error) {
+      debugPrint('Export failed: $error');
+      say('Download failed');
+      return;
+    }
+    say('Downloaded successfully');
+    if (context.mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      AdService.instance.taskFinished(
+        major: true,
+        delay: const Duration(milliseconds: 800),
+      );
+    }
   }
 
   double _calculateCarryOverAmount(

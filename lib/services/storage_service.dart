@@ -33,6 +33,7 @@ class StorageService {
   static const String _keyConfigPin = 'config_pin';
   static const String _keyConfigBiometricEnabled = 'config_biometric_enabled';
   static const String _keyAdFreeUntilEpochMs = 'ad_free_until_epoch_ms';
+  static const String _keyAdTaskCount = 'ad_task_count';
   static const String _keyLastHandledNotificationLaunchSignature =
       'last_handled_notification_launch_signature';
 
@@ -239,11 +240,21 @@ class StorageService {
     await _settingsBox.put(_keyConfigBiometricEnabled, value);
   }
 
-  static bool isAdFreePeriodActive() {
+  /// When the ad-free time earned by watching a video ends, or null if there is
+  /// none now.
+  static DateTime? adFreeUntil() {
     final untilEpochMs = _settingsBox.get(_keyAdFreeUntilEpochMs) as int?;
-    if (untilEpochMs == null) return false;
-    return DateTime.now().millisecondsSinceEpoch < untilEpochMs;
+    if (untilEpochMs == null) return null;
+    final until = DateTime.fromMillisecondsSinceEpoch(untilEpochMs);
+    return until.isAfter(DateTime.now()) ? until : null;
   }
+
+  /// Tasks finished since the last full-screen ad.
+  static int getAdTaskCount() =>
+      (_settingsBox.get(_keyAdTaskCount) as int?) ?? 0;
+
+  static Future<void> setAdTaskCount(int count) =>
+      _settingsBox.put(_keyAdTaskCount, count);
 
   static Future<void> extendAdFreePeriod(Duration extension) async {
     final now = DateTime.now().millisecondsSinceEpoch;

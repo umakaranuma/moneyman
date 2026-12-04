@@ -27,7 +27,6 @@ void main() async {
   await NotificationService.init();
   await SubscriptionService.init();
   unawaited(SubscriptionService.refresh());
-  await AdService.init();
 
   // Set preferred orientations
   await SystemChrome.setPreferredOrientations([
@@ -56,6 +55,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _syncPasscodeState();
+    // After the first frame, so that ads never delay the app opening.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(AdService.instance.start()),
+    );
   }
 
   @override
@@ -70,6 +73,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       _syncPasscodeState(lockOnRequire: true);
       // Tops up alerts and follows date or time zone changes.
       unawaited(SubscriptionService.refresh());
+      AdService.instance.resume();
     }
   }
 
