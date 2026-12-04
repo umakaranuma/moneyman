@@ -61,6 +61,9 @@ class SmsImportRepository {
   static Future<void> dismiss(String inboxKey) =>
       _box.put('$_dismissedPrefix$inboxKey', true);
 
+  static Future<void> restore(String inboxKey) =>
+      _box.delete('$_dismissedPrefix$inboxKey');
+
   static bool wasDismissed(String inboxKey) =>
       _box.containsKey('$_dismissedPrefix$inboxKey');
 

@@ -11,7 +11,7 @@ import android.provider.Telephony
  * ever listed or read, and message text is read only for the senders asked for.
  */
 internal object SmsInbox {
-    private const val MAX_MESSAGES = 300
+    private const val MAX_MESSAGES = 1000
     private const val MAX_SENDERS = 50
 
     private fun isCompany(address: String) = address.any { it.isLetter() }
@@ -34,8 +34,13 @@ internal object SmsInbox {
         return counts.map { mapOf("address" to it.key, "count" to it.value) }
     }
 
-    /** Messages from [senders] received since [since], newest first. */
-    fun read(context: Context, senders: List<String>, since: Long): List<Map<String, Any>> {
+    /** Messages from [senders] received from [since] up to [until], newest first. */
+    fun read(
+        context: Context,
+        senders: List<String>,
+        since: Long,
+        until: Long,
+    ): List<Map<String, Any>> {
         val wanted = senders.filter(::isCompany).take(MAX_SENDERS)
         if (wanted.isEmpty()) return emptyList()
         val marks = wanted.joinToString(",") { "?" }
@@ -43,8 +48,9 @@ internal object SmsInbox {
         context.contentResolver.query(
             Telephony.Sms.Inbox.CONTENT_URI,
             arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
-            "${Telephony.Sms.DATE} >= ? AND ${Telephony.Sms.ADDRESS} IN ($marks)",
-            (listOf(since.toString()) + wanted).toTypedArray(),
+            "${Telephony.Sms.DATE} >= ? AND ${Telephony.Sms.DATE} < ? AND " +
+                "${Telephony.Sms.ADDRESS} IN ($marks)",
+            (listOf(since.toString(), until.toString()) + wanted).toTypedArray(),
             "${Telephony.Sms.DATE} DESC",
         )?.use { cursor ->
             while (messages.size < MAX_MESSAGES && cursor.moveToNext()) {

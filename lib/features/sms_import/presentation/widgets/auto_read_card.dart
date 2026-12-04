@@ -5,6 +5,44 @@ import '../../../../widgets/ui_kit.dart';
 import '../../data/sms_import_repository.dart';
 import '../../services/sms_auto_read.dart';
 
+String sendersText(int count) => count == 1 ? '1 sender' : '$count senders';
+
+/// One line saying automatic reading is working, for the month overview.
+class AutoReadStatus extends StatelessWidget {
+  final SmsAutoRead auto;
+  final VoidCallback onManage;
+
+  const AutoReadStatus({super.key, required this.auto, required this.onManage});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(Icons.circle, size: 9, color: AppColors.income),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            auto.isReading
+                ? 'Reading your bank SMS…'
+                : 'Automatic reading on · '
+                      '${sendersText(SmsImportRepository.senders.length)}',
+            style: AppFonts.body(fontSize: 12, color: AppColors.textSecondary),
+          ),
+        ),
+        TextButton(
+          onPressed: onManage,
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            minimumSize: const Size(0, 32),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: const Text('Senders'),
+        ),
+      ],
+    );
+  }
+}
+
 /// Offers automatic reading, or shows how it is going.
 class AutoReadCard extends StatelessWidget {
   final SmsAutoRead auto;
@@ -39,9 +77,7 @@ class AutoReadCard extends StatelessWidget {
             SmsReadProblem.permissionOff =>
               'Allow SMS again to keep finding bank messages.',
             SmsReadProblem.failed => 'Try again in a moment.',
-            null =>
-              '${senders == 1 ? '1 sender' : '$senders senders'}, checked when '
-                  'you open Finzo.',
+            null => '${sendersText(senders)}, checked when you open Finzo.',
           };
 
     return AppCard(

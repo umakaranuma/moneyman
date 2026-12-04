@@ -188,8 +188,11 @@ class MainActivity : FlutterActivity() {
 
                     "readSms" -> {
                         val since = call.argument<Number>("since")?.toLong() ?: 0L
+                        val until = call.argument<Number>("until")?.toLong() ?: Long.MAX_VALUE
                         val senders = call.argument<List<String>>("senders").orEmpty()
-                        readingSms(result) { SmsInbox.read(applicationContext, senders, since) }
+                        readingSms(result) {
+                            SmsInbox.read(applicationContext, senders, since, until)
+                        }
                     }
 
                     else -> result.notImplemented()

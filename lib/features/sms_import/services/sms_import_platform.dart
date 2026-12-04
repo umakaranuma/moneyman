@@ -42,12 +42,15 @@ class SmsImportPlatform {
   /// Messages from [senders] only, newest first. Needs the SMS permission.
   static Future<List<InboxSms>> readSms(
     List<String> senders,
-    DateTime since,
-  ) async {
-    final rows = await channel.invokeListMethod<Map<Object?, Object?>>(
-      'readSms',
-      {'senders': senders, 'since': since.millisecondsSinceEpoch},
-    );
+    DateTime since, {
+    DateTime? until,
+  }) async {
+    final rows = await channel
+        .invokeListMethod<Map<Object?, Object?>>('readSms', {
+          'senders': senders,
+          'since': since.millisecondsSinceEpoch,
+          'until': ?until?.millisecondsSinceEpoch,
+        });
     return [
       for (final row in rows ?? const <Map<Object?, Object?>>[])
         InboxSms(

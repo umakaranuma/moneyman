@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../data/sms_import_repository.dart';
+import '../domain/import_item.dart';
+import '../domain/import_month.dart';
 import '../domain/sms_senders.dart';
 import '../presentation/sms_import_session.dart';
 import 'sms_import_access.dart';
@@ -36,15 +38,22 @@ class SmsInboxSource {
   Future<List<SmsSender>> senders(DateTime since) =>
       SmsImportPlatform.smsSenders(since);
 
-  Future<List<InboxSms>> read(List<String> senders, DateTime since) =>
-      SmsImportPlatform.readSms(senders, since);
+  Future<List<InboxSms>> read(
+    List<String> senders,
+    DateTime since, {
+    DateTime? until,
+  }) => SmsImportPlatform.readSms(senders, since, until: until);
 }
 
-/// Reads new alerts from the senders the user chose into the review list. It
-/// runs only while Finzo is open, and never saves a transaction by itself.
+/// Reads alerts from the senders the user chose into the review list: recent
+/// ones when Finzo is opened, and an older month when the user opens it. It
+/// never runs in the background and never saves a transaction by itself.
 class SmsAutoRead extends ChangeNotifier {
-  /// The furthest back any message is read.
+  /// The furthest back the check on opening Finzo goes.
   static const maxAge = Duration(days: 90);
+
+  /// How many months, counting this one, the user can open.
+  static const historyMonths = 12;
 
   final SmsInboxSource source;
   final SmsImportSession? _session;
@@ -79,9 +88,13 @@ class SmsAutoRead extends ChangeNotifier {
   /// Why the last check read nothing, if something stopped it.
   SmsReadProblem? get problem => _problem;
 
-  /// Company senders seen recently, known banks and wallets first.
+  /// The oldest month whose messages may be read.
+  DateTime get earliestMonth => shiftMonth(monthOf(now()), 1 - historyMonths);
+
+  /// Company senders seen in the months that can be opened, known banks and
+  /// wallets first.
   Future<List<SmsSender>> findSenders() async {
-    final found = [...await source.senders(now().subtract(maxAge))];
+    final found = [...await source.senders(earliestMonth)];
     return found..sort((a, b) {
       final known = (a.bank == null ? 1 : 0) - (b.bank == null ? 1 : 0);
       return known != 0 ? known : b.count - a.count;
@@ -121,6 +134,38 @@ class SmsAutoRead extends ChangeNotifier {
       _running = null;
       notifyListeners();
     });
+  }
+
+  /// Reads one month the user opened. New alerts join the review list; the
+  /// result is the ones from that month that the user removed earlier.
+  Future<List<ImportItem>> readMonth(DateTime month) async {
+    final from = monthOf(month);
+    if (!isOn || from.isBefore(earliestMonth)) return const [];
+    try {
+      if (!await source.hasPermission()) {
+        _problem = SmsReadProblem.permissionOff;
+        notifyListeners();
+        return const [];
+      }
+      final messages = await source.read(
+        SmsImportRepository.senders,
+        from,
+        // An alert about the last days of a month can arrive after it ends.
+        until: shiftMonth(from, 1).add(const Duration(days: 3)),
+      );
+      if (!isOn) return const [];
+      _problem = null;
+      session.addInbox(messages);
+      notifyListeners();
+      return [
+        for (final item in session.removedAmong(messages))
+          if (isInMonth(item.date, from)) item,
+      ];
+    } catch (_) {
+      _problem = SmsReadProblem.failed;
+      notifyListeners();
+      return const [];
+    }
   }
 
   Future<int> _check() async {

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:money_man/features/sms_import/data/sms_import_repository.dart';
+import 'package:money_man/features/sms_import/domain/import_month.dart';
 import 'package:money_man/features/sms_import/domain/sl_bank_message_parser.dart';
 import 'package:money_man/features/sms_import/domain/sms_senders.dart';
 import 'package:money_man/features/sms_import/presentation/sms_import_session.dart';
@@ -32,13 +33,20 @@ class FakeInbox extends SmsInboxSource {
   ];
 
   @override
-  Future<List<InboxSms>> read(List<String> senders, DateTime since) async {
+  Future<List<InboxSms>> read(
+    List<String> senders,
+    DateTime since, {
+    DateTime? until,
+  }) async {
     if (broken) throw StateError('inbox');
     reads++;
     askedSince = since;
     return messages
         .where(
-          (m) => senders.contains(m.sender) && !m.receivedAt.isBefore(since),
+          (m) =>
+              senders.contains(m.sender) &&
+              !m.receivedAt.isBefore(since) &&
+              (until == null || m.receivedAt.isBefore(until)),
         )
         .toList();
   }
@@ -238,6 +246,127 @@ void main() {
     expect(await turnOn(auto), 0);
     expect(auto.problem, SmsReadProblem.failed);
     expect(auto.isReading, isFalse);
+  });
+
+  group('opening an older month', () {
+    final september = DateTime(2026, 9);
+    String shop(String name, String date) =>
+        'Purchase at $name for LKR 900.00 on $date has been debited from your '
+        'A/C ending 7710. Avl Bal LKR 18,204.10';
+
+    setUp(() {
+      inbox.messages
+        ..add(
+          sms(
+            shop('LAKESIDE BAKERY', '12/09/26'),
+            at: DateTime(2026, 9, 12, 9),
+          ),
+        )
+        ..add(
+          sms(shop('OTHER SHOP', '12/07/26'), at: DateTime(2026, 7, 12, 9)),
+        );
+    });
+
+    test('lists that month, which the check on opening does not', () async {
+      final auto = reader();
+      await turnOn(auto);
+      expect(session.items, isEmpty);
+
+      expect(await auto.readMonth(september), isEmpty);
+
+      expect(session.items.single.title, 'Lakeside Bakery');
+      expect(inbox.askedSince, september);
+    });
+
+    test('can be saved by itself', () async {
+      final auto = reader();
+      await turnOn(auto);
+      inbox.messages.add(sms(purchase));
+      await auto.check();
+      await auto.readMonth(september);
+
+      final batch = await session.saveSelected(
+        (item) => isInMonth(item.date, september),
+      );
+
+      expect(batch.count, 1);
+      final saved = StorageService.getAllTransactions().single;
+      expect(isImported(saved), isTrue);
+      expect(isInMonth(saved.date, september), isTrue);
+      expect(session.items.single.title, 'Corner Shop Kandy');
+    });
+
+    test('does not list a saved message again', () async {
+      final auto = reader();
+      await turnOn(auto);
+      await auto.readMonth(september);
+      await session.saveSelected();
+
+      await auto.readMonth(september);
+
+      expect(session.items, isEmpty);
+    });
+
+    test('gives back removed messages so they can be restored', () async {
+      final auto = reader();
+      await turnOn(auto);
+      await auto.readMonth(september);
+      await session.remove(session.items.single);
+
+      final removed = await auto.readMonth(september);
+      expect(removed.single.title, 'Lakeside Bakery');
+      expect(session.items, isEmpty);
+
+      await session.restore(removed.single);
+      expect(session.items, hasLength(1));
+      expect(await auto.readMonth(september), isEmpty);
+    });
+
+    test('stops at twelve months', () async {
+      final auto = reader();
+      await turnOn(auto);
+      final before = inbox.reads;
+
+      expect(auto.earliestMonth, DateTime(2026, 1));
+      await auto.readMonth(DateTime(2025, 12));
+
+      expect(inbox.reads, before);
+    });
+
+    test('reads nothing while reading is off', () async {
+      await reader().readMonth(september);
+
+      expect(inbox.reads, 0);
+    });
+  });
+
+  test('a month adds up what is waiting and what is added', () async {
+    final auto = reader();
+    await turnOn(auto);
+    inbox.messages.add(sms(purchase));
+    await auto.check();
+    final waiting = session.items;
+
+    final before = MonthSummary.of(waiting, const []);
+    expect((before.toReview, before.added, before.moneyOut), (1, 0, 1200));
+    await session.saveSelected();
+    final after = MonthSummary.of(
+      const [],
+      StorageService.getAllTransactions(),
+    );
+    expect((after.toReview, after.added, after.moneyOut), (0, 1, 1200));
+    expect(after.progress, 1);
+  });
+
+  test('entries are grouped by day, newest first', () {
+    final days = groupByDay([
+      DateTime(2026, 9, 1, 8),
+      DateTime(2026, 9, 3, 7),
+      DateTime(2026, 9, 3, 19),
+    ], (date) => date);
+
+    expect(days.map((d) => d.day.day), [3, 1]);
+    expect(days.first.entries.first.hour, 19);
   });
 
   test('known banks are listed first', () async {

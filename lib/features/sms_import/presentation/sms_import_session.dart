@@ -7,6 +7,7 @@ import '../data/sms_import_repository.dart';
 import '../domain/bank_message.dart';
 import '../domain/duplicate_detector.dart';
 import '../domain/import_item.dart';
+import '../domain/import_month.dart';
 import '../domain/import_suggester.dart';
 import '../domain/message_splitter.dart';
 import '../domain/sl_bank_message_parser.dart';
@@ -125,6 +126,37 @@ class SmsImportSession extends ChangeNotifier {
     return added;
   }
 
+  /// The alerts among [messages] that the user removed from the list.
+  List<ImportItem> removedAmong(List<InboxSms> messages) {
+    final suggest = suggester;
+    final duplicates = _detector();
+    final removed = <ImportItem>[];
+
+    for (final sms in messages) {
+      final message = parser
+          .parse(sms.body, sender: sms.sender, receivedAt: sms.receivedAt)
+          .message;
+      if (message == null) continue;
+      final item = suggest.suggest(message, duplicates);
+      if (!item.isBlocked &&
+          SmsImportRepository.wasDismissed(item.keys.inbox!)) {
+        removed.add(item);
+      }
+    }
+    return removed;
+  }
+
+  /// Puts a removed entry back in the list.
+  Future<void> restore(ImportItem item) async {
+    if (!_items.any((other) => other.keys.matches(item.keys))) {
+      _items.add(item);
+      _items.sort((a, b) => b.date.compareTo(a.date));
+      notifyListeners();
+    }
+    final inbox = item.keys.inbox;
+    if (inbox != null) await SmsImportRepository.restore(inbox);
+  }
+
   /// Drops everything that was read from the inbox.
   void removeInbox() {
     _items.removeWhere((item) => item.keys.inbox != null);
@@ -137,10 +169,11 @@ class SmsImportSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ticks every entry that can be saved, or unticks them all.
-  void selectAll(bool selected) {
+  /// Ticks every entry that can be saved, or unticks them all. [where] limits
+  /// this to some entries.
+  void selectAll(bool selected, [bool Function(ImportItem)? where]) {
     for (final item in _items) {
-      if (item.canSave) item.selected = selected;
+      if (item.canSave && (where?.call(item) ?? true)) item.selected = selected;
     }
     notifyListeners();
   }
@@ -172,18 +205,19 @@ class SmsImportSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Saves the ticked, complete items. Nothing is saved any other way.
-  Future<SavedBatch> saveSelected() async {
+  /// Saves the ticked, complete items, or those of them that pass [where].
+  /// Nothing is saved any other way.
+  Future<SavedBatch> saveSelected([bool Function(ImportItem)? where]) async {
     if (_saving) return const SavedBatch({});
     _saving = true;
     notifyListeners();
     final saved = <String, ImportItem>{};
     try {
       final stamp = DateTime.now().microsecondsSinceEpoch;
-      for (final item in ready) {
+      for (final item in ready.where(where ?? (_) => true)) {
         final detail = item.keys.detail;
         if (detail != null && SmsImportRepository.wasImported(detail)) continue;
-        final id = 'imp_${stamp}_${saved.length}';
+        final id = '$importIdPrefix${stamp}_${saved.length}';
         await StorageService.addTransaction(item.toTransaction(id));
         await SmsImportRepository.recordImport(item.keys, id);
         await _learnFrom(item);

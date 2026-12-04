@@ -85,8 +85,9 @@ If the form asks why, you can use this. Read it first and keep only what is true
 > Finzo is a money manager for users in Sri Lanka. Banks and mobile wallets there send transaction alerts by
 > SMS, and Finzo turns those alerts into entries in the user's budget. READ_SMS is needed to find new alerts
 > without the user copying each one. Reading is off until the user turns it on after an in-app explanation.
-> Finzo lists only senders with a name (not phone numbers) and reads only the senders the user ticks, up to
-> 3 months back, only while the app is in use. Parsing happens on the device. SMS content is not uploaded,
+> Finzo lists only senders with a name (not phone numbers) and reads only the senders the user ticks:
+> recent messages when the app is opened, and an older month when the user opens that month, up to 12 months
+> back. Reading happens only while the app is in use. Parsing happens on the device. SMS content is not uploaded,
 > shared or used for advertising. Nothing is saved until the user confirms it. We do not request
 > RECEIVE_SMS or SEND_SMS. Pasting and sharing a message stay available for users who do not give SMS
 > access, but they need a manual step for every transaction, so they cannot provide automatic tracking.
@@ -104,7 +105,8 @@ Google's page gives no length limit or required scenes. A short video showing th
 3. Show the whole explanation screen slowly, then tap **Agree and continue**.
 4. Tap **Allow** on Android's SMS question.
 5. Show the sender list. Tick the banks and tap **Start reading**.
-6. Show the found transactions, edit one, and tap **Add**.
+6. Show the found transactions, edit one, and tap **Add**. Go back a month with the month bar and show the
+   **New** and **Added** lists.
 7. Show it in the Transactions list and in Analytics.
 8. Show the menu: **Choose senders** and **Turn off automatic reading**.
 
@@ -124,7 +126,7 @@ Change the date in the message to a recent one.
 > 3. Tap "Turn on", read the explanation, tap "Agree and continue", and allow SMS.
 > 4. Tick the senders and tap "Start reading". Only SMS from named senders appear; phone numbers are never listed.
 > 5. A test phone without Sri Lankan bank SMS will show no transactions. The video shows the full flow.
->    To see how a message is read, tap "Type or paste into a box" and enter:
+>    To see how a message is read, open the menu (top right), tap "Type a message" and enter:
 >    "Purchase at CORNER SHOP KANDY for LKR 1,200.00 on 03/12/26 has been debited from your A/C ending 7710."
 
 ## 8. During review, and if Google says no

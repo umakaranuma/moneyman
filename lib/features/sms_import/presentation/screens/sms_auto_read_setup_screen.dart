@@ -30,7 +30,9 @@ class _SmsAutoReadSetupScreenState extends State<SmsAutoReadSetupScreen>
   var _failed = false;
   List<SmsSender>? _senders;
   final _chosen = <String>{};
-  var _days = 30;
+
+  /// What is listed straight away; older months are opened from the month bar.
+  static const _recent = Duration(days: 30);
 
   /// True when reading is already on and only the senders are being changed.
   late final bool _editing = _auto.isOn;
@@ -113,7 +115,7 @@ class _SmsAutoReadSetupScreenState extends State<SmsAutoReadSetupScreen>
 
   Future<void> _start() async {
     setState(() => _busy = true);
-    final found = await _auto.turnOn(_chosen.toList(), Duration(days: _days));
+    final found = await _auto.turnOn(_chosen.toList(), _recent);
     if (mounted) Navigator.pop(context, found);
   }
 
@@ -158,8 +160,8 @@ class _SmsAutoReadSetupScreenState extends State<SmsAutoReadSetupScreen>
               ImportPoint(
                 Icons.schedule_rounded,
                 'When',
-                'When you open Finzo, going back up to 3 months. Not in the '
-                    'background.',
+                'Recent messages when you open Finzo, and an older month when '
+                    'you open it, up to 12 months back. Not in the background.',
               ),
               ImportPoint(
                 Icons.phone_android_rounded,
@@ -247,7 +249,7 @@ class _SmsAutoReadSetupScreenState extends State<SmsAutoReadSetupScreen>
         icon: Icons.inbox_outlined,
         title: 'No company senders found',
         message:
-            'There is no SMS from a named sender in the last 3 months. Phone '
+            'There is no SMS from a named sender in the last 12 months. Phone '
             'numbers are never listed.',
         children: [
           FilledButton(
@@ -271,53 +273,71 @@ class _SmsAutoReadSetupScreenState extends State<SmsAutoReadSetupScreen>
           style: AppFonts.body(fontSize: 12.5, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 12),
-        AppCard(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            children: [
-              for (final sender in senders)
-                CheckboxListTile(
-                  value: _chosen.contains(sender.address),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(sender.address),
-                  subtitle: Text(
-                    [
-                      ?sender.bank,
-                      sender.count == 1
-                          ? '1 message'
-                          : '${sender.count} messages',
-                    ].join(' · '),
-                  ),
-                  onChanged: (on) => setState(
-                    () => on!
-                        ? _chosen.add(sender.address)
-                        : _chosen.remove(sender.address),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
+        for (final sender in senders) _senderTile(sender),
+        const SizedBox(height: 4),
         Text(
-          'Look back',
-          style: AppFonts.body(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 7, label: Text('7 days')),
-            ButtonSegment(value: 30, label: Text('30 days')),
-            ButtonSegment(value: 90, label: Text('3 months')),
-          ],
-          selected: {_days},
-          showSelectedIcon: false,
-          onSelectionChanged: (v) => setState(() => _days = v.single),
+          'Finzo lists the last 30 days now. You can open older months, up to 12 '
+          'months back, from the month bar.',
+          style: AppFonts.body(fontSize: 12.5, color: AppColors.textSecondary),
         ),
       ],
+    );
+  }
+
+  Widget _senderTile(SmsSender sender) {
+    final on = _chosen.contains(sender.address);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: AppColors.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: BorderSide(
+            color: on
+                ? AppColors.primary.withValues(alpha: 0.55)
+                : AppColors.outline,
+          ),
+        ),
+        child: CheckboxListTile(
+          value: on,
+          checkboxShape: const CircleBorder(),
+          secondary: AppIconTile(
+            color:
+                (sender.bank == null ? AppColors.textMuted : AppColors.primary)
+                    .withValues(alpha: 0.14),
+            child: Icon(
+              sender.bank == null
+                  ? Icons.sms_outlined
+                  : Icons.account_balance_rounded,
+              size: 19,
+              color: sender.bank == null
+                  ? AppColors.textSecondary
+                  : AppColors.primary,
+            ),
+          ),
+          title: Text(
+            sender.address,
+            style: AppFonts.body(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          subtitle: Text(
+            [
+              ?sender.bank,
+              sender.count == 1 ? '1 message' : '${sender.count} messages',
+            ].join(' · '),
+            style: AppFonts.body(fontSize: 12, color: AppColors.textSecondary),
+          ),
+          onChanged: (value) => setState(
+            () => value!
+                ? _chosen.add(sender.address)
+                : _chosen.remove(sender.address),
+          ),
+        ),
+      ),
     );
   }
 

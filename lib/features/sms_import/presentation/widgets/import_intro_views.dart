@@ -121,45 +121,68 @@ class ImportPrivacyCard extends StatelessWidget {
   }
 }
 
-/// Nothing to review yet: how to get a message in.
+/// Nothing brought in yet: the ways to get a message in.
 class ImportStartView extends StatelessWidget {
   final VoidCallback onPaste;
   final VoidCallback onType;
 
   /// The automatic reading card, in builds that can read SMS.
   final Widget? autoRead;
-  final bool autoReadOn;
 
   const ImportStartView({
     super.key,
     required this.onPaste,
     required this.onType,
     this.autoRead,
-    this.autoReadOn = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return ImportPage(
-      icon: autoReadOn ? Icons.inbox_outlined : Icons.content_paste_rounded,
-      title: autoReadOn ? 'No new bank messages' : 'Bring in a bank message',
-      message: autoReadOn
-          ? 'New alerts from the senders you chose appear here for you to check.'
-          : 'Works with English alerts from Sri Lankan banks and mobile wallets.',
+      icon: Icons.mark_email_read_outlined,
+      title: 'Your bank messages, sorted',
+      message:
+          'Bring in alerts from Sri Lankan banks and wallets. You check each '
+          'transaction before it is saved.',
       children: [
-        if (autoRead != null) ...[autoRead!, const SizedBox(height: 16)],
-        FilledButton.icon(
-          onPressed: onPaste,
-          icon: const Icon(Icons.content_paste_go_rounded, size: 18),
-          label: const Text('Paste from clipboard'),
+        if (autoRead != null) ...[
+          autoRead!,
+          const SizedBox(height: 18),
+          Text(
+            'Or bring in one message',
+            style: AppFonts.body(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _ActionTile(
+                  Icons.content_paste_go_rounded,
+                  'Paste',
+                  'From your clipboard',
+                  onPaste,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _ActionTile(
+                  Icons.edit_note_rounded,
+                  'Type',
+                  'Or paste into a box',
+                  onType,
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: onType,
-          icon: const Icon(Icons.edit_note_rounded, size: 20),
-          label: const Text('Type or paste into a box'),
-        ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         const AppCard(
           padding: EdgeInsets.all(14),
           child: Column(
@@ -185,38 +208,42 @@ class ImportStartView extends StatelessWidget {
   }
 }
 
-class ImportDoneView extends StatelessWidget {
-  final int count;
-  final VoidCallback onDone;
-  final VoidCallback onUndo;
-  final VoidCallback onPaste;
+class _ActionTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  final VoidCallback onTap;
 
-  const ImportDoneView({
-    super.key,
-    required this.count,
-    required this.onDone,
-    required this.onUndo,
-    required this.onPaste,
-  });
+  const _ActionTile(this.icon, this.title, this.body, this.onTap);
 
   @override
   Widget build(BuildContext context) {
-    return ImportPage(
-      icon: Icons.check_circle_outline_rounded,
-      iconColor: AppColors.income,
-      title: count == 1 ? '1 transaction added' : '$count transactions added',
-      message: 'You can find and edit them in your Transactions list.',
-      children: [
-        FilledButton(onPressed: onDone, child: const Text('Done')),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: onPaste,
-          icon: const Icon(Icons.content_paste_go_rounded, size: 18),
-          label: const Text('Paste another message'),
-        ),
-        const SizedBox(height: 8),
-        TextButton(onPressed: onUndo, child: const Text('Undo')),
-      ],
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppIconTile(
+            color: AppColors.primary.withValues(alpha: 0.14),
+            child: Icon(icon, size: 20, color: AppColors.primary),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            style: AppFonts.body(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            body,
+            style: AppFonts.body(fontSize: 12, color: AppColors.textSecondary),
+          ),
+        ],
+      ),
     );
   }
 }

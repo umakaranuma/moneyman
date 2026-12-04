@@ -7,7 +7,7 @@ import '../theme/app_theme.dart';
 const _bankMessageAccess = kSmsReadingBuild
     ? '• You can paste a message (the clipboard is read only when you tap Paste), type it in, or share it to "Finzo bank message".\n'
           '• You can also turn on automatic reading. It is off until you do. Finzo explains it first, then Android asks you to allow SMS access.\n'
-          '• When it is on, Finzo reads the names of company senders in your inbox, so that you can choose from them, and the messages from the senders you tick. It looks back no more than 3 months, only while you are using Finzo, never in the background. The SMS permission in Android covers the whole inbox, but Finzo does not read messages from phone numbers or from senders you have not ticked.\n'
+          '• When it is on, Finzo reads the names of company senders in your inbox, so that you can choose from them, and the messages from the senders you tick. It checks the messages of recent weeks when you open Finzo, and the messages of an older month when you open that month, up to 12 months back. It reads only while you are using Finzo, never in the background. The SMS permission in Android covers the whole inbox, but Finzo does not read messages from phone numbers or from senders you have not ticked.\n'
           '• You can turn it off on the import screen and remove the permission in Android settings. Finzo does not send SMS and does not read your notifications.\n'
     : '• Finzo has no SMS permission. It cannot open your inbox or read your notifications.\n'
           '• It receives a message only when you tap Paste, type it in, or share it to "Finzo bank message". The clipboard is read only when you tap Paste.\n';
