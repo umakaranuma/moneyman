@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finzo spending ring. Written by tool/gen_widgets.py: edit that, not this. The text
+     here is only a sample for the widget picker; the app replaces it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/finzo_w_bg_l"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:id="@+id/w_head"
+        android:gravity="center_vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextClock
+            android:id="@+id/w_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:format12Hour="EEE, d MMM"
+            android:format24Hour="EEE, d MMM"
+            android:textColor="#FF64748B"
+            android:textSize="11sp"
+            android:includeFontPadding="false" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:id="@+id/w_badge"
+            android:layout_width="wrap_content"
+            android:background="@drawable/finzo_w_chip_l"
+            android:gravity="center_vertical"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:paddingLeft="7dp"
+            android:paddingRight="8dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_widget_bell"
+                android:tint="#FFEA580C" />
+
+            <TextView
+                android:id="@+id/w_attention"
+                android:text="6"
+                android:textSize="11sp"
+                android:textColor="#FFEA580C"
+                android:layout_marginLeft="3dp"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <FrameLayout
+                android:layout_width="76dp"
+                android:layout_height="76dp">
+
+                <ProgressBar
+                    android:id="@+id/w_ring"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:max="100"
+                    android:progress="23"
+                    android:progressDrawable="@drawable/finzo_w_ring_l"
+                    android:minHeight="76dp"
+                    android:maxHeight="76dp"
+                    android:minWidth="76dp"
+                    android:maxWidth="76dp"
+                    style="?android:attr/progressBarStyleHorizontal" />
+
+                <TextView
+                    android:id="@+id/w_pct_num"
+                    android:text="23%"
+                    android:textSize="16sp"
+                    android:textColor="#FF0F172A"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:gravity="center"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:includeFontPadding="false" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/w_spent"
+            android:text="$ 750.00"
+            android:textSize="15sp"
+            android:textColor="#FF0F172A"
+            android:layout_width="match_parent"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeTextType="uniform"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/w_label"
+            android:text="Spent in December"
+            android:textSize="10sp"
+            android:textColor="#FF64748B"
+            android:layout_width="match_parent"
+            android:layout_marginTop="1dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+</LinearLayout>

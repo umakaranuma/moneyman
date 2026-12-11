@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finzo balance. Written by tool/gen_widgets.py: edit that, not this. The text
+     here is only a sample for the widget picker; the app replaces it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/finzo_w_hero_d"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextClock
+            android:id="@+id/w_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:format12Hour="h:mm"
+            android:format24Hour="HH:mm"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp"
+            android:includeFontPadding="false" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:id="@+id/w_badge"
+            android:layout_width="wrap_content"
+            android:background="@drawable/finzo_w_pill_light"
+            android:gravity="center_vertical"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:paddingLeft="7dp"
+            android:paddingRight="8dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_widget_bell"
+                android:tint="#FFFFFFFF" />
+
+            <TextView
+                android:id="@+id/w_attention"
+                android:text="6"
+                android:textSize="11sp"
+                android:textColor="#FFFFFFFF"
+                android:layout_marginLeft="3dp"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextClock
+        android:id="@+id/w_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:format12Hour="EEE, d MMM"
+        android:format24Hour="EEE, d MMM"
+        android:textColor="#CCFFFFFF"
+        android:textSize="11sp"
+        android:includeFontPadding="false" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/w_label"
+        android:text="Balance · December"
+        android:textSize="11sp"
+        android:textColor="#CCFFFFFF"
+        android:layout_width="match_parent"
+        android:maxLines="1"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false" />
+
+    <TextView
+        android:id="@+id/w_balance"
+        android:text="$ 2,450.00"
+        android:textSize="24sp"
+        android:textColor="#FFFFFFFF"
+        android:layout_width="match_parent"
+        android:fontFamily="sans-serif-medium"
+        android:textStyle="bold"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:autoSizeMinTextSize="12sp"
+        android:autoSizeMaxTextSize="24sp"
+        android:autoSizeTextType="uniform"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/w_spent"
+        android:text="Spent $ 750.00"
+        android:textSize="11sp"
+        android:textColor="#E6FFFFFF"
+        android:layout_width="match_parent"
+        android:layout_marginTop="2dp"
+        android:maxLines="1"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false" />
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:id="@+id/w_progress_block"
+        android:layout_marginTop="8dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ProgressBar
+            android:id="@+id/w_bar"
+            android:max="100"
+            android:progress="23"
+            android:minHeight="6dp"
+            android:maxHeight="6dp"
+            android:progressDrawable="@drawable/finzo_w_bar_light"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="0dp"
+            style="?android:attr/progressBarStyleHorizontal" />
+
+        <TextView
+            android:id="@+id/w_pct"
+            android:text="23% of income spent"
+            android:textSize="10sp"
+            android:textColor="#CCFFFFFF"
+            android:layout_width="match_parent"
+            android:layout_marginTop="3dp"
+            android:gravity="left"
+            android:maxLines="1"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false" />
+    </LinearLayout>
+</LinearLayout>

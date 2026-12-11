@@ -107,22 +107,56 @@ class _HomeWidgetScreenState extends State<HomeWidgetScreen>
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 children: [
                   Text(
-                    'Choose a design and add it to your home screen. The clock '
-                    'keeps its own time. Money and counts refresh whenever you '
-                    'use Finzo. Stretch a widget taller and it shows more, such '
-                    'as your next payments.',
+                    'Choose a design and add it to your home screen. Widgets wear '
+                    'the light or dark theme you pick in Finzo. The clock keeps '
+                    'its own time. Money and counts refresh whenever you use '
+                    'Finzo. Stretch a widget taller and it shows more, such as '
+                    'your next payments.',
                     style: body,
                   ),
                   const SizedBox(height: 16),
                   _privacyCard(passcodeOn, body),
                   const SizedBox(height: 20),
-                  for (final design in WidgetDesign.values) ...[
-                    _designCard(design, body),
-                    const SizedBox(height: 16),
+                  for (final group in _groups) ...[
+                    _groupTitle(group.title),
+                    for (final design in group.designs) ...[
+                      _designCard(design, body),
+                      const SizedBox(height: 16),
+                    ],
                   ],
                 ],
               ),
             ),
+    );
+  }
+
+  static final _groups = [
+    (
+      title: 'Wide · 4 × 2',
+      designs: WidgetDesign.values.where((d) => d.size == '4 × 2').toList(),
+    ),
+    (
+      title: 'Square · 2 × 2',
+      designs: WidgetDesign.values.where((d) => d.isSquare).toList(),
+    ),
+    (
+      title: 'Large · 4 × 3',
+      designs: WidgetDesign.values.where((d) => d.size == '4 × 3').toList(),
+    ),
+  ];
+
+  Widget _groupTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 10),
+      child: Text(
+        title.toUpperCase(),
+        style: AppFonts.body(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+          color: AppColors.textSecondary,
+        ),
+      ),
     );
   }
 
@@ -207,7 +241,7 @@ class _HomeWidgetScreenState extends State<HomeWidgetScreen>
               borderRadius: BorderRadius.circular(16),
             ),
             child: Align(
-              alignment: design == WidgetDesign.balance
+              alignment: design.isSquare
                   ? Alignment.centerLeft
                   : Alignment.center,
               child: WidgetPreview(

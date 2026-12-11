@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finzo next payment. Written by tool/gen_widgets.py: edit that, not this. The text
+     here is only a sample for the widget picker; the app replaces it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/finzo_w_bg_d"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:text="NEXT PAYMENT"
+        android:textSize="10sp"
+        android:textColor="#FF94A3B8"
+        android:layout_width="match_parent"
+        android:textStyle="bold"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false" />
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:id="@+id/w_next_block"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_width="match_parent">
+
+        <TextView
+            android:id="@+id/w_next_date"
+            android:text="14 Dec"
+            android:textSize="34sp"
+            android:textColor="#FFF97316"
+            android:layout_width="match_parent"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMaxTextSize="36sp"
+            android:autoSizeTextType="uniform"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/w_next_name"
+            android:text="Design App"
+            android:textSize="14sp"
+            android:textColor="#FFF8FAFC"
+            android:layout_width="match_parent"
+            android:layout_marginTop="2dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:background="@drawable/finzo_w_tile_d"
+            android:gravity="center_vertical"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/w_next_amount"
+                android:text="USD 12.00"
+                android:textSize="14sp"
+                android:textColor="#FFF8FAFC"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-medium"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1" />
+
+            <TextView
+                android:id="@+id/w_next_more"
+                android:text="+2 more"
+                android:textSize="10sp"
+                android:textColor="#FF94A3B8"
+                android:layout_marginLeft="6dp"
+                android:maxLines="1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/w_empty"
+        android:text="All clear. Nothing due in the next 30 days"
+        android:textSize="12sp"
+        android:textColor="#FF94A3B8"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        android:includeFontPadding="false" />
+</LinearLayout>

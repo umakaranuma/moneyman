@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finzo money flow. Written by tool/gen_widgets.py: edit that, not this. The text
+     here is only a sample for the widget picker; the app replaces it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/finzo_w_bg_d"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/w_label"
+                android:text="Balance · December"
+                android:textSize="11sp"
+                android:textColor="#FF94A3B8"
+                android:layout_width="match_parent"
+                android:maxLines="1"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:id="@+id/w_balance"
+                android:text="$ 2,450.00"
+                android:textSize="22sp"
+                android:textColor="#FFF8FAFC"
+                android:layout_width="match_parent"
+                android:layout_marginTop="1dp"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:autoSizeMinTextSize="12sp"
+                android:autoSizeMaxTextSize="22sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="wrap_content"
+            android:gravity="right"
+            android:layout_marginLeft="10dp"
+            android:layout_height="wrap_content">
+
+            <TextClock
+                android:id="@+id/w_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-light"
+                android:format12Hour="h:mm a"
+                android:format24Hour="HH:mm"
+                android:textColor="#FFF8FAFC"
+                android:textSize="18sp"
+                android:includeFontPadding="false" />
+
+            <TextClock
+                android:id="@+id/w_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:format12Hour="EEE, d MMM"
+                android:format24Hour="EEE, d MMM"
+                android:textColor="#FF94A3B8"
+                android:textSize="11sp"
+                android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_marginTop="7dp"
+            android:gravity="center_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:text="Income"
+                android:textSize="11sp"
+                android:textColor="#FF94A3B8"
+                android:layout_width="46dp"
+                android:maxLines="1"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false" />
+
+            <ProgressBar
+                android:id="@+id/w_bar_income"
+                android:max="100"
+                android:progress="23"
+                android:minHeight="8dp"
+                android:maxHeight="8dp"
+                android:progressDrawable="@drawable/finzo_w_bar_income_d"
+                android:layout_width="0dp"
+                android:layout_height="8dp"
+                android:layout_marginTop="0dp"
+                android:layout_weight="1"
+                style="?android:attr/progressBarStyleHorizontal" />
+
+            <TextView
+                android:id="@+id/w_income_amt"
+                android:text="$ 3,200.00"
+                android:textSize="11sp"
+                android:textColor="#FF34D399"
+                android:layout_width="82dp"
+                android:layout_marginLeft="8dp"
+                android:gravity="right"
+                android:textStyle="bold"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_marginTop="7dp"
+            android:gravity="center_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:text="Spent"
+                android:textSize="11sp"
+                android:textColor="#FF94A3B8"
+                android:layout_width="46dp"
+                android:maxLines="1"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false" />
+
+            <ProgressBar
+                android:id="@+id/w_bar_spent"
+                android:max="100"
+                android:progress="23"
+                android:minHeight="8dp"
+                android:maxHeight="8dp"
+                android:progressDrawable="@drawable/finzo_w_bar_expense_d"
+                android:layout_width="0dp"
+                android:layout_height="8dp"
+                android:layout_marginTop="0dp"
+                android:layout_weight="1"
+                style="?android:attr/progressBarStyleHorizontal" />
+
+            <TextView
+                android:id="@+id/w_spent_amt"
+                android:text="$ 750.00"
+                android:textSize="11sp"
+                android:textColor="#FFFB7185"
+                android:layout_width="82dp"
+                android:layout_marginLeft="8dp"
+                android:gravity="right"
+                android:textStyle="bold"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:id="@+id/w_counts"
+        android:layout_marginTop="4dp"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:id="@+id/w_tile_payments"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/finzo_w_tile_d"
+            android:gravity="center_vertical"
+            android:padding="6dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/finzo_w_circle_accent_d"
+                android:padding="5dp"
+                android:src="@drawable/ic_widget_payments"
+                android:tint="#FFF97316" />
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginLeft="7dp"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/w_count_payments"
+                    android:text="2"
+                    android:textSize="15sp"
+                    android:textColor="#FFF8FAFC"
+                    android:layout_width="match_parent"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:text="Payments"
+                    android:textSize="10sp"
+                    android:textColor="#FF94A3B8"
+                    android:layout_width="match_parent"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:id="@+id/w_tile_tasks"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/finzo_w_tile_d"
+            android:gravity="center_vertical"
+            android:padding="6dp"
+            android:layout_marginLeft="6dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/finzo_w_circle_income_d"
+                android:padding="5dp"
+                android:src="@drawable/ic_widget_tasks"
+                android:tint="#FF34D399" />
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginLeft="7dp"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/w_count_tasks"
+                    android:text="3"
+                    android:textSize="15sp"
+                    android:textColor="#FFF8FAFC"
+                    android:layout_width="match_parent"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:text="Tasks"
+                    android:textSize="10sp"
+                    android:textColor="#FF94A3B8"
+                    android:layout_width="match_parent"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:id="@+id/w_tile_reminders"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/finzo_w_tile_d"
+            android:gravity="center_vertical"
+            android:padding="6dp"
+            android:layout_marginLeft="6dp"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/finzo_w_circle_accent_d"
+                android:padding="5dp"
+                android:src="@drawable/ic_widget_reminders"
+                android:tint="#FFF97316" />
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginLeft="7dp"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/w_count_reminders"
+                    android:text="1"
+                    android:textSize="15sp"
+                    android:textColor="#FFF8FAFC"
+                    android:layout_width="match_parent"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:text="Reminders"
+                    android:textSize="10sp"
+                    android:textColor="#FF94A3B8"
+                    android:layout_width="match_parent"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

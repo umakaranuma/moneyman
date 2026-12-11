@@ -65,7 +65,13 @@ class StorageService {
   /// Fires when a setting the home-screen widget depends on changes.
   static ValueListenable<Box> widgetSettingsListenable() => _settingsBox
       .listenable(
-        keys: [_keyDefaultCurrency, _keyConfigPasscodeEnabled, _keyWidgetHideAmounts],
+        keys: [
+          _keyDefaultCurrency,
+          _keyConfigPasscodeEnabled,
+          _keyWidgetHideAmounts,
+          // The widgets wear the app's light or dark theme.
+          _keyConfigStyle,
+        ],
       );
 
   /// Whether the home-screen widgets keep amounts off the home screen.

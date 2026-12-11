@@ -118,7 +118,43 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/finzo_widget_info"/>
+                android:resource="@xml/finzo_w_overview_info"/>
+        </receiver>
+
+        <receiver
+            android:name=".FinzoPaymentsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_payments_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finzo_w_payments_info"/>
+        </receiver>
+
+        <receiver
+            android:name=".FinzoCashflowWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_cashflow_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finzo_w_cashflow_info"/>
+        </receiver>
+
+        <receiver
+            android:name=".FinzoClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_clock_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finzo_w_clock_info"/>
         </receiver>
 
         <receiver
@@ -130,7 +166,43 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/finzo_balance_widget_info"/>
+                android:resource="@xml/finzo_w_balance_info"/>
+        </receiver>
+
+        <receiver
+            android:name=".FinzoRingWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_ring_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finzo_w_ring_info"/>
+        </receiver>
+
+        <receiver
+            android:name=".FinzoNextWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_next_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finzo_w_next_info"/>
+        </receiver>
+
+        <receiver
+            android:name=".FinzoTodayWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_today_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finzo_w_today_info"/>
         </receiver>
 
         <receiver
@@ -142,7 +214,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/finzo_dashboard_widget_info"/>
+                android:resource="@xml/finzo_w_dashboard_info"/>
         </receiver>
 
         <provider

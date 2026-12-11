@@ -17,18 +17,57 @@ import 'storage_service.dart';
 
 /// The home-screen widgets a person can choose from.
 enum WidgetDesign {
+  // 4 × 2
   overview(
     id: 'overview',
     name: 'Overview',
     size: '4 × 2',
     blurb: 'Clock, this month\'s spending and what needs you today.',
   ),
+  payments(
+    id: 'payments',
+    name: 'Coming up',
+    size: '4 × 2',
+    blurb: 'Your next subscription and trial payments, with the clock.',
+  ),
+  cashflow(
+    id: 'cashflow',
+    name: 'Money flow',
+    size: '4 × 2',
+    blurb: 'Balance with income and spending side by side.',
+  ),
+  clock(
+    id: 'clock',
+    name: 'Clock',
+    size: '4 × 2',
+    blurb: 'A large clock with this month\'s spending underneath.',
+  ),
+  // 2 × 2
   balance(
     id: 'balance',
     name: 'Balance',
     size: '2 × 2',
     blurb: 'A compact card with your balance and what is waiting.',
   ),
+  ring(
+    id: 'ring',
+    name: 'Spending ring',
+    size: '2 × 2',
+    blurb: 'A ring showing how much of this month\'s income is spent.',
+  ),
+  next(
+    id: 'next',
+    name: 'Next payment',
+    size: '2 × 2',
+    blurb: 'The next payment that is due, with its date and amount.',
+  ),
+  today(
+    id: 'today',
+    name: 'Today',
+    size: '2 × 2',
+    blurb: 'Payments, tasks and reminders waiting for you.',
+  ),
+  // 4 × 3
   dashboard(
     id: 'dashboard',
     name: 'Dashboard',
@@ -47,6 +86,9 @@ enum WidgetDesign {
   final String name;
   final String size;
   final String blurb;
+
+  /// Whether the widget is a small square.
+  bool get isSquare => size == '2 × 2';
 }
 
 enum PinResult { requested, unsupported, failed }
@@ -98,6 +140,8 @@ class HomeWidgetService {
     todos: StorageService.getAllTodos(),
     reminders: StorageService.getAllReminders(),
     now: DateTime.now(),
+    // The widgets follow the app's own light or dark choice.
+    dark: StorageService.getConfigStyle() != 'Light',
     // A locked app must not show amounts on the home screen.
     hideAmounts:
         StorageService.getConfigPasscodeEnabled() ||
@@ -143,6 +187,7 @@ class HomeWidgetService {
     required List<Reminder> reminders,
     required DateTime now,
     required bool hideAmounts,
+    bool dark = true,
   }) {
     double total(TransactionType type) => transactions
         .where(
@@ -186,6 +231,16 @@ class HomeWidgetService {
         ? (spent > 0 ? 'No income yet this month' : 'No spending yet')
         : '${(ratio * 100).round()}% of income spent';
 
+    // Income and spending as bars, each against the larger of the two.
+    final larger = income > spent ? income : spent;
+    int bar(double v) =>
+        hideAmounts || larger <= 0 ? 0 : (v / larger * 100).clamp(0, 100).round();
+    final pctText = hideAmounts
+        ? '••'
+        : income <= 0
+        ? '—'
+        : '${(ratio * 100).round()}%';
+
     final dateFormat = DateFormat('d MMM');
     final due = SubscriptionSummary.upcoming(subscriptions, now);
     final data = <String, String>{
@@ -203,6 +258,10 @@ class HomeWidgetService {
       'attention': '${payments + tasks + coming}',
       'pct': '$pct',
       'pctLabel': pctLabel,
+      'pctText': pctText,
+      'barIncome': '${bar(income)}',
+      'barSpent': '${bar(spent)}',
+      'dark': dark ? '1' : '0',
       'upEmpty': subscriptions.isEmpty
           ? 'No subscriptions yet'
           : 'All clear. Nothing due in the next 30 days',

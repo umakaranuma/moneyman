@@ -86,4 +86,23 @@ void main() {
     expect(text['reminders'], '2');
     expect(text['attention'], '4');
   });
+
+  test('the widgets are told which theme to wear', () {
+    Map<String, String> snap({bool? dark}) => HomeWidgetService.snapshot(
+      transactions: const [],
+      subscriptions: const [],
+      todos: const [],
+      reminders: const [],
+      now: DateTime(2026, 3, 10),
+      hideAmounts: true,
+      dark: dark ?? true,
+    );
+    expect(snap(dark: false)['dark'], '0');
+    expect(snap(dark: true)['dark'], '1');
+    // Hidden amounts show no ratio, in the ring or the bars.
+    final hidden = snap();
+    expect(hidden['pctText'], '••');
+    expect(hidden['barIncome'], '0');
+    expect(hidden['barSpent'], '0');
+  });
 }

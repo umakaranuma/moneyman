@@ -2,8 +2,20 @@
 <resources>
     <string name="widget_overview_label">Finzo overview</string>
     <string name="widget_overview_description">Clock, this month\'s spending and what needs you today.</string>
+    <string name="widget_payments_label">Finzo coming up</string>
+    <string name="widget_payments_description">Your next subscription and trial payments, with the clock.</string>
+    <string name="widget_cashflow_label">Finzo money flow</string>
+    <string name="widget_cashflow_description">Balance with income and spending side by side.</string>
+    <string name="widget_clock_label">Finzo clock</string>
+    <string name="widget_clock_description">A large clock with this month\'s spending underneath.</string>
     <string name="widget_balance_label">Finzo balance</string>
     <string name="widget_balance_description">A compact card with your balance and a count of what is waiting.</string>
+    <string name="widget_ring_label">Finzo spending ring</string>
+    <string name="widget_ring_description">A ring showing how much of this month\'s income is spent.</string>
+    <string name="widget_next_label">Finzo next payment</string>
+    <string name="widget_next_description">The next payment that is due, with its date and amount.</string>
+    <string name="widget_today_label">Finzo today</string>
+    <string name="widget_today_description">Payments, tasks and reminders waiting for you.</string>
     <string name="widget_dashboard_label">Finzo dashboard</string>
     <string name="widget_dashboard_description">Balance, income, spending, counts and your next payments.</string>
 </resources>
