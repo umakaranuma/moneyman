@@ -288,6 +288,14 @@ class AppRadius {
   static const double chip = 8.0;
 }
 
+/// Control sizes shared across the app.
+class AppSizes {
+  /// Every labelled button. The touch target stays 48 through Material's
+  /// padding around it.
+  static const double button = 44.0;
+  static const double fab = 52.0;
+}
+
 class AppTheme {
   static TextTheme _getTextTheme(Brightness brightness) {
     final color = AppColors.getTextPrimary(brightness);
@@ -355,7 +363,9 @@ class AppTheme {
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.button),
     );
-    final buttonText = AppFonts.body(fontSize: 14, fontWeight: FontWeight.w700);
+    final buttonText = AppFonts.body(fontSize: 14, fontWeight: FontWeight.w600);
+    const buttonSize = Size(64, AppSizes.button);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 18);
 
     final scheme =
         (isDark ? const ColorScheme.dark() : const ColorScheme.light())
@@ -436,6 +446,14 @@ class AppTheme {
         elevation: 3,
         highlightElevation: 4,
         extendedTextStyle: buttonText,
+        sizeConstraints: const BoxConstraints.tightFor(
+          width: AppSizes.fab,
+          height: AppSizes.fab,
+        ),
+        extendedSizeConstraints: const BoxConstraints.tightFor(
+          height: AppSizes.button,
+        ),
+        extendedPadding: buttonPadding,
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: surface,
@@ -554,7 +572,8 @@ class AppTheme {
           backgroundColor: primary,
           foregroundColor: onPrimary,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: buttonSize,
+          padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
         ),
@@ -563,7 +582,8 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: primary,
           foregroundColor: onPrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: buttonSize,
+          padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
         ),
@@ -572,7 +592,8 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: textPrimary,
           side: BorderSide(color: outline),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: buttonSize,
+          padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
         ),

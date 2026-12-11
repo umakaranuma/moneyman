@@ -200,11 +200,11 @@ class SubscriptionDetailScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
+                  minimumSize: const Size.fromHeight(AppSizes.button),
                   foregroundColor: AppColors.expense,
                   side: BorderSide(color: AppColors.expense),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(kControlRadius),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
                   ),
                 ),
                 onPressed: () => _confirmCancelled(context, s),

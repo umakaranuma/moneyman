@@ -311,21 +311,18 @@ class _AddEditCategoryScreenState extends State<AddEditCategoryScreen> {
                 padding: const EdgeInsets.all(20),
                 child: SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: AppSizes.button,
                   child: ElevatedButton(
                     onPressed: _saveCategory,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.fab,
                       foregroundColor: AppColors.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
                       elevation: 0,
                     ),
                     child: const Text(
                       'Save',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

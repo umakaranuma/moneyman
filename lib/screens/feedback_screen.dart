@@ -253,10 +253,10 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 // Submit Button
                 Container(
                   width: double.infinity,
-                  height: 56,
+                  height: AppSizes.button,
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
                   ),
                   child: ElevatedButton(
                     onPressed: _isSubmitting ? null : _submitFeedback,
@@ -264,7 +264,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.button),
                       ),
                     ),
                     child: _isSubmitting
@@ -282,7 +282,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                             'Submit Feedback',
                             style: GoogleFonts.inter(
                               color: AppColors.onPrimary,
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

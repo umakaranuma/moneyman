@@ -320,16 +320,12 @@ class PrimaryButton extends StatelessWidget {
     return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(54),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(kControlRadius),
-        ),
-        textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
+        minimumSize: const Size.fromHeight(AppSizes.button),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
+          if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
           Flexible(child: Text(label, textAlign: TextAlign.center)),
         ],
       ),

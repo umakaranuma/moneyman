@@ -21,8 +21,6 @@ class SaveTransactionButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: color,
           foregroundColor: AppColors.onPrimary,
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          shape: const StadiumBorder(),
         ),
         child: const Text('Save Transaction'),
       ),

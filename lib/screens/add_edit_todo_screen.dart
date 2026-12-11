@@ -343,10 +343,10 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
             GestureDetector(
               onTap: _saveTodo,
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 18),
+                height: AppSizes.button,
                 decoration: BoxDecoration(
                   color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.button),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -357,7 +357,7 @@ class _AddEditTodoScreenState extends State<AddEditTodoScreen> {
                       widget.todo != null ? 'Update Task' : 'Save Task',
                       style: GoogleFonts.inter(
                         color: AppColors.onPrimary,
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

@@ -548,10 +548,6 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
                   });
                 },
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
                   side: BorderSide(
                     color: AppColors.textMuted.withValues(alpha: 0.5),
                   ),
@@ -575,10 +571,6 @@ class _TransactionFilterScreenState extends State<TransactionFilterScreen>
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onPrimary,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,

@@ -110,7 +110,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: const EdgeInsets.all(24),
               child: SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: AppSizes.button,
                 child: FilledButton(
                   onPressed: _next,
                   child: Text(_onLast ? 'Get started' : 'Next'),

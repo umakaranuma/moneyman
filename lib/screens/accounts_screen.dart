@@ -933,16 +933,12 @@ class _HideAccountsSheetState extends State<_HideAccountsSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
                   elevation: 0,
                 ),
                 child: Text(
                   'Save',
                   style: GoogleFonts.inter(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1076,16 +1072,12 @@ class _DeleteAccountsSheetState extends State<_DeleteAccountsSheet> {
                   backgroundColor: AppColors.expense,
                   foregroundColor: AppColors.onAccent,
                   disabledBackgroundColor: AppColors.surfaceVariant,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                   elevation: 0,
                 ),
                 child: Text(
                   'Delete',
                   style: GoogleFonts.inter(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

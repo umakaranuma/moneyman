@@ -492,21 +492,18 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
 
   Widget _buildAppleSaveButton() {
     return SizedBox(
-      height: 52,
+      height: AppSizes.button,
       child: ElevatedButton(
         onPressed: _saveAccount,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
           elevation: 0,
         ),
         child: Text(
           'Save',
           style: GoogleFonts.inter(
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.onPrimary,
           ),
