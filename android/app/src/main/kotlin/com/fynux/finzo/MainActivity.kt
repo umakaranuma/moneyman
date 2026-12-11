@@ -1,6 +1,7 @@
 package com.fynux.finzo
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ContentValues
@@ -9,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.telephony.TelephonyManager
@@ -180,10 +182,32 @@ class MainActivity : FlutterActivity() {
                         @Suppress("UNCHECKED_CAST")
                         val values = call.arguments as? Map<String, String>
                         if (values != null) {
-                            FinzoWidgetProvider.save(applicationContext, values)
+                            FinzoWidgetStore.save(applicationContext, values)
                         }
                         result.success(null)
                     }
+
+                    // Asks the launcher to add a widget; the user confirms there.
+                    "pin" -> {
+                        val type = FinzoWidgetStore.providers[call.arguments as? String]
+                        val manager = AppWidgetManager.getInstance(applicationContext)
+                        when {
+                            type == null -> result.error("unknown", "Unknown widget", null)
+                            Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                                manager == null ||
+                                !manager.isRequestPinAppWidgetSupported -> result.success("unsupported")
+                            else -> {
+                                val asked = manager.requestPinAppWidget(
+                                    ComponentName(applicationContext, type),
+                                    null,
+                                    null,
+                                )
+                                result.success(if (asked) "requested" else "failed")
+                            }
+                        }
+                    }
+
+                    "placed" -> result.success(FinzoWidgetStore.placed(applicationContext))
 
                     else -> result.notImplemented()
                 }

@@ -26,6 +26,7 @@ class StorageService {
   static const String _keyConfigInputOrder = 'config_input_order';
   static const String _keyConfigNoteButtonEnabled = 'config_note_button_enabled';
   static const String _keyConfigPasscodeEnabled = 'config_passcode_enabled';
+  static const String _keyWidgetHideAmounts = 'widget_hide_amounts';
   static const String _keyConfigAlarmEnabled = 'config_alarm_enabled';
   static const String _keyConfigQuickAddEnabled = 'config_quick_add_enabled';
   static const String _keyConfigStyle = 'config_style';
@@ -63,7 +64,22 @@ class StorageService {
 
   /// Fires when a setting the home-screen widget depends on changes.
   static ValueListenable<Box> widgetSettingsListenable() => _settingsBox
-      .listenable(keys: [_keyDefaultCurrency, _keyConfigPasscodeEnabled]);
+      .listenable(
+        keys: [_keyDefaultCurrency, _keyConfigPasscodeEnabled, _keyWidgetHideAmounts],
+      );
+
+  /// Whether the home-screen widgets keep amounts off the home screen.
+  static bool getWidgetHideAmounts() =>
+      (_settingsBox.get(_keyWidgetHideAmounts) as bool?) ?? false;
+
+  static Future<void> setWidgetHideAmounts(bool value) async {
+    await _settingsBox.put(_keyWidgetHideAmounts, value);
+  }
+
+  /// Fire when a task or a reminder is added, changed or deleted.
+  static ValueListenable<Box> todosListenable() => _todoBox.listenable();
+  static ValueListenable<Box> remindersListenable() =>
+      _reminderBox.listenable();
 
   /// Fires when a transaction is added, changed or deleted. Each call returns a
   /// new object, so keep it in order to remove a listener again.

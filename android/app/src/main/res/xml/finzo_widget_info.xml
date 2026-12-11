@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Redrawn by the app when its records change, so no timed updates. -->
+<!-- The clock draws itself; the app redraws the rest when its records change. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_overview_description"
     android:initialLayout="@layout/finzo_widget"
     android:minHeight="110dp"
+    android:minResizeHeight="110dp"
+    android:minResizeWidth="180dp"
     android:minWidth="250dp"
     android:previewLayout="@layout/finzo_widget"
     android:resizeMode="horizontal|vertical"

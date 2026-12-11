@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_man/models/reminder.dart';
+import 'package:money_man/models/todo.dart';
 import 'package:money_man/services/home_widget_service.dart';
 import 'package:money_man/services/notification_service.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -30,11 +32,56 @@ void main() {
     final text = HomeWidgetService.snapshot(
       transactions: const [],
       subscriptions: const [],
+      todos: const [],
+      reminders: const [],
       now: DateTime(2026, 3, 10),
       hideAmounts: true,
     );
-    expect(text['title'], 'Spent in March');
+    expect(text['spentLabel'], 'Spent in March');
     expect(text['spent'], '••••');
-    expect(text['upcoming'], 'Nothing due in the next 30 days');
+    expect(text['balance'], '••••');
+    expect(text['upEmpty'], 'No subscriptions yet');
+    expect(text['attention'], '0');
+    expect(text.containsKey('up1_name'), isFalse);
+  });
+
+  test('the counts cover tasks still to do and reminders to come', () {
+    final now = DateTime(2026, 3, 10, 9);
+    Todo task(String id, DateTime on, {bool done = false}) => Todo(
+      id: id,
+      title: id,
+      scheduledDate: on,
+      isDone: done,
+      createdAt: now,
+      updatedAt: now,
+    );
+    Reminder reminder(String id, DateTime on) => Reminder(
+      id: id,
+      type: ReminderType.general,
+      title: id,
+      createdAt: now,
+      dueDate: on,
+    );
+
+    final text = HomeWidgetService.snapshot(
+      transactions: const [],
+      subscriptions: const [],
+      todos: [
+        task('today', DateTime(2026, 3, 10)),
+        task('overdue', DateTime(2026, 3, 8)),
+        task('done', DateTime(2026, 3, 10), done: true),
+        task('tomorrow', DateTime(2026, 3, 11)),
+      ],
+      reminders: [
+        reminder('later today', DateTime(2026, 3, 10, 18)),
+        reminder('next week', DateTime(2026, 3, 17)),
+        reminder('long gone', DateTime(2026, 2, 1)),
+      ],
+      now: now,
+      hideAmounts: true,
+    );
+    expect(text['tasks'], '2');
+    expect(text['reminders'], '2');
+    expect(text['attention'], '4');
   });
 }

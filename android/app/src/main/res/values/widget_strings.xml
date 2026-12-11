@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_overview_label">Finzo overview</string>
+    <string name="widget_overview_description">Clock, this month\'s spending and what needs you today.</string>
+    <string name="widget_balance_label">Finzo balance</string>
+    <string name="widget_balance_description">A compact card with your balance and a count of what is waiting.</string>
+    <string name="widget_dashboard_label">Finzo dashboard</string>
+    <string name="widget_dashboard_description">Balance, income, spending, counts and your next payments.</string>
+</resources>

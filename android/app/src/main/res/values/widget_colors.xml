@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget palette: the app's own colours, light by day. -->
+<resources>
+    <color name="widget_bg">#FFFFFFFF</color>
+    <color name="widget_stroke">#FFE2E8F0</color>
+    <color name="widget_surface">#FFF1F5F9</color>
+    <color name="widget_text">#FF0F172A</color>
+    <color name="widget_muted">#FF64748B</color>
+    <color name="widget_accent">#FFEA580C</color>
+    <color name="widget_accent_soft">#FFFFEDD5</color>
+    <color name="widget_income">#FF059669</color>
+    <color name="widget_expense">#FFDC2626</color>
+</resources>

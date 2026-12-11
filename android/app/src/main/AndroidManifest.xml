@@ -112,13 +112,37 @@
         <receiver
             android:name=".FinzoWidgetProvider"
             android:exported="false"
-            android:label="Finzo overview">
+            android:label="@string/widget_overview_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/finzo_widget_info"/>
+        </receiver>
+
+        <receiver
+            android:name=".FinzoBalanceWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_balance_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finzo_balance_widget_info"/>
+        </receiver>
+
+        <receiver
+            android:name=".FinzoDashboardWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_dashboard_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/finzo_dashboard_widget_info"/>
         </receiver>
 
         <provider

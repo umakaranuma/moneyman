@@ -1,0 +1,492 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../services/home_widget_service.dart';
+import '../../../../theme/app_theme.dart';
+
+/// The widget colours. The same roles as the Android resources, so a preview
+/// looks like the widget does on a phone in the same light or dark mode.
+class _Palette {
+  final Color bg, stroke, surface, text, muted, accent, accentSoft;
+  final Color income, expense;
+
+  const _Palette({
+    required this.bg,
+    required this.stroke,
+    required this.surface,
+    required this.text,
+    required this.muted,
+    required this.accent,
+    required this.accentSoft,
+    required this.income,
+    required this.expense,
+  });
+
+  static const day = _Palette(
+    bg: Color(0xFFFFFFFF),
+    stroke: Color(0xFFE2E8F0),
+    surface: Color(0xFFF1F5F9),
+    text: Color(0xFF0F172A),
+    muted: Color(0xFF64748B),
+    accent: Color(0xFFEA580C),
+    accentSoft: Color(0xFFFFEDD5),
+    income: Color(0xFF059669),
+    expense: Color(0xFFDC2626),
+  );
+
+  static const night = _Palette(
+    bg: Color(0xFF121826),
+    stroke: Color(0xFF263248),
+    surface: Color(0xFF1B2438),
+    text: Color(0xFFF8FAFC),
+    muted: Color(0xFF94A3B8),
+    accent: Color(0xFFF97316),
+    accentSoft: Color(0xFF431407),
+    income: Color(0xFF34D399),
+    expense: Color(0xFFFB7185),
+  );
+}
+
+/// A drawing of one widget design with the person's own figures, kept the same
+/// as the Android layouts.
+class WidgetPreview extends StatefulWidget {
+  final WidgetDesign design;
+  final Map<String, String> data;
+
+  const WidgetPreview({super.key, required this.design, required this.data});
+
+  @override
+  State<WidgetPreview> createState() => _WidgetPreviewState();
+}
+
+class _WidgetPreviewState extends State<WidgetPreview> {
+  Timer? _tick;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  String _d(String key, [String fallback = '']) {
+    final value = widget.data[key];
+    return value == null || value.isEmpty ? fallback : value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final p = dark ? _Palette.night : _Palette.day;
+    final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
+    final time = DateFormat(use24 ? 'HH:mm' : 'h:mm').format(_now);
+    final suffix = use24 ? '' : DateFormat('a').format(_now);
+
+    return switch (widget.design) {
+      WidgetDesign.overview => _overview(p, time, suffix),
+      WidgetDesign.balance => _balance(p, time),
+      WidgetDesign.dashboard => _dashboard(p, time, suffix),
+    };
+  }
+
+  TextStyle _t(
+    double size,
+    Color color, {
+    FontWeight weight = FontWeight.w400,
+    double? height,
+  }) => AppFonts.body(
+    fontSize: size,
+    color: color,
+    fontWeight: weight,
+    height: height ?? 1.15,
+  );
+
+  Widget _frame(_Palette p, double height, Widget child) {
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: p.bg,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: p.stroke),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _clock(_Palette p, String time, String suffix, double size) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(time, style: _t(size, p.text, weight: FontWeight.w300, height: 1)),
+        if (suffix.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 3, bottom: 4),
+            child: Text(
+              suffix,
+              style: _t(11, p.muted, weight: FontWeight.w600, height: 1),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _counts(_Palette p) {
+    Widget tile(IconData icon, Color color, String key, String caption) {
+      final value = _d(key, '—');
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      value,
+                      style: _t(
+                        15,
+                        value == '0' ? p.muted : p.text,
+                        weight: FontWeight.w700,
+                        height: 1.1,
+                      ),
+                    ),
+                    Text(
+                      caption,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _t(10, p.muted, height: 1.1),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        tile(Icons.autorenew_rounded, p.accent, 'payments', 'Payments'),
+        const SizedBox(width: 6),
+        tile(Icons.check_circle_rounded, p.income, 'tasks', 'Tasks'),
+        const SizedBox(width: 6),
+        tile(Icons.notifications_rounded, p.accent, 'reminders', 'Reminders'),
+      ],
+    );
+  }
+
+  Widget _overview(_Palette p, String time, String suffix) {
+    return _frame(
+      p,
+      132,
+      Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _clock(p, time, suffix, 34),
+                    const SizedBox(height: 2),
+                    Text(
+                      DateFormat('EEE, d MMM').format(_now),
+                      style: _t(12, p.muted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      _d('spentLabel', 'Spent this month'),
+                      maxLines: 1,
+                      style: _t(11, p.muted),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _d('spent', '—'),
+                        style: _t(22, p.text, weight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _d('incomeLine'),
+                      maxLines: 1,
+                      style: _t(11, p.income),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Spacer(),
+          _counts(p),
+        ],
+      ),
+    );
+  }
+
+  Widget _balance(_Palette p, String time) {
+    const white = Colors.white;
+    final waiting = _d('attention', '0');
+    return Container(
+      width: 150,
+      height: 150,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFB923C), Color(0xFFEA580C)],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                time,
+                style: _t(20, white, weight: FontWeight.w600, height: 1),
+              ),
+              const Spacer(),
+              if (waiting != '0')
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.notifications_rounded,
+                        size: 12,
+                        color: white,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        waiting,
+                        style: _t(11, white, weight: FontWeight.w700, height: 1),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            DateFormat('EEE, d MMM').format(_now),
+            style: _t(11, white.withValues(alpha: 0.8)),
+          ),
+          const Spacer(),
+          Text(
+            _d('balanceLabel', 'Balance this month'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _t(11, white.withValues(alpha: 0.8)),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              _d('balance', '—'),
+              style: _t(24, white, weight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            _d('spentLine'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _t(11, white.withValues(alpha: 0.9)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dashboard(_Palette p, String time, String suffix) {
+    final rows = <Widget>[];
+    for (var n = 1; n <= 3; n++) {
+      final name = _d('up${n}_name');
+      if (name.isEmpty) continue;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  _d('up${n}_date'),
+                  style: _t(11, p.accent, weight: FontWeight.w700, height: 1),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _t(12, p.text),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _d('up${n}_amount'),
+                maxLines: 1,
+                style: _t(12, p.text, weight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (rows.isEmpty) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text(_d('upEmpty'), style: _t(12, p.muted)),
+        ),
+      );
+    }
+
+    return _frame(
+      p,
+      296,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _clock(p, time, suffix, 32),
+                    const SizedBox(height: 2),
+                    Text(
+                      DateFormat('EEEE, d MMMM').format(_now),
+                      style: _t(12, p.muted),
+                    ),
+                  ],
+                ),
+              ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.asset(
+                  'assets/icon/app_icon.png',
+                  width: 26,
+                  height: 26,
+                  errorBuilder: (_, _, _) => Icon(
+                    Icons.account_balance_wallet_rounded,
+                    size: 26,
+                    color: p.accent,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _d('balanceLabel', 'Balance this month'),
+                        maxLines: 1,
+                        style: _t(11, p.muted),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _d('balance', '—'),
+                          style: _t(22, p.text, weight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        _d('incomeLine'),
+                        maxLines: 1,
+                        style: _t(11, p.income),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _d('spentLine'),
+                        maxLines: 1,
+                        style: _t(11, p.expense),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          _counts(p),
+          const SizedBox(height: 10),
+          Text(
+            'COMING UP',
+            style: _t(10, p.muted, weight: FontWeight.w700, height: 1),
+          ),
+          ...rows,
+        ],
+      ),
+    );
+  }
+}

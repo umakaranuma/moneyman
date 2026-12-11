@@ -163,6 +163,18 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
                 ),
               ]),
               const SizedBox(height: 24),
+              _buildSectionTitle('Home Screen'),
+              _buildCard(context, [
+                _buildSettingItem(
+                  context,
+                  icon: Icons.widgets_rounded,
+                  iconColor: AppColors.primary,
+                  title: 'Home screen widget',
+                  subtitle: 'Clock, balance, payments and reminders',
+                  onTap: () => context.goToHomeWidget(),
+                ),
+              ]),
+              const SizedBox(height: 24),
               _buildSectionTitle('Security & Other'),
               _buildCard(context, [
                 _buildSettingItem(
