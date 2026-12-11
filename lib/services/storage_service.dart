@@ -61,6 +61,10 @@ class StorageService {
   static ValueListenable<Box> defaultCurrencyListenable() =>
       _settingsBox.listenable(keys: [_keyDefaultCurrency]);
 
+  /// Fires when a setting the home-screen widget depends on changes.
+  static ValueListenable<Box> widgetSettingsListenable() => _settingsBox
+      .listenable(keys: [_keyDefaultCurrency, _keyConfigPasscodeEnabled]);
+
   /// Fires when a transaction is added, changed or deleted. Each call returns a
   /// new object, so keep it in order to remove a listener again.
   static ValueListenable<Box> transactionsListenable() =>
@@ -239,6 +243,27 @@ class StorageService {
   static Future<void> setConfigBiometricEnabled(bool value) async {
     await _settingsBox.put(_keyConfigBiometricEnabled, value);
   }
+
+  static const String _keyLastBackupAt = 'last_backup_at';
+  static const String _keyOnboardingDone = 'onboarding_done';
+
+  static DateTime? getLastBackupAt() {
+    final millis = _settingsBox.get(_keyLastBackupAt) as int?;
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  static Future<void> setLastBackupAt(DateTime time) =>
+      _settingsBox.put(_keyLastBackupAt, time.millisecondsSinceEpoch);
+
+  /// The introduction is for people who have nothing recorded yet.
+  static bool shouldShowOnboarding() =>
+      _settingsBox.get(_keyOnboardingDone) != true &&
+      _transactionBox.isEmpty &&
+      (!Hive.isBoxOpen(subscriptionsBoxName) ||
+          Hive.box(subscriptionsBoxName).isEmpty);
+
+  static Future<void> setOnboardingDone() =>
+      _settingsBox.put(_keyOnboardingDone, true);
 
   /// When the ad-free time earned by watching a video ends, or null if there is
   /// none now.

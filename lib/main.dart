@@ -10,6 +10,8 @@ import 'features/sms_import/data/sms_import_repository.dart';
 import 'features/sms_import/services/sms_import_access.dart';
 import 'services/notification_service.dart';
 import 'services/ad_service.dart';
+import 'services/app_lock.dart';
+import 'services/home_widget_service.dart';
 import 'services/theme_service.dart';
 import 'theme/app_theme.dart';
 import 'core/router/app_router.dart';
@@ -27,6 +29,7 @@ void main() async {
   await NotificationService.init();
   await SubscriptionService.init();
   unawaited(SubscriptionService.refresh());
+  HomeWidgetService.start();
 
   // Set preferred orientations
   await SystemChrome.setPreferredOrientations([
@@ -70,10 +73,21 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _syncPasscodeState(lockOnRequire: true);
+      _syncPasscodeState(lockOnRequire: !AppLock.consumePickerReturn());
       // Tops up alerts and follows date or time zone changes.
+      unawaited(_followTimeZone());
       unawaited(SubscriptionService.refresh());
+      // The month may have changed since it was last drawn.
+      HomeWidgetService.update();
       AdService.instance.resume();
+    }
+  }
+
+  /// Daily reminders are tied to the zone they were scheduled in.
+  Future<void> _followTimeZone() async {
+    if (await NotificationService.syncTimeZone() &&
+        await NotificationService.hasNotificationPermission()) {
+      await NotificationService.scheduleDefaultNotifications();
     }
   }
 

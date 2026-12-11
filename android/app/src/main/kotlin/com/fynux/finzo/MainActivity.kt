@@ -17,12 +17,18 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.embedding.android.FlutterActivity
 import java.io.File
+import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
     private val mediaChannel = "finzo/media_scan"
     private val fileOpenChannel = "finzo/file_open"
     private val downloadsChannel = "finzo/downloads"
     private val smsImportChannel = "finzo/sms_import"
+
+    private val saveDocumentRequest = 4101
+    private val openDocumentRequest = 4102
+    private var documentResult: MethodChannel.Result? = null
+    private var documentBytes: ByteArray? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -159,6 +165,60 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "finzo/device")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "timeZone" -> result.success(TimeZone.getDefault().id)
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "finzo/home_widget")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "update" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        val values = call.arguments as? Map<String, String>
+                        if (values != null) {
+                            FinzoWidgetProvider.save(applicationContext, values)
+                        }
+                        result.success(null)
+                    }
+
+                    else -> result.notImplemented()
+                }
+            }
+
+        // Backup files, saved and opened wherever the user chooses.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "finzo/documents")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "save" -> {
+                        val fileName = call.argument<String>("fileName")
+                        val bytes = call.argument<ByteArray>("bytes")
+                        if (fileName.isNullOrBlank() || bytes == null) {
+                            result.error("INVALID_ARGS", "fileName and bytes are required", null)
+                            return@setMethodCallHandler
+                        }
+                        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("application/json")
+                            .putExtra(Intent.EXTRA_TITLE, fileName)
+                        pickDocument(saveDocumentRequest, intent, result, bytes)
+                    }
+
+                    "open" -> {
+                        // Not narrowed to JSON: some file apps do not label it.
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("*/*")
+                        pickDocument(openDocumentRequest, intent, result, null)
+                    }
+
+                    else -> result.notImplemented()
+                }
+            }
+
         // Bank message import. Only the two SMS calls need a permission.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, smsImportChannel)
             .setMethodCallHandler { call, result ->
@@ -198,6 +258,64 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun pickDocument(
+        request: Int,
+        intent: Intent,
+        result: MethodChannel.Result,
+        bytes: ByteArray?,
+    ) {
+        if (documentResult != null) {
+            result.error("BUSY", "A file is already being picked", null)
+            return
+        }
+        documentResult = result
+        documentBytes = bytes
+        try {
+            startActivityForResult(intent, request)
+        } catch (e: ActivityNotFoundException) {
+            documentResult = null
+            documentBytes = null
+            result.error("NO_APP", "No app found to pick a file", null)
+        }
+    }
+
+    @Deprecated("FlutterActivity does not offer the newer result API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != saveDocumentRequest && requestCode != openDocumentRequest) {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val result = documentResult ?: return
+        val bytes = documentBytes
+        documentResult = null
+        documentBytes = null
+
+        val uri = data?.data
+        val saving = requestCode == saveDocumentRequest
+        if (resultCode != RESULT_OK || uri == null) {
+            result.success(if (saving) false else null)
+            return
+        }
+        Thread {
+            val outcome = runCatching<Any> {
+                if (saving) {
+                    // "wt" truncates a file the user chose to overwrite.
+                    contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes!!) }
+                    true
+                } else {
+                    contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                }
+            }
+            runOnUiThread {
+                outcome.fold(
+                    { result.success(it) },
+                    { result.error("FILE_FAILED", it.message, null) },
+                )
+            }
+        }.start()
     }
 
     /** Runs [read] off the main thread, if the user has allowed SMS access. */

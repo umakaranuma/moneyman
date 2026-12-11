@@ -55,6 +55,10 @@ class Subscription {
   final BillingCycleType cycle;
   final int? customIntervalDays;
 
+  /// True until the first charge of a free trial. [nextRenewalDate] is then the
+  /// day the trial ends, and the amount is what is charged from that day.
+  final bool isTrial;
+
   /// Date all later renewals are calculated from.
   final DateTime anchorDate;
 
@@ -91,6 +95,7 @@ class Subscription {
     required this.purchaseDate,
     required this.cycle,
     this.customIntervalDays,
+    this.isTrial = false,
     required this.anchorDate,
     required this.nextRenewalDate,
     this.deadlineLeadDays = 0,
@@ -151,6 +156,7 @@ class Subscription {
     DateTime? purchaseDate,
     BillingCycleType? cycle,
     Object? customIntervalDays = _unset,
+    bool? isTrial,
     DateTime? anchorDate,
     DateTime? nextRenewalDate,
     int? deadlineLeadDays,
@@ -183,6 +189,7 @@ class Subscription {
         customIntervalDays,
         this.customIntervalDays,
       ),
+      isTrial: isTrial ?? this.isTrial,
       anchorDate: anchorDate ?? this.anchorDate,
       nextRenewalDate: nextRenewalDate ?? this.nextRenewalDate,
       deadlineLeadDays: deadlineLeadDays ?? this.deadlineLeadDays,
@@ -218,6 +225,7 @@ class Subscription {
     'purchaseDate': purchaseDate.toIso8601String(),
     'cycle': cycle.name,
     'customIntervalDays': customIntervalDays,
+    'isTrial': isTrial,
     'anchorDate': anchorDate.toIso8601String(),
     'nextRenewalDate': nextRenewalDate.toIso8601String(),
     'deadlineLeadDays': deadlineLeadDays,
@@ -255,6 +263,7 @@ class Subscription {
         orElse: () => BillingCycleType.monthly,
       ),
       customIntervalDays: json['customIntervalDays'] as int?,
+      isTrial: json['isTrial'] as bool? ?? false,
       anchorDate: date('anchorDate'),
       nextRenewalDate: date('nextRenewalDate'),
       deadlineLeadDays: json['deadlineLeadDays'] as int? ?? 0,

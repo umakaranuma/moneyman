@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../screens/splash_screen.dart';
 import '../../screens/main_navigation.dart';
+import '../../screens/onboarding_screen.dart';
 import '../../features/transactions/presentation/screens/add_edit_transaction_screen.dart';
 import '../../screens/notes_screen.dart';
 import '../../screens/add_edit_note_screen.dart';
@@ -64,6 +65,13 @@ class AppRouter {
         path: '/splash',
         name: 'splash',
         builder: (context, state) => const SplashScreen(),
+      ),
+
+      // Shown once, before the first use
+      GoRoute(
+        path: '/onboarding',
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
 
       // Main navigation shell

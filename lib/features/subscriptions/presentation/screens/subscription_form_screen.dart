@@ -37,6 +37,9 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
   late DateTime _renewalDate;
   late DateTime _deadlineDate;
 
+  /// A free trial: the renewal date is the day the trial ends.
+  bool _isTrial = false;
+
   /// False while the renewal date is still our suggestion.
   bool _renewalChosen = false;
   late TimeOfDay _deadlineTime;
@@ -76,6 +79,7 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
     _offsets = {...s?.offsets ?? SubscriptionRepository.defaultOffsets()};
     if (s != null) {
       _providerId = s.providerId;
+      _isTrial = s.isTrial;
       _name.text = s.displayName;
       if (s.amountMinorUnits != null) {
         _price.text = Money.toInput(s.amountMinorUnits!, s.currency);
@@ -96,12 +100,18 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
     super.dispose();
   }
 
-  DateTime _suggestion() => BillingCycle.suggestNextRenewal(
-    _purchaseDate,
-    _cycle,
-    DateTime.now(),
-    customDays: _days,
-  );
+  DateTime _suggestion() => _isTrial
+      ? DateTime(
+          _purchaseDate.year,
+          _purchaseDate.month,
+          _purchaseDate.day + 7,
+        )
+      : BillingCycle.suggestNextRenewal(
+          _purchaseDate,
+          _cycle,
+          DateTime.now(),
+          customDays: _days,
+        );
 
   /// Keeps the suggested date and the deadline in step with the inputs.
   void _recalculate() {
@@ -134,6 +144,7 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
       if (package) {
         _recurringCycle = _cycle;
         _cycle = BillingCycleType.oneTime;
+        _isTrial = false;
       } else {
         _cycle = _recurringCycle;
       }
@@ -194,7 +205,10 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
     // the 31st does not drift to the 28th for good.
     final anchor = scheduleUnchanged
         ? old.anchorDate
-        : (!_renewalChosen && !_isPackage ? _purchaseDate : _renewalDate);
+        // After a trial, charges are counted from the day it ends.
+        : (!_renewalChosen && !_isPackage && !_isTrial
+              ? _purchaseDate
+              : _renewalDate);
     final amount = _price.text.trim().isEmpty
         ? null
         : Money.parse(_price.text, _currency);
@@ -230,6 +244,7 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
       purchaseDate: _purchaseDate,
       cycle: _cycle,
       customIntervalDays: _cycle == BillingCycleType.custom ? _days : null,
+      isTrial: _isTrial,
       anchorDate: anchor,
       nextRenewalDate: _renewalDate,
       deadlineLeadDays: BillingCycle.daysBetween(_deadlineDate, _renewalDate),
@@ -437,7 +452,9 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
             controller: _price,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             style: subscriptionText(18, weight: FontWeight.w700),
-            decoration: subscriptionInput(hint: 'Price (optional)'),
+            decoration: subscriptionInput(
+              hint: _isTrial ? 'Price after trial' : 'Price (optional)',
+            ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return null;
               return Money.parse(v, _currency) == null
@@ -486,6 +503,27 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
         },
       ),
     ],
+    if (!_isPackage) ...[
+      const SizedBox(height: 10),
+      SubscriptionPanel(
+        padding: EdgeInsets.zero,
+        child: SwitchListTile(
+          value: _isTrial,
+          title: Text(
+            'Free trial',
+            style: subscriptionText(14, weight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            'Nothing is charged until the trial ends.',
+            style: subscriptionText(12, color: AppColors.textMuted),
+          ),
+          onChanged: (v) => setState(() {
+            _isTrial = v;
+            _recalculate();
+          }),
+        ),
+      ),
+    ],
     const SizedBox(height: 8),
   ];
 
@@ -532,7 +570,9 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
             ),
             _row(
               Icons.event_rounded,
-              _isPackage ? 'Expiry date' : 'Next renewal',
+              _isPackage
+                  ? 'Expiry date'
+                  : (_isTrial ? 'Trial ends' : 'Next renewal'),
               subscriptionDateFormat.format(_renewalDate),
               () async {
                 final picked = await _pickDate(_renewalDate);
@@ -540,7 +580,9 @@ class _SubscriptionFormScreenState extends State<SubscriptionFormScreen> {
               },
               hint: _renewalChosen
                   ? null
-                  : 'Estimate. Check your provider.',
+                  : (_isTrial
+                        ? '7 days assumed. Check your provider.'
+                        : 'Estimate. Check your provider.'),
             ),
           ],
         ),

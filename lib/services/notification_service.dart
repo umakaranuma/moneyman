@@ -1,7 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:typed_data' show Int64List;
 import 'package:flutter/material.dart' show Color;
-import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter/services.dart' show MethodChannel, PlatformException;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest_all.dart' as tz;
@@ -41,33 +41,7 @@ class NotificationService {
     try {
       // Initialize timezone
       tz.initializeTimeZones();
-
-      // Set timezone - try Asia/Colombo first (Sri Lankan time)
-      // This is reliable and works in both debug and release builds
-      try {
-        tz.setLocalLocation(tz.getLocation('Asia/Colombo'));
-        developer.log(
-          'Timezone set to Asia/Colombo (Sri Lankan time)',
-          name: 'NotificationService',
-        );
-      } catch (e) {
-        developer.log(
-          'Error setting Asia/Colombo timezone, trying UTC: $e',
-          name: 'NotificationService',
-        );
-        try {
-          tz.setLocalLocation(tz.getLocation('UTC'));
-          developer.log(
-            'Timezone set to UTC as fallback',
-            name: 'NotificationService',
-          );
-        } catch (e2) {
-          developer.log(
-            'UTC fallback also failed: $e2',
-            name: 'NotificationService',
-          );
-        }
-      }
+      await syncTimeZone();
 
       // Android initialization settings
       // Small icon: monochrome white (status bar / notification header)
@@ -203,6 +177,39 @@ class NotificationService {
         name: 'NotificationService',
       );
     }
+  }
+
+  static const MethodChannel _deviceChannel = MethodChannel('finzo/device');
+
+  /// Follows the phone's time zone, so that "5:30 AM" means 5:30 where the user
+  /// is. Returns true when the zone changed.
+  static Future<bool> syncTimeZone() async {
+    String? name;
+    try {
+      name = await _deviceChannel.invokeMethod<String>('timeZone');
+    } catch (e) {
+      developer.log(
+        'Device time zone unavailable: $e',
+        name: 'NotificationService',
+      );
+    }
+    final location = resolveLocation(name, DateTime.now().timeZoneOffset);
+    final changed = location.name != tz.local.name;
+    tz.setLocalLocation(location);
+    return changed;
+  }
+
+  /// The zone called [name], or failing that one that is [offset] from UTC now.
+  static tz.Location resolveLocation(String? name, Duration offset) {
+    final locations = tz.timeZoneDatabase.locations;
+    final named = locations[name];
+    if (named != null) return named;
+    bool matches(tz.Location l) =>
+        l.currentTimeZone.offset == offset.inMilliseconds;
+    // Most users are in Sri Lanka or India, which share this offset.
+    final colombo = tz.getLocation('Asia/Colombo');
+    if (matches(colombo)) return colombo;
+    return locations.values.firstWhere(matches, orElse: () => tz.UTC);
   }
 
   /// Create notification channels for Android
@@ -736,6 +743,10 @@ class NotificationService {
       );
     }
   }
+
+  /// Removes every pending and delivered notification. Used before restoring a
+  /// backup, whose reminders are then scheduled afresh.
+  static Future<void> cancelEverything() => _notifications.cancelAll();
 
   /// Cancel all scheduled notifications
   static Future<void> cancelAllNotifications() async {

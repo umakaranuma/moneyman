@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -76,7 +77,9 @@ class _SplashScreenState extends State<SplashScreen>
     // Navigate after splash duration
     Timer(const Duration(milliseconds: 2500), () {
       if (mounted) {
-        context.go('/');
+        context.go(
+          StorageService.shouldShowOnboarding() ? '/onboarding' : '/',
+        );
       }
     });
   }

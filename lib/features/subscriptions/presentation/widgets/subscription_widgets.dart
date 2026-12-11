@@ -16,6 +16,15 @@ String formatClock(int hour, int minute) =>
 
 /// Short billing period shown next to a price.
 String cycleSuffix(Subscription s) {
+  final period = _period(s);
+  return s.isTrial ? '$period after trial' : period;
+}
+
+/// The word for what happens on the next date.
+String dueVerb(Subscription s) =>
+    s.isPackage ? 'Expires' : (s.isTrial ? 'Trial ends' : 'Renews');
+
+String _period(Subscription s) {
   switch (s.cycle) {
     case BillingCycleType.weekly:
       return 'per week';
@@ -444,7 +453,7 @@ class SubscriptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = subscription;
-    final verb = s.isPackage ? 'Expires' : 'Renews';
+    final verb = dueVerb(s);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import '../../../services/notification_navigation_handler.dart';
 import '../../../services/notification_service.dart';
+import '../domain/billing_cycle.dart';
 import '../domain/reminder_planner.dart';
 import '../domain/subscription.dart';
 
@@ -60,6 +61,14 @@ class SubscriptionReminderScheduler {
       return (
         '${s.displayName} expires on $renewal',
         'Package$price. Renew or replace it by $deadline if you still need it.',
+      );
+    }
+    // Only the first charge ends the trial; later alerts are ordinary renewals.
+    if (s.isTrial &&
+        BillingCycle.daysBetween(alert.renewalDate, s.nextRenewalDate) == 0) {
+      return (
+        '${s.displayName} free trial ends on $renewal',
+        'Cancel by $deadline if you do not want to be charged$price.',
       );
     }
     return (

@@ -349,6 +349,16 @@ class ReminderService {
     developer.log('Updated reminder ${reminder.id}', name: 'ReminderService');
   }
 
+  /// Schedules every stored reminder again, after they have been replaced and
+  /// all pending notifications removed.
+  static Future<void> rescheduleAll() async {
+    // New ids start above whatever the stored reminders now hold.
+    _idInitialized = false;
+    for (final reminder in getAllReminders()) {
+      await updateReminder(reminder);
+    }
+  }
+
   static Future<void> deleteReminder(String id) async {
     final reminder = StorageService.getReminder(id);
     if (reminder != null) {

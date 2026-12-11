@@ -62,7 +62,12 @@ class MoreScreen extends StatelessWidget {
             'Configuration',
             () => context.goToConfiguration(),
           ),
-          // Settings, Security, Sync and Backup are not implemented yet.
+          _MoreItem(
+            Icons.settings_backup_restore_rounded,
+            'Backup',
+            () => context.goToBackup(),
+          ),
+          // Settings, Security and Sync are not implemented yet.
           _MoreItem(
             Icons.feedback_outlined,
             'Feedback',

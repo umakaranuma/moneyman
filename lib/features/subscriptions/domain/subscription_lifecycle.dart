@@ -33,6 +33,7 @@ class SubscriptionLifecycle {
     );
     return s.copyWith(
       nextRenewalDate: next,
+      isTrial: false,
       keptRenewalDate: null,
       snoozedUntil: null,
       updatedAt: now,
@@ -80,6 +81,10 @@ class SubscriptionLifecycle {
       s.copyWith(
         status: SubscriptionStatus.active,
         nextRenewalDate: next,
+        // A trial that has run out cannot be started again.
+        isTrial:
+            s.isTrial &&
+            BillingCycle.daysBetween(today, s.nextRenewalDate) >= 0,
         cancellationConfirmedAt: null,
         cancellationEvidenceNote: null,
         updatedAt: now,

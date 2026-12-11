@@ -1,8 +1,16 @@
-// ignore_for_file: deprecated_member_use, use_build_context_synchronously
-
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../features/backup/data/backup_service.dart';
+import '../features/backup/services/backup_documents.dart';
+import '../features/subscriptions/services/subscription_service.dart';
+import '../services/notification_service.dart';
+import '../services/reminder_service.dart';
+import '../services/storage_service.dart';
+import '../services/theme_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui_kit.dart';
 
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key});
@@ -12,556 +20,164 @@ class BackupScreen extends StatefulWidget {
 }
 
 class _BackupScreenState extends State<BackupScreen> {
-  bool _autoBackupEnabled = false;
-  int _backupFrequency = 7; // days
-  String _lastBackupTime = 'Never';
-  int _backupCount = 0;
+  static final _dateFormat = DateFormat('d MMM yyyy, HH:mm');
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        leading: GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.textPrimary,
-            ),
-          ),
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function() action) async {
+    setState(() => _busy = true);
+    try {
+      await action();
+    } on BackupException catch (e) {
+      _say(e.message);
+    } catch (_) {
+      _say('That did not work. Your data has not changed.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _say(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _create() => _run(() async {
+    final now = DateTime.now();
+    final bytes = await BackupService.create(now: now);
+    final name = 'finzo-backup-${DateFormat('yyyy-MM-dd').format(now)}.json';
+    if (!await BackupDocuments.save(name, bytes)) return;
+    await StorageService.setLastBackupAt(now);
+    _say('Backup saved.');
+  });
+
+  Future<void> _restore() => _run(() async {
+    final bytes = await BackupDocuments.open();
+    if (bytes == null) return;
+    final backup = BackupService.read(bytes);
+    if (!mounted || !await _confirm(backup)) return;
+
+    await BackupService.restore(
+      backup,
+      documents: await getApplicationDocumentsDirectory(),
+    );
+    ThemeService().reload();
+    await _reschedule();
+    _say('Your data has been restored.');
+  });
+
+  /// The old notifications belong to the replaced records.
+  Future<void> _reschedule() async {
+    try {
+      await NotificationService.cancelEverything();
+      await NotificationService.scheduleDefaultNotifications();
+      await ReminderService.rescheduleAll();
+      await SubscriptionService.convertPackageReminders();
+      await SubscriptionService.refresh();
+    } catch (_) {
+      // The records are back; alerts are rebuilt the next time the app opens.
+    }
+  }
+
+  Future<bool> _confirm(Backup backup) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('Replace the data on this phone?'),
+        content: Text(
+          'Backup from ${_dateFormat.format(backup.createdAt)}:\n\n'
+          '• ${backup.count('transactions')} transactions\n'
+          '• ${backup.count('subscriptions')} subscriptions\n'
+          '• ${backup.count('notes')} notes\n'
+          '• ${backup.count('todos')} todos\n'
+          '• ${backup.count('reminders')} reminders\n\n'
+          'Everything recorded in Finzo now will be replaced. This cannot be '
+          'undone.',
         ),
-        title: Text(
-          'Backup',
-          style: GoogleFonts.inter(
-            color: AppColors.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
           ),
-        ),
-      ),
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                // Backup Status Card
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        const Color(0xFF48DBFB).withValues(alpha: 0.2),
-                        const Color(0xFF0ABDE3).withValues(alpha: 0.2),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFF48DBFB).withValues(alpha: 0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF48DBFB), Color(0xFF0ABDE3)],
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.cloud_upload_rounded,
-                          color: Colors.white,
-                          size: 32,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Data Backup',
-                        style: GoogleFonts.inter(
-                          color: AppColors.textPrimary,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Protect your data with regular backups',
-                        style: GoogleFonts.inter(
-                          color: AppColors.textMuted,
-                          fontSize: 14,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _buildStatItem(
-                            'Last Backup',
-                            _lastBackupTime,
-                            Icons.access_time_rounded,
-                          ),
-                          Container(
-                            width: 1,
-                            height: 40,
-                            color: AppColors.surfaceVariant,
-                          ),
-                          _buildStatItem(
-                            'Backups',
-                            '$_backupCount',
-                            Icons.backup_rounded,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                // Backup Options
-                _buildSectionHeader('Backup Options'),
-                const SizedBox(height: 12),
-                _buildSettingsCard(
-                  children: [
-                    _buildSettingTile(
-                      icon: Icons.backup_rounded,
-                      title: 'Auto Backup',
-                      subtitle: 'Automatically backup your data',
-                      trailing: Switch(
-                        value: _autoBackupEnabled,
-                        onChanged: (value) {
-                          setState(() {
-                            _autoBackupEnabled = value;
-                          });
-                        },
-                      ),
-                    ),
-                    if (_autoBackupEnabled) ...[
-                      _buildDivider(),
-                      _buildSettingTile(
-                        icon: Icons.schedule_rounded,
-                        title: 'Backup Frequency',
-                        subtitle: 'Every $_backupFrequency days',
-                        onTap: () => _showFrequencyDialog(),
-                      ),
-                    ],
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                // Backup Actions
-                _buildSectionHeader('Backup Actions'),
-                const SizedBox(height: 12),
-                _buildSettingsCard(
-                  children: [
-                    _buildActionTile(
-                      icon: Icons.cloud_upload_rounded,
-                      title: 'Create Backup Now',
-                      subtitle: 'Backup your data to cloud',
-                      onTap: () => _createBackup(),
-                    ),
-                    _buildDivider(),
-                    _buildActionTile(
-                      icon: Icons.restore_rounded,
-                      title: 'Restore from Backup',
-                      subtitle: 'Restore from previous backup',
-                      onTap: () => _restoreBackup(),
-                    ),
-                    _buildDivider(),
-                    _buildActionTile(
-                      icon: Icons.folder_rounded,
-                      title: 'Manage Backups',
-                      subtitle: 'View and delete backups',
-                      onTap: () => _manageBackups(),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                // Backup Storage
-                _buildSectionHeader('Storage'),
-                const SizedBox(height: 12),
-                _buildSettingsCard(
-                  children: [
-                    _buildStorageTile(
-                      icon: Icons.cloud_rounded,
-                      title: 'Cloud Storage',
-                      subtitle: '12.5 MB used',
-                      progress: 0.25,
-                    ),
-                    _buildDivider(),
-                    _buildStorageTile(
-                      icon: Icons.phone_android_rounded,
-                      title: 'Local Storage',
-                      subtitle: '8.3 MB used',
-                      progress: 0.15,
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 100),
-              ]),
-            ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Replace'),
           ),
         ],
       ),
     );
+    return confirmed ?? false;
   }
 
-  Widget _buildStatItem(String label, String value, IconData icon) {
-    return Column(
-      children: [
-        Icon(icon, color: AppColors.textMuted, size: 20),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          style: GoogleFonts.inter(
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 11),
-        ),
-      ],
+  @override
+  Widget build(BuildContext context) {
+    final last = StorageService.getLastBackupAt();
+    final body = AppFonts.body(
+      fontSize: 13,
+      color: AppColors.textSecondary,
     );
-  }
 
-  Widget _buildSectionHeader(String title) {
-    return Text(
-      title,
-      style: GoogleFonts.inter(
-        color: AppColors.textSecondary,
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.5,
-      ),
-    );
-  }
-
-  Widget _buildSettingsCard({required List<Widget> children}) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface,
-            AppColors.surfaceVariant.withValues(alpha: 0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceVariant, width: 1),
-      ),
-      child: Column(children: children),
-    );
-  }
-
-  Widget _buildSettingTile({
-    required IconData icon,
-    required String title,
-    String? subtitle,
-    Widget? trailing,
-    VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Padding(
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: const Text('Backup & restore')),
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF48DBFB), Color(0xFF0ABDE3)],
-                ),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: Colors.white, size: 20),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: GoogleFonts.inter(
-                      color: AppColors.textPrimary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.inter(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (trailing != null) trailing,
-            if (trailing == null && onTap != null)
-              Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textMuted,
-                size: 20,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return _buildSettingTile(
-      icon: icon,
-      title: title,
-      subtitle: subtitle,
-      onTap: onTap,
-    );
-  }
-
-  Widget _buildStorageTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required double progress,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF48DBFB), Color(0xFF0ABDE3)],
-              ),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: Colors.white, size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
+          AppCard(
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
-                  style: GoogleFonts.inter(
-                    color: AppColors.textPrimary,
+                  last == null
+                      ? 'No backup yet'
+                      : 'Last backup: ${_dateFormat.format(last)}',
+                  style: AppFonts.body(
                     fontSize: 15,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    backgroundColor: AppColors.surfaceVariant,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      const Color(0xFF48DBFB),
-                    ),
-                    minHeight: 6,
-                  ),
-                ),
-                const SizedBox(height: 4),
                 Text(
-                  subtitle,
-                  style: GoogleFonts.inter(
-                    color: AppColors.textMuted,
-                    fontSize: 11,
-                  ),
+                  'Your records are kept on this phone. A backup is one file '
+                  'you save wherever you like, such as your own cloud drive, '
+                  'and restore on this or another phone.',
+                  style: body,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'The file is not encrypted, so keep it somewhere private. '
+                  'Your app passcode and bank SMS permission are not included.',
+                  style: body,
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Divider(
-      height: 1,
-      thickness: 1,
-      color: AppColors.surfaceVariant,
-      indent: 60,
-    );
-  }
-
-  void _showFrequencyDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(
-          'Backup Frequency',
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [1, 3, 7, 14, 30]
-              .map(
-                (days) => RadioListTile<int>(
-                  title: Text(
-                    days == 1
-                        ? 'Daily'
-                        : days == 7
-                        ? 'Weekly'
-                        : days == 14
-                        ? 'Bi-weekly'
-                        : days == 30
-                        ? 'Monthly'
-                        : 'Every $days days',
-                    style: GoogleFonts.inter(color: AppColors.textPrimary),
-                  ),
-                  value: days,
-                  groupValue: _backupFrequency,
-                  onChanged: (value) {
-                    setState(() {
-                      _backupFrequency = value!;
-                    });
-                    Navigator.pop(context);
-                  },
-                ),
-              )
-              .toList(),
-        ),
-      ),
-    );
-  }
-
-  void _createBackup() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 16),
-            Text(
-              'Creating backup...',
-              style: GoogleFonts.inter(color: AppColors.textPrimary),
+          const SizedBox(height: 16),
+          if (!BackupDocuments.isSupported)
+            Text('Backup is available on Android.', style: body)
+          else ...[
+            FilledButton.icon(
+              onPressed: _busy ? null : _create,
+              icon: const Icon(Icons.save_alt_rounded),
+              label: const Text('Create backup'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _restore,
+              icon: const Icon(Icons.restore_rounded),
+              label: const Text('Restore from a file'),
             ),
           ],
-        ),
-      ),
-    );
-
-    Future.delayed(const Duration(seconds: 2), () {
-      Navigator.pop(context);
-      setState(() {
-        _lastBackupTime = 'Just now';
-        _backupCount++;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Backup created successfully',
-            style: GoogleFonts.inter(),
-          ),
-        ),
-      );
-    });
-  }
-
-  void _restoreBackup() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(
-          'Restore Backup',
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
-        ),
-        content: Text(
-          'This will replace your current data with the backup. Are you sure?',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+          if (_busy)
+            const Padding(
+              padding: EdgeInsets.only(top: 24),
+              child: Center(child: CircularProgressIndicator()),
             ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Data restored successfully',
-                    style: GoogleFonts.inter(),
-                  ),
-                ),
-              );
-            },
-            child: const Text('Restore'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _manageBackups() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(
-          'Manage Backups',
-          style: GoogleFonts.inter(color: AppColors.textPrimary),
-        ),
-        content: Text(
-          'No backups available',
-          style: GoogleFonts.inter(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Close',
-              style: GoogleFonts.inter(color: AppColors.textMuted),
-            ),
-          ),
         ],
       ),
     );

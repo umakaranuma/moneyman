@@ -12,6 +12,7 @@ import '../widgets/calendar_view.dart';
 import '../widgets/monthly_view.dart';
 import '../widgets/total_view.dart';
 import '../widgets/add_transaction_fab.dart';
+import '../widgets/upcoming_payments_card.dart';
 import '../bottom_sheets/transaction_options_sheet.dart';
 import '../../../../core/router/app_router.dart';
 import 'home_search_screen.dart';
@@ -420,6 +421,8 @@ class _HomeScreenState extends State<HomeScreen>
                   expense: summary['expense']!,
                   total: summary['total']!,
                 ),
+                // Daily tab only: the other tabs need the height.
+                if (_tabController.index == 0) const UpcomingPaymentsCard(),
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,

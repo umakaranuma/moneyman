@@ -22,7 +22,10 @@ class Countdown {
         break;
     }
     if (s.needsReview(now)) {
-      return const Countdown('Renewal date passed', Urgency.soon);
+      return Countdown(
+        s.isTrial ? 'Free trial ended' : 'Renewal date passed',
+        Urgency.soon,
+      );
     }
     if (s.isKeptThisCycle()) {
       return const Countdown('Keeping this cycle', Urgency.good);
@@ -47,6 +50,15 @@ class Countdown {
         : remaining <= const Duration(days: 7)
         ? Urgency.soon
         : Urgency.calm;
+    // A trial counts down to the day it ends, which is what the user signed up
+    // to; the deadline still decides how urgent it looks.
+    if (s.isTrial) {
+      final days = BillingCycle.daysBetween(now, s.nextRenewalDate);
+      return Countdown(
+        days <= 0 ? 'Free trial ends today' : '${_days(days)} left in free trial',
+        urgency,
+      );
+    }
     if (remaining < const Duration(hours: 1)) {
       return Countdown('Under 1 hour $action', urgency);
     }
@@ -68,7 +80,8 @@ class SubscriptionSummary {
   /// How far the current cycle (or package) has run, from 0 to 1.
   static double cycleProgress(Subscription s, DateTime now) {
     final end = s.nextRenewalDate;
-    final start = switch (s.cycle) {
+    // A trial runs from the day it was started to the first charge.
+    final start = s.isTrial ? s.purchaseDate : switch (s.cycle) {
       BillingCycleType.oneTime => s.purchaseDate,
       BillingCycleType.weekly => DateTime(end.year, end.month, end.day - 7),
       BillingCycleType.monthly => BillingCycle.addMonthsClamped(end, -1),
@@ -90,6 +103,48 @@ class SubscriptionSummary {
     if (s.isKeptThisCycle()) return false;
     return s.cancellationDeadline.difference(now) <= const Duration(days: 7);
   }
+
+  /// What the active, paid subscriptions cost per month and per year, one entry
+  /// per currency. Free trials are not charging yet, and packages do not renew.
+  static Map<CurrencyType, ({int monthly, int yearly})> recurringCost(
+    List<Subscription> subscriptions,
+  ) {
+    final yearly = <CurrencyType, double>{};
+    for (final s in subscriptions) {
+      if (s.status != SubscriptionStatus.active || s.isPackage || s.isTrial) {
+        continue;
+      }
+      final amount = s.amountMinorUnits;
+      if (amount == null) continue;
+      final perYear = switch (s.cycle) {
+        BillingCycleType.weekly => 365 / 7,
+        BillingCycleType.monthly => 12,
+        BillingCycleType.yearly => 1,
+        BillingCycleType.custom => 365 / (s.customIntervalDays ?? 30),
+        BillingCycleType.oneTime => 0,
+      };
+      yearly[s.currency] = (yearly[s.currency] ?? 0) + amount * perYear;
+    }
+    return {
+      for (final entry in yearly.entries)
+        entry.key: (
+          monthly: (entry.value / 12).round(),
+          yearly: entry.value.round(),
+        ),
+    };
+  }
+
+  /// Active subscriptions and packages that fall due within [days] days, and
+  /// recurring ones still waiting for an answer, soonest first.
+  static List<Subscription> upcoming(
+    List<Subscription> subscriptions,
+    DateTime now, {
+    int days = 30,
+  }) => subscriptions.where((s) {
+    if (s.status != SubscriptionStatus.active) return false;
+    final until = BillingCycle.daysBetween(now, s.nextRenewalDate);
+    return until <= days && (until >= 0 || s.needsReview(now));
+  }).toList()..sort((a, b) => a.nextRenewalDate.compareTo(b.nextRenewalDate));
 
   /// Charges expected from recurring subscriptions in the next [days] days,
   /// one total per currency. Different currencies are never added together.

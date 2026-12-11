@@ -110,11 +110,13 @@ class SubscriptionDetailScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  s.isPackage ? 'Package used' : 'Current cycle',
+                  s.isPackage
+                      ? 'Package used'
+                      : (s.isTrial ? 'Free trial used' : 'Current cycle'),
                   style: subscriptionText(11, color: AppColors.textMuted),
                 ),
                 Text(
-                  '${s.isPackage ? 'Expires' : 'Renews'} '
+                  '${dueVerb(s)} '
                   '${subscriptionDateFormat.format(s.nextRenewalDate)}',
                   style: subscriptionText(11, color: AppColors.textMuted),
                 ),
@@ -132,12 +134,14 @@ class SubscriptionDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'The renewal date has passed. What happened?',
+              s.isTrial
+                  ? 'The free trial has ended. What happened?'
+                  : 'The renewal date has passed. What happened?',
               style: subscriptionText(14, weight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             PrimaryButton(
-              label: 'It renewed',
+              label: s.isTrial ? 'I am paying for it now' : 'It renewed',
               icon: Icons.autorenew_rounded,
               onPressed: () => SubscriptionService.markRenewed(s),
             ),
@@ -320,7 +324,9 @@ class SubscriptionDetailScreen extends StatelessWidget {
           ),
           _fact(
             Icons.event_rounded,
-            s.isPackage ? 'Expires' : 'Next renewal',
+            s.isPackage
+                ? 'Expires'
+                : (s.isTrial ? 'Trial ends' : 'Next renewal'),
             subscriptionDateFormat.format(s.nextRenewalDate),
           ),
           _fact(

@@ -23,6 +23,12 @@ class ThemeService extends ChangeNotifier {
     }
   }
 
+  /// Reads the saved choice again, after settings have been replaced.
+  void reload() {
+    _loadTheme();
+    notifyListeners();
+  }
+
   Future<void> toggleTheme() async {
     if (_themeMode == ThemeMode.light) {
       _themeMode = ThemeMode.dark;

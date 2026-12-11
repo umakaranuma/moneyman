@@ -4,6 +4,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../services/notification_service.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../models/account.dart';
 import '../../data/subscription_repository.dart';
 import '../../domain/money.dart';
 import '../../domain/subscription.dart';
@@ -128,10 +129,19 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
             (a, b) => a.cancellationDeadline.compareTo(b.cancellationDeadline),
           );
     final query = _search.text.trim().toLowerCase();
-    // Items already shown under "Needs attention" are not repeated below,
-    // unless the user is searching.
+    // Trials not already urgent get their own section, so none goes unnoticed.
+    final trials = all
+        .where(
+          (s) =>
+              s.isTrial &&
+              s.status == SubscriptionStatus.active &&
+              !SubscriptionSummary.needsAttention(s, now),
+        )
+        .toList();
+    // Items already shown in a section above are not repeated below, unless the
+    // user is searching.
     final highlighted = query.isEmpty
-        ? attention.map((s) => s.id).toSet()
+        ? {for (final s in attention) s.id, for (final s in trials) s.id}
         : <String>{};
     final matching = all
         .where(
@@ -148,10 +158,15 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
       children: [
         _hero(all, attention.length, now),
+        _recurringCost(all),
         if (!_notificationsAllowed) _permissionNotice(),
         if (attention.isNotEmpty) ...[
           const SectionLabel('Needs attention'),
           ...attention.map(_card),
+        ],
+        if (trials.isNotEmpty) ...[
+          const SectionLabel('Free trials'),
+          ...trials.map(_card),
         ],
         Column(
           key: const ValueKey('controls'),
@@ -185,7 +200,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
               child: Text(
                 matching.isEmpty
                     ? 'Nothing here yet'
-                    : 'Everything here is listed under Needs attention',
+                    : 'Everything here is listed above',
                 textAlign: TextAlign.center,
                 style: subscriptionText(13, color: AppColors.textMuted),
               ),
@@ -257,6 +272,65 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen>
               _stat('$attention', 'Need attention'),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  /// What the paid subscriptions add up to over a month and a year.
+  Widget _recurringCost(List<Subscription> all) {
+    final costs = SubscriptionSummary.recurringCost(all);
+    final trials = all
+        .where((s) => s.isTrial && s.status == SubscriptionStatus.active)
+        .length;
+    if (costs.isEmpty) return const SizedBox.shrink();
+
+    Widget column(String label, int amount, CurrencyType currency) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: subscriptionText(11, color: AppColors.textMuted),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              Money.format(amount, currency),
+              style: subscriptionText(18, weight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return SubscriptionPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Recurring cost',
+            style: subscriptionText(14, weight: FontWeight.w600),
+          ),
+          for (final entry in costs.entries) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                column('Per month', entry.value.monthly, entry.key),
+                const SizedBox(width: 12),
+                column('Per year', entry.value.yearly, entry.key),
+              ],
+            ),
+          ],
+          if (trials > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              trials == 1
+                  ? '1 free trial is not counted yet.'
+                  : '$trials free trials are not counted yet.',
+              style: subscriptionText(11, color: AppColors.textMuted),
+            ),
+          ],
         ],
       ),
     );
