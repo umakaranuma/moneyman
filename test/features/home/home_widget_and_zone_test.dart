@@ -41,6 +41,8 @@ void main() {
     expect(text['spent'], '••••');
     expect(text['balance'], '••••');
     expect(text['upEmpty'], 'No subscriptions yet');
+    expect(text['pctLabel'], 'Amounts hidden');
+    expect(text['pct'], '0');
     expect(text['attention'], '0');
     expect(text.containsKey('up1_name'), isFalse);
   });

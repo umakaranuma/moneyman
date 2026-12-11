@@ -49,22 +49,15 @@ class _HomeWidgetScreenState extends State<HomeWidgetScreen>
     final result = await HomeWidgetService.pin(design);
     if (!mounted) return;
     setState(() => _asking = null);
-    switch (result) {
-      case PinResult.requested:
-        _say('Confirm on your home screen to add the ${design.name} widget.');
-      case PinResult.unsupported:
-        await _showManualSteps();
-      case PinResult.failed:
-        _say('Your phone did not accept that. Try adding it by hand.');
-        await _showManualSteps();
+    // The launcher draws its own "Add to home screen" sheet. Only a phone
+    // without one needs the steps.
+    if (result != PinResult.requested) {
+      await _showManualSteps();
     }
     await _loadPlaced();
-  }
-
-  void _say(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    // Some launchers add it at once, without this app being left.
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (mounted) await _loadPlaced();
   }
 
   Future<void> _showManualSteps() {
@@ -116,7 +109,8 @@ class _HomeWidgetScreenState extends State<HomeWidgetScreen>
                   Text(
                     'Choose a design and add it to your home screen. The clock '
                     'keeps its own time. Money and counts refresh whenever you '
-                    'use Finzo.',
+                    'use Finzo. Stretch a widget taller and it shows more, such '
+                    'as your next payments.',
                     style: body,
                   ),
                   const SizedBox(height: 16),

@@ -187,24 +187,13 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
 
-                    // Asks the launcher to add a widget; the user confirms there.
+                    // Opens the launcher's own "Add to home screen" sheet.
                     "pin" -> {
-                        val type = FinzoWidgetStore.providers[call.arguments as? String]
-                        val manager = AppWidgetManager.getInstance(applicationContext)
-                        when {
-                            type == null -> result.error("unknown", "Unknown widget", null)
-                            Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-                                manager == null ||
-                                !manager.isRequestPinAppWidgetSupported -> result.success("unsupported")
-                            else -> {
-                                val asked = manager.requestPinAppWidget(
-                                    ComponentName(applicationContext, type),
-                                    null,
-                                    null,
-                                )
-                                result.success(if (asked) "requested" else "failed")
-                            }
-                        }
+                        val asked = FinzoWidgetStore.requestPin(
+                            applicationContext,
+                            call.arguments as? String,
+                        )
+                        result.success(if (asked) "requested" else "unsupported")
                     }
 
                     "placed" -> result.success(FinzoWidgetStore.placed(applicationContext))

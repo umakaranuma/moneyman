@@ -57,7 +57,7 @@ class HomeWidgetService {
   HomeWidgetService._();
 
   static const _channel = MethodChannel('finzo/home_widget');
-  static const _payments = 3;
+  static const _payments = 5;
   static Timer? _pending;
 
   static bool get isSupported =>
@@ -176,6 +176,16 @@ class HomeWidgetService {
       return date != null && !day(date).isBefore(today);
     }).length;
 
+    // How far the month's income has gone. The ratio shows how a person is
+    // doing, so it is hidden with the amounts.
+    final ratio = income > 0 ? spent / income : 0.0;
+    final pct = hideAmounts ? 0 : (ratio * 100).clamp(0, 100).round();
+    final pctLabel = hideAmounts
+        ? 'Amounts hidden'
+        : income <= 0
+        ? (spent > 0 ? 'No income yet this month' : 'No spending yet')
+        : '${(ratio * 100).round()}% of income spent';
+
     final dateFormat = DateFormat('d MMM');
     final due = SubscriptionSummary.upcoming(subscriptions, now);
     final data = <String, String>{
@@ -191,9 +201,11 @@ class HomeWidgetService {
       'tasks': '$tasks',
       'reminders': '$coming',
       'attention': '${payments + tasks + coming}',
+      'pct': '$pct',
+      'pctLabel': pctLabel,
       'upEmpty': subscriptions.isEmpty
           ? 'No subscriptions yet'
-          : 'Nothing due in the next 30 days',
+          : 'All clear. Nothing due in the next 30 days',
       'updated': DateFormat('d MMM, HH:mm').format(now),
     };
     for (var i = 0; i < _payments; i++) {

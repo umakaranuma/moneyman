@@ -195,14 +195,105 @@ class _WidgetPreviewState extends State<WidgetPreview> {
     );
   }
 
+  Widget _bar(_Palette p, {bool light = false, Color? labelColor}) {
+    final pct = (int.tryParse(_d('pct', '0')) ?? 0).clamp(0, 100) / 100;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: pct,
+            minHeight: 6,
+            backgroundColor: light
+                ? Colors.white.withValues(alpha: 0.25)
+                : p.stroke,
+            valueColor: AlwaysStoppedAnimation(light ? Colors.white : p.accent),
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          _d('pctLabel'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _t(10, labelColor ?? p.muted, height: 1.1),
+        ),
+      ],
+    );
+  }
+
+  /// The next payments, as the widget lists them once it is tall enough.
+  List<Widget> _coming(_Palette p, int rows) {
+    final list = <Widget>[
+      const SizedBox(height: 10),
+      Text(
+        'COMING UP',
+        style: _t(10, p.muted, weight: FontWeight.w700, height: 1),
+      ),
+    ];
+    var shown = 0;
+    for (var n = 1; n <= rows; n++) {
+      final name = _d('up${n}_name');
+      if (name.isEmpty) continue;
+      shown++;
+      list.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  _d('up${n}_date'),
+                  style: _t(11, p.accent, weight: FontWeight.w700, height: 1),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _t(12, p.text),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _d('up${n}_amount'),
+                maxLines: 1,
+                style: _t(12, p.text, weight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (shown == 0) {
+      list.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(_d('upEmpty'), style: _t(12, p.muted)),
+        ),
+      );
+    }
+    return list;
+  }
+
   Widget _overview(_Palette p, String time, String suffix) {
     return _frame(
       p,
-      132,
+      226,
       Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -217,7 +308,7 @@ class _WidgetPreviewState extends State<WidgetPreview> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -234,12 +325,8 @@ class _WidgetPreviewState extends State<WidgetPreview> {
                         style: _t(22, p.text, weight: FontWeight.w700),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _d('incomeLine'),
-                      maxLines: 1,
-                      style: _t(11, p.income),
-                    ),
+                    const SizedBox(height: 5),
+                    _bar(p),
                   ],
                 ),
               ),
@@ -247,6 +334,7 @@ class _WidgetPreviewState extends State<WidgetPreview> {
           ),
           const Spacer(),
           _counts(p),
+          ..._coming(p, 2),
         ],
       ),
     );
@@ -256,8 +344,8 @@ class _WidgetPreviewState extends State<WidgetPreview> {
     const white = Colors.white;
     final waiting = _d('attention', '0');
     return Container(
-      width: 150,
-      height: 150,
+      width: 160,
+      height: 176,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -332,66 +420,17 @@ class _WidgetPreviewState extends State<WidgetPreview> {
             overflow: TextOverflow.ellipsis,
             style: _t(11, white.withValues(alpha: 0.9)),
           ),
+          const SizedBox(height: 8),
+          _bar(p, light: true, labelColor: white.withValues(alpha: 0.8)),
         ],
       ),
     );
   }
 
   Widget _dashboard(_Palette p, String time, String suffix) {
-    final rows = <Widget>[];
-    for (var n = 1; n <= 3; n++) {
-      final name = _d('up${n}_name');
-      if (name.isEmpty) continue;
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 5),
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: p.accentSoft,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  _d('up${n}_date'),
-                  style: _t(11, p.accent, weight: FontWeight.w700, height: 1),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _t(12, p.text),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                _d('up${n}_amount'),
-                maxLines: 1,
-                style: _t(12, p.text, weight: FontWeight.w700),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    if (rows.isEmpty) {
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 5),
-          child: Text(_d('upEmpty'), style: _t(12, p.muted)),
-        ),
-      );
-    }
-
     return _frame(
       p,
-      296,
+      352,
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -425,66 +464,68 @@ class _WidgetPreviewState extends State<WidgetPreview> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const Spacer(),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: p.surface,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _d('balanceLabel', 'Balance this month'),
-                        maxLines: 1,
-                        style: _t(11, p.muted),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _d('balanceLabel', 'Balance this month'),
+                            maxLines: 1,
+                            style: _t(11, p.muted),
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              _d('balance', '—'),
+                              style: _t(22, p.text, weight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _d('balance', '—'),
-                          style: _t(22, p.text, weight: FontWeight.w700),
-                        ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            _d('incomeLine'),
+                            maxLines: 1,
+                            style: _t(11, p.income),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _d('spentLine'),
+                            maxLines: 1,
+                            style: _t(11, p.expense),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        _d('incomeLine'),
-                        maxLines: 1,
-                        style: _t(11, p.income),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _d('spentLine'),
-                        maxLines: 1,
-                        style: _t(11, p.expense),
-                      ),
-                    ],
-                  ),
-                ),
+                const SizedBox(height: 9),
+                _bar(p),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const Spacer(),
           _counts(p),
-          const SizedBox(height: 10),
-          Text(
-            'COMING UP',
-            style: _t(10, p.muted, weight: FontWeight.w700, height: 1),
-          ),
-          ...rows,
+          ..._coming(p, 4),
         ],
       ),
     );

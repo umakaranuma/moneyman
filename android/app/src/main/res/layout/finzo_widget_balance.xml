@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Balance, 2 x 2: a brand-coloured card. The text below is only a sample for
-     the widget picker; the app replaces every field. -->
+<!-- Balance, 2 x 2: a brand-coloured card. A progress bar joins it once it is
+     tall enough. The text below is only a sample for the widget picker; the
+     app replaces every field. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -65,6 +66,7 @@
         android:id="@+id/w_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
         android:format12Hour="EEE, d MMM"
         android:format24Hour="EEE, d MMM"
         android:includeFontPadding="false"
@@ -110,4 +112,37 @@
         android:text="Spent $ 750.00"
         android:textColor="#E6FFFFFF"
         android:textSize="11sp" />
+
+    <LinearLayout
+            android:id="@+id/w_progress_block"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+            <ProgressBar
+            android:id="@+id/w_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="0dp"
+            android:indeterminate="false"
+            android:max="100"
+            android:maxHeight="6dp"
+            android:minHeight="6dp"
+            android:progress="23"
+            android:progressDrawable="@drawable/finzo_widget_progress_light" />
+
+            <TextView
+                android:id="@+id/w_pct"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="left"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="23% of income spent"
+                android:textColor="#CCFFFFFF"
+                android:textSize="10sp" />
+        </LinearLayout>
 </LinearLayout>

@@ -9,5 +9,6 @@
     <color name="widget_accent">#FFF97316</color>
     <color name="widget_accent_soft">#FF431407</color>
     <color name="widget_income">#FF34D399</color>
+    <color name="widget_income_soft">#FF064E3B</color>
     <color name="widget_expense">#FFFB7185</color>
 </resources>
