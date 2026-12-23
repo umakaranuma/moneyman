@@ -15,7 +15,6 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tool" / "store_screenshots"))
 
 from compose import render, shot  # noqa: E402
-from compose_feed_post import feed_post  # noqa: E402
 
 ICON = (ROOT / "assets" / "icon" / "appicon.jpg").as_uri()
 
@@ -73,44 +72,11 @@ def cover():
     return style + logo + text + phones
 
 
-def launch_post():
-    """1080x1350, the tallest shape the Facebook feed shows without cropping."""
-    style = (
-        "<style>body{width:1080px;height:1350px;background:"
-        "radial-gradient(1200px 900px at 50% 0%,#FF8F3D,#FF781F 55%,#F26A12)}</style>"
-    )
-    logo = (
-        '<div style="position:absolute;left:430px;top:52px;width:80px;height:80px;border:3px solid #fff;'
-        'border-radius:21px;overflow:hidden;box-shadow:0 8px 22px rgba(90,30,0,.35)">'
-        f'<img src="{ICON}" style="position:absolute;width:132px;left:-26px;top:-26px"></div>'
-        '<div style="position:absolute;left:531px;top:65px;font-size:46px;font-weight:800;'
-        'letter-spacing:-1px">Finzo</div>'
-    )
-    text = (
-        '<h1 style="top:172px;font-size:96px;letter-spacing:-3px">Where did your<br>'
-        '<span style="color:#101724">salary go?</span></h1>'
-        '<p style="top:412px;color:#101724;font-size:38px;font-weight:600">'
-        "See every expense in one simple app.</p>"
-    )
-    band = (
-        '<div style="position:absolute;left:0;top:1130px;width:1080px;height:220px;'
-        'background:#101724;box-shadow:0 -18px 50px rgba(5,8,16,.35)"></div>'
-        '<div style="position:absolute;left:64px;top:1179px;font-size:40px;font-weight:800;'
-        'line-height:1.5">Free to download<br>'
-        '<span style="color:#FF781F">No sign-up needed</span></div>'
-    )
-    return (
-        style + logo + text + shot("analytics_dark.png", 210, 500, 660, crop_top=130)
-        + band + play_badge(674, 1188)
-    )
-
-
 def main():
     work = Path(tempfile.mkdtemp(prefix="finzo_fb_"))
     try:
         render(work, HERE / "profile_picture.png", profile_picture(), size=(1080, 1080))
         render(work, HERE / "cover_photo.png", cover(), size=(1640, 624))
-        render(work, HERE / "post_01_launch.png", feed_post(), size=(1440, 1800))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

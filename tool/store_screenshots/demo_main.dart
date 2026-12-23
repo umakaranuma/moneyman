@@ -46,7 +46,10 @@ Future<void> _seed() async {
     await Hive.box(name).clear();
   }
 
-  await StorageService.setDefaultCurrencyCode('usd');
+  // DEMO_CURRENCY=lkr shows the bank message import, offered in Sri Lanka only.
+  await StorageService.setDefaultCurrencyCode(
+    const String.fromEnvironment('DEMO_CURRENCY', defaultValue: 'usd'),
+  );
   await StorageService.setConfigCarryOverEnabled(false);
   await StorageService.setConfigStyle(_theme);
   // The same ad-free period a user earns by watching a video.
