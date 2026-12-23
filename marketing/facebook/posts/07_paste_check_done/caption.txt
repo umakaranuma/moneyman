@@ -1,0 +1,10 @@
+Paste a Sri Lankan bank SMS into Finzo, check the transaction details, and choose whether to save it. Bank message import is available in Sri Lanka only. The Rs. 25 alert shown is an example.
+
+ශ්‍රී ලංකාවේ බැංකු SMS පණිවිඩයක් Finzo තුළ අලවන්න, ගනුදෙනු විස්තර පරීක්ෂා කරන්න, එය සුරකිනවාදැයි ඔබම තීරණය කරන්න. බැංකු පණිවිඩ ආයාත කිරීම ශ්‍රී ලංකාවට පමණක් ලබා ගත හැක. පෙන්වා ඇති රු. 25 පණිවිඩය උදාහරණයකි.
+
+இலங்கை வங்கியின் SMS செய்தியை Finzo-வில் ஒட்டுங்கள், பரிவர்த்தனை விவரங்களைச் சரிபார்த்து, அதைச் சேமிக்க வேண்டுமா என்பதை நீங்களே முடிவு செய்யுங்கள். வங்கி செய்தி இறக்குமதி இலங்கையில் மட்டுமே கிடைக்கும். காட்டப்பட்ட ரூ. 25 அறிவிப்பு ஓர் எடுத்துக்காட்டு.
+
+Download Finzo / Finzo බාගන්න / Finzo-வைப் பதிவிறக்குங்கள்:
+https://play.google.com/store/apps/details?id=com.fynux.finzo
+
+#FinzoApp #SriLanka #BankSMS #LKR #ExpenseTracker
