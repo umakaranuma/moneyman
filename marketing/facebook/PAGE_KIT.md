@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Profile picture | `profile_picture.png` | 1080 x 1080 |
 | Cover photo | `cover_photo.png` | 1640 x 624 |
+| Launch feed post | `post_01_launch.png` | 1440 x 1800 |
 
 To rebuild them: `python marketing/facebook/compose_facebook.py`
 

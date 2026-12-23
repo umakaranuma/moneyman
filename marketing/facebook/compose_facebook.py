@@ -15,6 +15,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tool" / "store_screenshots"))
 
 from compose import render, shot  # noqa: E402
+from compose_feed_post import feed_post  # noqa: E402
 
 ICON = (ROOT / "assets" / "icon" / "appicon.jpg").as_uri()
 
@@ -109,7 +110,7 @@ def main():
     try:
         render(work, HERE / "profile_picture.png", profile_picture(), size=(1080, 1080))
         render(work, HERE / "cover_photo.png", cover(), size=(1640, 624))
-        render(work, HERE / "post_01_launch.png", launch_post(), size=(1080, 1350))
+        render(work, HERE / "post_01_launch.png", feed_post(), size=(1440, 1800))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
