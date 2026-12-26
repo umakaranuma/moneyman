@@ -55,11 +55,14 @@ p{position:absolute;top:322px;left:50px;right:50px;text-align:center;
 """
 
 
-def shot(name, left, top, width, crop_top=0, crop_bottom=SCREEN_H, border=12):
+def shot(
+    name, left, top, width, crop_top=0, crop_bottom=SCREEN_H, border=12,
+    screen_w=SCREEN_W, radius=0.085,
+):
     """A raw capture in a plain frame, optionally showing only part of it."""
-    scale = (width - 2 * border) / SCREEN_W
+    scale = (width - 2 * border) / screen_w
     height = round((crop_bottom - crop_top) * scale) + 2 * border
-    radius = round(width * 0.085)
+    radius = round(width * radius)
     return (
         f'<div class="shot" style="left:{left}px;top:{top}px;width:{width}px;'
         f'height:{height}px;border-radius:{radius}px;border-width:{border}px">'
@@ -216,8 +219,9 @@ def _wait_for(image, seconds=60):
     raise RuntimeError(f"Edge did not write {image.name}")
 
 
-def render(work, image, body, background="", size=(WIDTH, HEIGHT)):
-    """Draws one page in headless Edge and saves it as a PNG."""
+def render(work, image, body, background="", size=(WIDTH, HEIGHT), scale=1):
+    """Draws one page in headless Edge and saves it as a PNG, [scale] times
+    larger than its layout size."""
     page = work / f"{image.stem}.html"
     page.write_text(
         f'<!doctype html><meta charset="utf-8"><style>{CSS}</style>'
@@ -229,7 +233,7 @@ def render(work, image, body, background="", size=(WIDTH, HEIGHT)):
         [
             EDGE, "--headless", "--disable-gpu", "--hide-scrollbars",
             "--no-first-run", "--allow-file-access-from-files",
-            "--force-device-scale-factor=1", "--virtual-time-budget=3000",
+            f"--force-device-scale-factor={scale}", "--virtual-time-budget=3000",
             f"--user-data-dir={work / 'profile'}",
             f"--window-size={size[0]},{size[1]}",
             f"--screenshot={image}", page.as_uri(),
@@ -243,7 +247,7 @@ def render(work, image, body, background="", size=(WIDTH, HEIGHT)):
     # Google Play asks for 24-bit PNG without transparency.
     Image.open(image).convert("RGB").save(image, optimize=True)
     drawn = Image.open(image).size
-    assert drawn == size, f"{image.name} is {drawn}"
+    assert drawn == (round(size[0] * scale), round(size[1] * scale)), f"{image.name} is {drawn}"
     print(f"{image.name}  {drawn[0]}x{drawn[1]}  {image.stat().st_size // 1024} KB")
 
 
