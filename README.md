@@ -108,5 +108,7 @@ This project is for personal use.
 
 
 ## Release  Build comands
-flutter build apk --release --dart-define=FINZO_SMS=true
-flutter build appbundle --release --dart-define=FINZO_SMS=true
+flutter build apk --release
+flutter build appbundle --release
+
+Both include bank SMS reading. Add --dart-define=FINZO_SMS=false to leave it out.

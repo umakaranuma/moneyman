@@ -42,16 +42,16 @@ first, but AdMob limits how often they may appear
 
 ## 4. Build
 
-Without SMS permission:
+With automatic bank SMS reading (needs Google's approval first, see `play-sms-submission.md`):
 
 ```powershell
 flutter build appbundle
 ```
 
-With automatic bank SMS reading (needs Google's approval first, see `play-sms-submission.md`):
+Without the SMS permission:
 
 ```powershell
-flutter build appbundle --dart-define=FINZO_SMS=true
+flutter build appbundle --dart-define=FINZO_SMS=false
 ```
 
 Only release builds use the real ad units. `flutter run` and debug builds show Google's test ads.

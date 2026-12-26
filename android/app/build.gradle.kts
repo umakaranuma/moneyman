@@ -17,9 +17,10 @@ plugins {
 }
 
 // One setting decides whether a build may read bank SMS. It switches on both the
-// Dart feature and the READ_SMS permission. Debug builds (flutter run) read SMS
-// unless told not to; release builds do only when asked:
-//   flutter build appbundle --dart-define=FINZO_SMS=true
+// Dart feature and the READ_SMS permission. Every build reads SMS, so that the
+// Play Store version cannot lose the feature by a forgotten setting. To leave it
+// out:
+//   flutter build appbundle --dart-define=FINZO_SMS=false
 // The same default is in lib/features/sms_import/services/sms_auto_read.dart.
 val dartDefines = (project.findProperty("dart-defines") as String?).orEmpty()
     .split(",")
@@ -31,7 +32,7 @@ val smsSetting = dartDefines
 
 androidComponents {
     onVariants { variant ->
-        val readsSms = smsSetting?.let { it == "true" } ?: (variant.buildType == "debug")
+        val readsSms = smsSetting != "false"
         variant.sources.manifests.addStaticManifestFile(
             if (readsSms) "src/sms/AndroidManifest.xml" else "src/nosms/AndroidManifest.xml"
         )

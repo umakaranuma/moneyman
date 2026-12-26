@@ -7,21 +7,19 @@ app's main purpose, without which the app is broken. That is the weakest part of
 
 ## 1. The two builds
 
-Version with automatic SMS reading (asks for `READ_SMS`):
-
-```powershell
-flutter build appbundle --dart-define=FINZO_SMS=true
-```
-
-Version without any SMS permission (paste and share only):
+Version with automatic SMS reading (asks for `READ_SMS`). This is the normal build:
 
 ```powershell
 flutter build appbundle
 ```
 
-The one setting changes both the app screens and the Android permission. Debug builds (`flutter run`) read
-SMS without the setting, so you can test; add `--dart-define=FINZO_SMS=false` to try the other version.
-Release builds read SMS only with `FINZO_SMS=true`. Every upload needs a version code higher than the last
+Version without any SMS permission (paste and share only):
+
+```powershell
+flutter build appbundle --dart-define=FINZO_SMS=false
+```
+
+The one setting changes both the app screens and the Android permission. Every upload needs a version code higher than the last
 one (`version:` in `pubspec.yaml`).
 
 ## 2. Before you send
@@ -133,7 +131,7 @@ Change the date in the message to a recent one.
 
 - Review can take several weeks, and the release waits as "pending publication".
 - If you must publish something urgent, or Google rejects the request: remove the permission and roll out a
-  new release. Here that means building **without** `FINZO_SMS`, with a higher version code, and replacing the
+  new release. Here that means building **with** `--dart-define=FINZO_SMS=false`, with a higher version code, and replacing the
   SMS build on every track where you put it. Update the declaration, the store description and the public
   privacy policy to match.
 - The review result goes by email to the account owner and contact address.

@@ -9,12 +9,12 @@ import '../presentation/sms_import_session.dart';
 import 'sms_import_access.dart';
 import 'sms_import_platform.dart';
 
-/// True in builds that may read SMS: debug builds, and release builds made with
-/// `--dart-define=FINZO_SMS=true`. `FINZO_SMS=false` turns it off in debug.
+/// True in builds that may read SMS. Every build may, unless it is made with
+/// `--dart-define=FINZO_SMS=false`.
 /// android/app/build.gradle.kts declares the SMS permission by the same rule.
 const bool kSmsReadingBuild = bool.fromEnvironment(
   'FINZO_SMS',
-  defaultValue: kDebugMode,
+  defaultValue: true,
 );
 
 enum SmsPermissionResult { granted, denied, blocked }

@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Added to debug builds, and to release builds made with FINZO_SMS=true
+    <!-- Added to every build unless it is made with FINZO_SMS=false
          (see build.gradle.kts).
          Google Play must approve the SMS permission declaration before a build
          with this can be published. -->
